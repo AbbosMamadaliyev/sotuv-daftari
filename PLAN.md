@@ -1,0 +1,404 @@
+# Sotuv daftari — Work Plan
+
+> **Source of truth:** [`docs/SPEC.md`](docs/SPEC.md) (v1.1, 2026-12-07). The spec says **what** to build; this plan
+> says **how and in what order**. If they disagree, the spec wins. Every new decision goes into the spec (§13 +
+> changelog) first, then here.
+>
+> **Progress log:** [`PROGRESS.md`](PROGRESS.md) — per phase: Done / Verified / Not verified.
+>
+> **Language:** talk to the owner in Uzbek (Latin). Code, comments, commits and docs in English.
+>
+> **Priority (owner):** ship fast, keep the app simple, don't deepen features — but think through every edge case
+> and handle it. When in doubt: the simplest behaviour that can't produce wrong numbers or lose data.
+>
+> **Decision-making (owner, 2026-12-07, spec #31):** the owner delegated decisions. Pick the optimal option yourself,
+> record it (spec §13 + changelog, this plan), mention it briefly in the report. Ask the owner only for owner-only
+> inputs (§8 of this plan) or irreversible / data-risking choices. **All questions known today are resolved.**
+
+---
+
+## Contents
+
+1. [Current state](#1-current-state)
+2. [How every phase is run](#2-how-every-phase-is-run)
+3. [Decisions log](#3-decisions-log)
+4. [Architecture](#4-architecture)
+5. [Technical decisions](#5-technical-decisions)
+6. [Packages](#6-packages)
+7. [Phases](#7-phases)
+8. [Owner-only inputs](#8-owner-only-inputs)
+9. [Risks and gotchas](#9-risks-and-gotchas)
+10. [Verification toolbox](#10-verification-toolbox)
+
+---
+
+## 1. Current state
+
+| Item | State (2026-12-07) → target |
+|---|---|
+| Flutter project | `flutter create` counter app only. Flutter **3.44.4** stable, Dart **3.12.2** |
+| Package name | `sotuv_daftari` ✅ |
+| Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
+| iOS deployment target | `13.0` → **15.0** |
+| Android minSdk | Flutter default `24` → **26** |
+| Devices / orientation | universal iPhone+iPad, landscape → **iPhone only, portrait only** (Android phones, portrait) |
+| Git | not a repo → `git init`, work on `main`, push directly to `main` once the owner sends the GitHub link. **No CI** |
+| Toolchain | Xcode 26.5 ✅, Android SDK 36.1 ✅, Android licenses **not accepted** (owner: `flutter doctor --android-licenses`) |
+| iOS simulator | **iPhone 17 Pro Max** `AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB` — the only one allowed (global rule) |
+| Android emulators | `Pixel_7a` (default), `Mutolaa_Test_7a`, `Habitwell`, `Habitwell_API37`. Create an API 26 low-end AVD in Phase 11 |
+| Stray folder | `~/StudioProjects/sotuv-daftari` (hyphen, empty) — not ours to delete; ignore |
+| Design references | Mobbin MCP available (`mcp__mobbin__search_screens` / `search_flows`). Appllama MCP not connected |
+| Design skills | `mobile-ios-design` (SwiftUI) and `appllama-app-design-skill` (Expo/RN): apply their **principles** to Flutter, not their stack |
+
+---
+
+## 2. How every phase is run
+
+1. **Re-read** the spec sections the phase touches (esp. §3 data model, §4 rules incl. **§4.7 edge cases**, §6 UX).
+   New question? Decide it yourself (optimal + simplest), record it in spec §13/changelog and here, keep going.
+2. **Implement** in small steps. Domain math first, UI last.
+3. **Quality gate** — must be clean before anything is called done:
+   - `dart format --set-exit-if-changed .`
+   - `flutter analyze` → 0 issues
+   - `flutter test` → all green (domain coverage ≥ 95 %)
+   - generated code up to date (`dart run build_runner build -d`, `flutter gen-l10n`)
+4. **UI phases additionally** (skill rules translated to Flutter):
+   - run on the **iPhone 17 Pro Max** simulator and the **Pixel_7a** emulator;
+   - check **light + dark**, **uz + ru**, text scale **1.0 and ≥ 1.3**, a long product name, an empty state;
+   - **full-motion pass**: screen-record each flow (`xcrun simctl io … recordVideo`), watch at speed and frame by
+     frame — no jank, no wrong-theme flash, no layout jump, keyboard in/out smooth, Save never hidden;
+   - **slop pre-flight** (count, don't judge): 1 accent hue · radii only from the scale · 0 emoji in UI ·
+     0 decorative gradients · 1 label per intent · 0 ad-hoc colors/sizes outside `lib/design_system/`;
+   - empty / loading / error / long-content states exist.
+5. **Update `PROGRESS.md`** (Done / Verified / Not verified) — honest, incl. what was *not* checked.
+6. **Commit to `main`** (small logical commits, English messages, attribution line from the system reminder) and
+   **push** if the remote exists. No branches, no CI.
+7. **Report** to the owner in Uzbek: short — done, verified, decisions taken, what needs the owner (if anything).
+
+---
+
+## 3. Decisions log
+
+All resolved. Details live in the spec; this is the index.
+
+| Topic | Decision | Spec |
+|---|---|---|
+| Bundle ID | `com.altzet.sotuvdaftari` on iOS + Android | #22 |
+| Navigation | `go_router` (`StatefulShellRoute` per-tab stacks, `redirect` for onboarding) | #23 |
+| Devices | iPhone + Android phones, portrait, no iPad/tablet work | #24 |
+| Git / CI | direct to `main`, no CI; repo link later | #25 |
+| Release split | **1.0 core**; **1.1** = Insights, PDF, PIN/biometric, compare chart, product photos | #28, §5 |
+| DB tooling | Drift + `drift_dev`/`build_runner` (dev-only); no Freezed; no `sqlite3_flutter_libs` (EOL) | #29, §8 |
+| Edge cases | same-date order, overselling, opening stock, adjustments, returns, owed (paid-now, lump-sum FIFO), month lock + 5-day grace, deleting, reminders, CSV, currencies | #30, **§4.7** |
+| Money scale | fixed scale 2 for all currencies | §4.6 |
+| Export | CSV only (UTF-8 BOM, `;`, decimal comma); no `.xlsx`; PDF in 1.1 | §5, §4.7 |
+| Privacy policy | in-app text screen + same text hosted (GitHub Pages) for store URL | §5 |
+| Design approval | proposal page shown to owner, **non-blocking** | §7.1 |
+
+---
+
+## 4. Architecture
+
+### 4.1 Folder layout (feature-first)
+
+```
+lib/
+  main.dart                 # calls bootstrap()
+  app/                      # App widget, bootstrap, DI (get_it), router, app-level cubits (settings/locale)
+  core/                     # framework-free: Money, CalendarDate, YearMonth, Clock, text normalization
+  domain/                   # PURE DART — no Flutter imports
+    entities/               # Product, Purchase, Sale, DebtPayment, Expense, ExpenseCategory,
+                            # SaleReturn, StockAdjustment, AppSettings (Equatable, immutable)
+    ledger/                 # stock ledger + moving-average cost engine (spec §4.2, §4.7)
+    reports/                # month summary, debt status, month lock rules
+    repositories/           # abstract repository interfaces
+  data/
+    db/                     # Drift database, tables, DAOs, migrations
+    repositories/           # implementations of domain/repositories
+    backup/                 # backup format v1 (JSON export/import), CSV builder
+    platform/               # notifications, file share/pick adapters
+  design_system/
+    tokens/                 # colors, typography, spacing, radii, motion, borders
+    theme/                  # ThemeData + ThemeExtensions (light/dark)
+    components/             # shared widgets
+    icons/                  # the one icon family, wrapped (AppIcons)
+  features/
+    shell/  dashboard/  quick_add/  products/  records/  expenses/  owed/
+    archive/  export/  settings/  onboarding/
+      └─ each: presentation/ (screens, widgets, cubits) [+ domain/ if feature-specific]
+  l10n/                     # app_en.arb (template), app_uz.arb, app_ru.arb + generated code
+drift_schemas/              # drift_dev schema snapshots (for migration tests)
+test/                       # mirrors lib/
+tool/                       # dev scripts (seed data generator, checks)
+```
+
+### 4.2 Layers and data flow
+
+`Widget → Cubit → Repository (interface in domain/, impl in data/) → Drift DAO → SQLite`
+
+- **Cubits** one per screen/feature (`Bloc` only where events help). Immutable `Equatable` states. `bloc_test` + `mocktail`.
+- **Repositories** expose `Stream`s (Drift `watch()`), so every open screen updates after any write.
+- **LedgerService** (domain) recomputes derived values (stock, avg cost, cost per sale, losses, needs-review) from raw
+  stock events whenever they change; pure function + in-memory cache invalidated on change; isolate only if the
+  50k-record benchmark needs it.
+- **DI:** `get_it` in `app/di.dart`; widgets get cubits via `BlocProvider`, never `getIt` deep in the tree.
+- **Clock** injected wherever "today" matters (month lock, overdue, dashboard, reminders) → deterministic tests.
+
+---
+
+## 5. Technical decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| IDs | `INTEGER PRIMARY KEY AUTOINCREMENT` | Simplest; backup restores IDs as-is |
+| Money | `Money` value class over `int` minor units, **fixed scale 2**; only `+ − ×int`, compare, parse typed text; no `double` anywhere (incl. formatting) | Spec §4.6; symbol-only currency change never alters numbers |
+| Cost engine | Per product keep `qty` + total stock `value` (int). Sale cost = `round_half_up(value × soldQty ÷ qty)`, then subtract. Avg cost shown = value ÷ qty. Purchase while qty ≤ 0 → value reset to `qtyAfter × price` | Same as moving average, no rounding drift (qty 0 ⇒ value 0) |
+| Event order | Per date: inflows (purchase, positive adjustment, return) → outflows (sale, negative adjustment); a return always after its own sale; ties by `createdAt` | Spec §4.7.1 |
+| Needs review | Derived: sale processed while stock < its qty | Auto-clears when the missing purchase is added |
+| Dates | `CalendarDate` stored as `int yyyymmdd` (indexed); `createdAt/updatedAt` UTC timestamps | Sortable, readable in backups, no TZ bugs |
+| Name uniqueness / search | `name_key` column: Unicode lower-case, trimmed, collapsed spaces, Uzbek apostrophes `ʻ ʼ ' \` ‘ ’` unified; UNIQUE index; same key for search | SQLite `NOCASE` folds ASCII only |
+| Month lock | Pure function `isLocked(month, today, reopenedMonth)`: locked when today > 5th of next month and month ≠ reopenedMonth | Spec §4.7.7 |
+| Drafts | Quick-add draft kept in an app-scoped cubit (survives sheet dismiss, not app kill) | Simple; spec §6.3 |
+| Localization | `flutter gen-l10n`; template `app_en.arb`; shipped locales **uz, ru** (en not exposed in 1.0); device language if uz/ru, else uz | Spec §11 |
+| App display name | Platform localized resources (`InfoPlist.strings`, `strings.xml`) + ARB | Never hard-coded in widgets |
+| Lint | `flutter_lints` + stricter rules in `analysis_options.yaml` (strict-casts/inference/raw-types, `unawaited_futures`, `avoid_dynamic_calls`, `prefer_const_*`, …) | No extra package |
+| Backup file | `sotuv-daftari-backup-YYYY-MM-DD.json`: `{format: "sotuv_daftari_backup", schemaVersion, appVersion, exportedAt, moneyScale: 2, currency, tables{…}}` | Versioned, forward-compatible (spec §10) |
+
+---
+
+## 6. Packages
+
+Versions resolved 2026-12-06 with `flutter pub add --dry-run` (Dart 3.12.2). All **approved** (spec §8). Add each
+group in the phase that first needs it.
+
+| Release / phase | Package | Version |
+|---|---|---|
+| 1.0 · Ph 1 | `flutter_bloc` · `equatable` · `get_it` | 9.1.2 · 3.0.0 · 9.3.0 |
+| 1.0 · Ph 1 | `go_router` | 18.1.5 |
+| 1.0 · Ph 1 | `intl` (SDK-pinned) · `flutter_localizations` (sdk) | 0.20.2 |
+| 1.0 · Ph 1 | `drift` · `path_provider` · `path` | 2.34.x (2.35 needs newer SDK) · 2.1.6 · sdk-pinned |
+| 1.0 · Ph 1 (dev) | `drift_dev` · `build_runner` · `bloc_test` · `mocktail` | 2.34.0 · 2.15.x · 10.0.1 · 1.0.5 |
+| 1.0 · Ph 4 | app font (bundled `.ttf`, OFL) + one icon family (chosen in Phase 4) | — |
+| 1.0 · Ph 8 | `flutter_local_notifications` · `timezone` · `flutter_timezone` | 23.0.4 · 0.11.2 · 5.1.1 |
+| 1.0 · Ph 9 | `share_plus` · `file_picker` · `package_info_plus` | 13.3.1 · 13.5.0 · 10.2.2 |
+| 1.1 | `fl_chart` · `pdf` · `printing` · `local_auth` · `flutter_secure_storage` · `image_picker` · `archive` | 1.3.2 · 3.13.1 · 5.15.1 · 3.0.2 · 11.2.0 · 1.2.4 · 4.7.1 |
+| ✗ | `sqlite3_flutter_libs` — **do not add** (EOL; `sqlite3` 3.x bundles SQLite via build hooks) | — |
+
+Re-resolve versions when adding (`flutter pub add …`); accept newer compatible patch/minor versions.
+
+---
+
+## 7. Phases
+
+Numbering follows spec §15. Status lives in `PROGRESS.md`.
+
+### Phase 1 — Project setup & foundations ← **next**
+- 1.1 `git init` (branch `main`); review `.gitignore` (add `*.g.dart`? **no** — commit generated Drift/l10n code so a
+  fresh clone builds without codegen; ignore `build/`, `.dart_tool/`, keystore files, `coverage/`). First commit.
+- 1.2 Bundle/application ID `com.altzet.sotuvdaftari`: iOS `PRODUCT_BUNDLE_IDENTIFIER` (+ RunnerTests), Android
+  `namespace` + `applicationId`, move `MainActivity.kt` to `com/altzet/sotuvdaftari/`. Version `1.0.0+1`.
+  Localized display name "Sotuv daftari": iOS `CFBundleDisplayName` + `uz.lproj/ru.lproj InfoPlist.strings`
+  (+ `CFBundleLocalizations` uz, ru), Android `values/strings.xml` (+ `values-ru`), `android:label="@string/app_name"`.
+- 1.3 iOS 15.0 (pbxproj all configs; Podfile `platform :ios, '15.0'` once it exists), Android `minSdk = 26`;
+  compile/target SDK = Flutter defaults (must satisfy Play's current target-API rule — check at release).
+- 1.4 iPhone only (`TARGETED_DEVICE_FAMILY = 1`), iOS portrait only (Info.plist; drop `~ipad` keys), Android
+  `android:screenOrientation="portrait"` + `SystemChrome.setPreferredOrientations([portraitUp])`.
+- 1.5 Add Phase-1 packages (§6). **Smoke-test Drift on iOS and Android immediately** (open a DB file, insert, read)
+  — proves `sqlite3` 3.x build hooks work on both before anything builds on them.
+- 1.6 Strict `analysis_options.yaml`; delete the counter app + its test.
+- 1.7 Folder skeleton (§4.1), `bootstrap()` (binding, DI, orientation lock, runApp), `get_it`, `Clock`.
+- 1.8 Localization scaffold: `l10n.yaml` (arb-dir `lib/l10n`, output to `lib/l10n/gen`, no synthetic package),
+  `app_en/uz/ru.arb` with a few keys, locale resolution (§5), check `intl` Uzbek data (month names case, NBSP
+  thousands separator → capitalize month titles in a helper).
+- 1.9 Temporary neutral theme (replaced in Phase 4) + placeholder home showing the localized app name.
+- 1.10 README (setup, codegen, run, test).
+- **Verify:** quality gate; runs on iPhone 17 Pro Max sim + Pixel_7a in uz and ru; portrait locked; Drift smoke test
+  passes on both; app name correct on both home screens.
+
+### Phase 2 — Domain core (pure Dart, fully unit-tested)
+- 2.1 `Money`, `MoneyFormatter` (intl, symbol/position per currency, UZS without decimals, locale grouping),
+  input parser (accepts spaces/NBSP/commas as typed).
+- 2.2 `CalendarDate`, `YearMonth`, `Clock`, text normalizer (`name_key`).
+- 2.3 Entities per spec §3 (incl. `Purchase.isOpeningStock`, `AppSettings.reopenedMonth`).
+- 2.4 **Ledger engine** per spec §4.2 + §4.7.1–4.7.5: per product qty/value/avg over time; per sale cost + needs-review;
+  per return restored cost; per adjustment loss/gain; stock (qty + value) at any date.
+- 2.5 Month summary (spec §4.3): sales, returns, cost of sold, net losses, profit, expenses, net profit, bought
+  (**excluding opening stock**), stock left (now / end of month), owed to me (all-time), needs-review count.
+- 2.6 Debt engine (§4.7.6): sale total net of returns, paid, outstanding, overpaid, overdue; lump-sum allocation
+  oldest-first with cap; paid-now.
+- 2.7 Month lock rules (§4.7.7) as pure functions.
+- 2.8 Tests (minimum): multiple purchases → avg; rounding splits (3 for 10 000 → 3 333/3 333/3 334, value → 0);
+  same-date inflow-before-outflow; oversell (known avg / never bought → 0 + flag; flag clears after purchase);
+  purchase into negative stock; edit + delete of a past purchase recompute later sales; returns full/partial,
+  same day as sale, in a later month; adjustments ± all reasons; opening stock excluded from "bought";
+  month boundaries (31 Dec → 1 Jan, 29 Feb), carry-over; owed + partial + lump-sum + return → overpaid;
+  lock with grace day 5/6 and reopen; zero-price purchases; large numbers.
+- **Verify:** `flutter test --coverage`, domain ≥ 95 % lines; grep shows no `double` in `lib/domain`, `lib/core`.
+
+### Phase 3 — Database (Drift)
+- 3.1 Tables: `products`, `purchases` (+ `is_opening_stock`), `sales`, `debt_payments`, `expenses`,
+  `expense_categories` (seeded defaults, localized at display via a `systemKey`, user-renamable), `sale_returns`,
+  `stock_adjustments`, `app_settings` (single row, incl. `reopened_month`). `PRAGMA foreign_keys = ON`; CHECKs
+  (qty > 0, price ≥ 0, amounts ≥ 0); indexes on `date`, `product_id`, `sale_id`; UNIQUE `name_key`.
+- 3.2 Schema v1 snapshot in `drift_schemas/`, `dart run drift_dev make-migrations`, migration test scaffold.
+- 3.3 DAOs + repository impls with `watch()` streams; multi-row writes in transactions (sale + paid-now payment;
+  lump-sum allocation; delete sale + payments + returns; undo re-insert with original IDs).
+- 3.4 Repository rules: product with history → archive only; archived name → "restore" path; lock checks on writes.
+- 3.5 `tool/seed.dart` (debug): 50k synthetic records → measure ledger recompute + month queries.
+- 3.6 Tests on `NativeDatabase.memory()`: DAOs, repositories, constraints, migrations.
+- **Verify:** quality gate; full recompute of 50k events < 100 ms on simulator (else isolate + incremental cache).
+
+### Phase 4 — Design system
+- 4.1 **Research** via Mobbin MCP: quick-entry sheets, money keypads, finance/ledger dashboards, product lists, month
+  switchers, empty states. Extract patterns, not pixels.
+- 4.2 **Decide & show** (proposal Artifact page, non-blocking): "tidy ledger" direction (spec §7.4) — palette light/dark
+  with AA contrast numbers, font (must cover Latin + Cyrillic + `ʻ` U+02BB + tabular figures, OFL, bundled; candidates
+  Inter, Onest, Manrope, IBM Plex Sans — verify glyphs with fontTools), icon family (one; e.g. Phosphor or Lucide —
+  pick the one matching the font's stroke), radius rule, spacing, app-icon concept, mockups of Home, Quick add,
+  Products. Record choices in spec §13. Send the link to the owner and continue.
+- 4.3 Tokens as `ThemeExtension`s: semantic colors, typography (`FontFeature.tabularFigures()` for money, hero
+  number style), spacing (4/8), radii (one stated rule), borders/elevation, motion (≤ 200 ms, honours
+  `MediaQuery.disableAnimations`), `AppIcons`.
+- 4.4 `ThemeData` light/dark built only from tokens (no default Material 3 look). Platform **behaviour** stays
+  native: iOS edge-swipe back + Cupertino page transitions + bouncing scroll; Android predictive back; adaptive
+  switch; platform date picker; light haptics on save/undo.
+- 4.5 Components with all states (default, pressed, focused, disabled, error, loading, empty): buttons
+  (primary/secondary/text/destructive), sheet scaffold (Save pinned above keyboard), money input (live
+  `1 500 000`, numeric keypad), quantity stepper (≥ 48 dp), product chip, product picker (auto-focus search, recent
+  chips, inline "Add 'xyz'" / "Restore 'xyz'"), record row (+ needs-review mark), stat tile, hero number (sign +
+  icon, not colour only), month switcher (+ "Month closed" state), banner, empty state, undo snackbar, dialog,
+  list header, bottom bar with centre "+", segmented control.
+- 4.6 Debug-only component catalog route + golden tests (light/dark, text scale 1.3).
+- **Verify:** catalog on simulator (light/dark, uz/ru, 1.3×), goldens, slop pre-flight.
+
+### Phase 5 — Shell, Products, Quick add (Bought / Sold)
+- 5.1 Shell: bottom bar `Home · Products · + · Archive · More`; per-tab stacks; "+" opens quick add from anywhere.
+- 5.2 Products: list (stock, avg cost, selling price hint = last sale price, margin % with a plain label), search
+  (`name_key`), low-stock highlight (`minStock`), archived filter; detail (history: purchases, sales, returns,
+  adjustments); add/edit (name, sku, minStock); archive/restore.
+- 5.3 **Quick add** per spec §6.2: Sold | Bought toggle; Product → Quantity → Price → Date ("Today") → Save;
+  recent/frequent chips; inline new product / restore archived; qty default 1; price prefill (last sale / last
+  purchase price); "More": note, channel (suggestions from history), owed + customer (suggestions) + due date +
+  "Paid now" (Sold), supplier + "Opening stock" (Bought); oversell inline warning (never blocking); Save above
+  keyboard; snackbar with Undo; "Add another" keeps the sheet open with product cleared; draft kept on dismiss;
+  locked-month dates disabled. Small "More" link → Expense / Owed payment / Return (wired in Phase 8).
+- 5.4 Widget tests: typical sale in **≤ 3 taps** on one screen; inline new product; undo; oversell warning.
+- 5.5 Ask the owner to try the entry flow on a real device (owner-only, non-blocking).
+- **Verify:** full-motion recordings (sell, buy, new product) iOS + Android; keyboard; light/dark; 1.3×; uz/ru.
+
+### Phase 6 — Home + History + edit/delete with Undo
+- 6.1 Home: month switcher; hero **Profit**; Sales, Bought, Expenses, Net profit, Stock left (qty + value), Owed to
+  me; "Bought" + "Stock left" beside Profit so the difference is obvious; needs-review banner; stale-backup nudge
+  (Phase 9 hook); today's activity with tap-to-edit.
+- 6.2 History: chronological, filters (type, product, date range), search, swipe actions, lazy paging.
+- 6.3 Tap a record → same sheet prefilled → Save; swipe delete → Undo (sale deletes its payments/returns too; undo
+  restores all with original IDs). Locked-month records are read-only.
+- **Verify:** on-screen numbers equal domain results for a fixed seed; recordings; empty states.
+
+### Phase 7 — Archive + month lock
+- 7.1 Archive: past-month cards (Sales, Profit, Net profit, Stock left) → read-only month dashboard + record list.
+- 7.2 Lock per §4.7.7: "Month closed" state; reopen with confirmation (warns later months may change); banner
+  "Month open — Close" on the reopened month; only one reopened month.
+- **Verify:** lock boundaries via injected clock (5th vs 6th), reopen/close flows recorded.
+
+### Phase 8 — Expenses, Owed + reminders, Returns, Adjustments
+- 8.1 Expenses list + add/edit/delete (Undo); categories editable (defaults: delivery, packaging, ads, marketplace
+  fee, rent, other).
+- 8.2 Owed: grouped by customer (`name_key`-style normalization), amount, since when, due date, overdue highlight;
+  per-sale payment; customer lump-sum payment (oldest first, capped); mark fully paid.
+- 8.3 Reminders per §4.7.9: `flutter_local_notifications` + `timezone` + `flutter_timezone`; permission asked only
+  when the first due date is set, with a plain explanation; app works if denied; Android inexact schedule (no
+  exact-alarm permission), `POST_NOTIFICATIONS` contextual; Settings toggle.
+- 8.4 Returns from a sale (qty ≤ sold − returned), dated in an open month.
+- 8.5 Stock adjustments from product detail (reasons per spec; hint: "already had goods? use Bought → Opening stock").
+- **Verify:** notification fires on simulator with a near-future test time (debug hook); denial path; recordings.
+
+### Phase 9 — Backup / restore, CSV
+- 9.1 Export backup JSON (§5) via share sheet; update `lastBackupAt`.
+- 9.2 Restore: `file_picker` → validate format + version → preview (counts, date range) → confirm → safety copy of
+  current DB file → transactional replace → reschedule reminders. Never partial.
+- 9.3 Stale-backup nudge (30 days) on Home; "Last backup: …" in Settings.
+- 9.4 Platform auto-backup: Android `dataExtractionRules` + `fullBackupContent` (DB in, cache out); iOS DB in
+  Application Support/Documents (backed up). Older restored DBs go through migrations.
+- 9.5 CSV export of a month per §4.7.10 via share sheet.
+- 9.6 Tests: export → import round-trip equality; newer-version file rejected with a clear message; corrupted file
+  rejected without touching data.
+
+### Phase 10 — Onboarding, Settings, empty states
+- 10.1 Onboarding ≤ 3 screens: language → currency (list §4.7.11, default UZS) → optional first product (with
+  "Opening stock" hint). One-way door (`go_router` redirect; back can't return).
+- 10.2 Settings: currency (warning: symbol only, no conversion), language, backup/restore, expense categories,
+  reminders, about (`package_info_plus` version), privacy policy (in-app text).
+- 10.3 Empty-state audit on every screen; long-text audit (uz/ru).
+
+### Phase 11 — QA, accessibility, store assets, release 1.0
+- 11.1 Low-end QA: API 26 low-RAM AVD; small screens via widget tests; owner's real devices.
+- 11.2 Accessibility: semantics labels, ≥ 48 dp, AA contrast, text scale ≥ 1.3, VoiceOver/TalkBack pass.
+- 11.3 Performance: profile/release builds, cold start, 50k records, 60 fps scrolling.
+- 11.4 Store assets: app icon (iOS + Android adaptive/monochrome), screenshots uz/ru, descriptions, Russian store
+  name/subtitle (propose), privacy policy page on GitHub Pages, Data safety / App Privacy answers.
+- 11.5 Release: Android signing via git-ignored `keystore.properties` (+ `.example`), iOS signing, version, changelog.
+- 11.6 Owner reviews all Uzbek strings (owner-only).
+
+### Phase 12 — Release 1.1
+Insights (best sellers, highest margin, dead stock 30 days, monthly chart) · PDF month report (embedded app font) ·
+PIN + biometric lock (hash in secure storage, excluded from backups; lock after 1 min in background) ·
+compare-months chart in Archive · product photos (`photoPath` migration, `image_picker`, zip backup via `archive`).
+
+---
+
+## 8. Owner-only inputs
+
+Ask only for these (short, when needed):
+
+| Needed for | What |
+|---|---|
+| Phase 1 push | GitHub repo link (until then: local commits only) |
+| Android builds | owner runs `flutter doctor --android-licenses` |
+| Phase 5 | try quick add on a real phone (non-blocking) |
+| Phase 11 | Uzbek string review; signing keys; App Store Connect / Play Console actions; name reservation |
+
+---
+
+## 9. Risks and gotchas
+
+| Risk | Mitigation |
+|---|---|
+| `sqlite3` 3.x build hooks on iOS/Android | Smoke-test both in Phase 1.5; fallback: `sqflite` (record the change in spec) |
+| Profit trust depends on edge-case rules | Spec §4.7 fixed; exhaustive domain tests (Phase 2.8) |
+| Cyrillic case-insensitive uniqueness, Uzbek apostrophe variants | `name_key` normalization |
+| Currency switch altering amounts | Fixed money scale 2 |
+| CSV broken in Excel | BOM + `;` + decimal comma |
+| Android OEMs delay inexact notifications | Accepted; reminder copy says "around 9:00" |
+| Auto-backup restoring a DB mid-write | Default rollback journal (no WAL) or checkpoint on pause; migrations on open |
+| iOS small-screen testing (only iPhone 17 Pro Max allowed) | Widget/golden tests at small sizes, Android small AVD, owner devices |
+| Flutter 3.44 Material/Cupertino split into `material_ui`/`cupertino_ui` | Watch deprecations; keep Material surface small |
+| Uzbek `intl` data quirks | Verify in Phase 1.8; helper for capitalization |
+
+---
+
+## 10. Verification toolbox
+
+```bash
+# iOS simulator (only this one — global rule)
+SIM=AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB          # "iPhone 17 Pro Max"
+xcrun simctl boot $SIM 2>/dev/null; open -a Simulator
+flutter run -d $SIM
+xcrun simctl ui $SIM appearance dark               # or light
+xcrun simctl ui $SIM content_size extra-extra-extra-large   # ≈135 % text (default: large)
+xcrun simctl io $SIM screenshot shot.png
+xcrun simctl io $SIM recordVideo flow.mov           # Ctrl+C to stop
+
+# Android
+flutter emulators --launch Pixel_7a
+adb shell settings put system font_scale 1.3
+adb shell "cmd uimode night yes"                    # dark mode
+
+# Code
+dart run build_runner build -d                       # Drift codegen
+dart run drift_dev make-migrations                   # schema snapshot + migration tests
+flutter gen-l10n
+dart format --set-exit-if-changed .
+flutter analyze
+flutter test --coverage
+```

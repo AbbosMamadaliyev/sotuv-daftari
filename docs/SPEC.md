@@ -1,0 +1,527 @@
+# Sotuv daftari — Product & Technical Specification
+
+**Document version: 1.1 — 2026-12-07** (1.0 hand-off of 2026-12-06 + all setup and edge-case decisions resolved; see §13 and the changelog). Still subject to the working agreement in §14.
+
+**App name (✅ chosen by owner, 2026-12-06): _Sotuv daftari_** (Uzbek: "sales notebook/ledger"). Use `sotuv_daftari` as the Dart package name. Never hard-code the display name in widgets — keep it in localization/config so it can change.
+
+> ## ⚠️ STATUS: LIVING DRAFT — NOT A FINAL OR GUARANTEED-CORRECT DECISION
+>
+> Everything in this document is the owner's current best thinking, written before any code exists.
+> It **may be wrong, incomplete, or become outdated** as the project meets reality
+> (technical limits, store rules, user feedback, new ideas).
+>
+> **Mandatory rule for any AI assistant or developer using this file:**
+> If you believe something here should change — a feature, a data model, a UX flow, the tech stack,
+> a package, the design direction, the scope — **do not silently change it and do not silently work around it.**
+> Stop, explain the situation and your recommendation briefly, offer 2–3 options, and **ask the owner for
+> approval before proceeding.** See section 14 ("Working Agreement") for the exact protocol.
+>
+> The owner speaks **Uzbek**. Talk to the owner in **Uzbek (Latin script)** unless told otherwise.
+> All code, comments, commit messages, and this document stay in **English**.
+
+---
+
+## 1. Project summary
+
+A simple, offline, mobile app (Android + iOS, built with Flutter) for **any small business that buys goods and sells them**
+(clothes, shoes, medicine, books, stationery, electronics, toys, and so on) to track:
+
+1. **What was bought** (stock coming in) — product, price, quantity.
+2. **What was sold** (stock going out) — product, price, quantity.
+3. Expenses and customer debts (secondary, but included in the first release).
+
+The idea comes from the owner's own small online toy shop, which today writes purchases and sales in a paper notebook with the date,
+then sits down at the end of each month to calculate revenue, profit, how much was bought, and how much stock is left.
+The app replaces the notebook and does the month-end math automatically.
+
+> ### 🌍 Product scope: GENERAL-PURPOSE, NOT TOY-SPECIFIC
+> Toys are only the owner's first use case. The app must work for **any kind of small retail/reseller business**.
+> Therefore: **no toy-specific words, icons, colors, illustrations, onboarding, categories, or logic anywhere** — in the UI, store listing,
+> app name, code identifiers, or examples shown to users. Use neutral words ("product", "item", "stock"), and neutral example data
+> (or none). If a feature seems to only make sense for one kind of goods, treat it as a question for the owner (section 13), not a default.
+> Business-specific needs (e.g. sizes/colors for clothes, expiry dates for medicine, weight/length units, categories) are **deliberately NOT in the first release** (owner decision, 2026-12-06 — see section 13). They may be added later only with the owner's approval.
+
+The app is first of all for the owner's own use, then released publicly on **Google Play and the App Store**
+so that **anyone with a small shop** can use it. Therefore it must be understandable by ordinary,
+non-technical people.
+
+### Goals (in priority order)
+1. **Data entry must be extremely fast and effortless.** (See section 6 — this is the most important goal.)
+2. Correct numbers: stock, revenue, profit — the user must be able to trust them.
+3. Data never silently disappears; backup/restore is easy.
+4. Clean, calm, distinctive UI with its own design system — not a generic template look.
+5. Works fully offline. No account, no server, no sign-up.
+
+### Non-goals (for now)
+- Cloud sync, multi-device, multi-user/staff accounts.
+- Multi-currency conversion (single app currency only, see section 9).
+- Barcode scanning, payment processing, e-commerce integrations, taxes/invoicing.
+- Any backend or analytics that collects user data.
+
+---
+
+## 2. Target users
+
+- Small online/offline sellers of **any kind of goods** (clothes, shoes, medicine, books, stationery, electronics, toys…), often 1–2 people.
+- Non-technical, may be older, may use a cheap phone, may enter data quickly between customer chats.
+- Primary language: **Uzbek (Latin)**; also Russian; English later. Money mostly in **UZS (so'm)**.
+- Debts ("nasiya") are rare but must be supported.
+
+---
+
+## 3. Domain model
+
+Use stable IDs (UUID or autoincrement) — never identify products by name. Renaming a product must update it
+everywhere in history.
+
+### Product (catalog)
+- `id`, `name` (required, unique case-insensitive), `sku?` (optional free text),
+  `minStock?` (optional low-stock threshold), `isArchived` (bool), `createdAt`.
+  `photoPath?` arrives with product photos in **release 1.1** (added by a migration then).
+- Products with history are **archived, never hard-deleted**.
+- **Deliberately NOT in the first release (owner decision):** product categories/tags, variants (size/color), units other than pieces, expiry/batch tracking, receipts/invoices. Users model variants as separate products (e.g. "T-shirt M", "T-shirt L"). Do not add fields or UI for these without approval.
+
+### Purchase ("Olindi" / Bought)
+- `id`, `productId`, `quantity` (int > 0), `unitPrice` (money, ≥ 0), `date` (default = today, editable),
+  `note?`, `supplier?` (optional free text), `isOpeningStock` (bool, default false — see §4.7), `createdAt`, `updatedAt`.
+
+### Sale ("Sotildi" / Sold)
+- `id`, `productId`, `quantity` (int > 0), `unitPrice` (money, ≥ 0), `date` (default = today, editable),
+  `channel?` (free text with remembered suggestions: Instagram, Telegram, shop, marketplace…),
+  `paymentStatus` (`paid` | `owed`), `customerName?` (needed when owed), `dueDate?` (optional, only for owed), `note?`,
+  `createdAt`, `updatedAt`.
+- Cost snapshot (unit cost at time of sale) is **derived** from the stock ledger — see section 4.
+
+### Debt payment (for owed sales)
+- `id`, `saleId`, `amount`, `date`. A sale is fully paid when the sum of payments ≥ its total.
+
+### Expense ("Xarajat")
+- `id`, `amount`, `category` (user-editable list: delivery, packaging, ads, marketplace fee, rent, other),
+  `date`, `note?`.
+
+### Return ("Qaytarish")
+- `id`, `saleId`, `quantity`, `date`, `note?`. Increases stock back at the original sale's cost, and reduces revenue
+  and cost of sold items.
+
+### Stock adjustment ("Qoldiqni tuzatish")
+- `id`, `productId`, `quantityDelta` (can be negative), `reason` (`count_correction` | `damaged` | `lost` | `gift` | `other`),
+  `date`, `note?`. Losses are valued at the product's average cost and counted as a loss in the month's profit.
+
+### Settings
+- `currencyCode`, `currencySymbol`, `language`, `lastBackupAt`, `reopenedMonth?` (see §4.7 — replaces the earlier
+  `lockedThroughMonth?`), `remindersEnabled`, `onboardingDone`. `pinEnabled` arrives with the PIN lock in **release 1.1**.
+
+---
+
+## 4. Business rules (the "brain" of the app)
+
+### 4.1 One database, months are a *view*
+- All records live in **one** database with dates. A "month" is only a filter over dates.
+- Consequences: old months are archived automatically; **stock carries over** to the next month automatically;
+  nothing is "created" or copied when a new month starts (the dashboard simply shows the new, empty month).
+
+### 4.2 Cost method: moving weighted average
+- Process stock events in chronological order. On each purchase of product P:
+  `newAvgCost = (oldQty * oldAvgCost + buyQty * buyPrice) / (oldQty + buyQty)`.
+- Each sale takes the average cost **at that moment** as its unit cost (cost of the item sold).
+- Editing/deleting any historical record **recomputes** the derived values chronologically.
+  Prefer deriving over storing duplicated numbers; if caching is needed, it must be invalidated correctly.
+- Rounding: round to the smallest currency unit when snapshotting costs; be consistent.
+
+### 4.3 Dashboard formulas (per selected month)
+- **Sales (revenue)** = Σ(sale.qty × sale.unitPrice) − returns. Owed sales count as sales (shown separately as "owed").
+- **Cost of sold items** = Σ(sale.qty × unit cost at sale) − cost of returned items.
+- **Profit** = Sales − Cost of sold items − Losses (damaged/lost adjustments).
+- **Expenses** = Σ expenses in the month.
+- **Net profit** = Profit − Expenses.
+- **Bought this month** = Σ(purchase.qty × purchase.unitPrice).
+- **Stock left (now / at end of month)** = quantity and value at cost per product and in total.
+- **Owed to me** = Σ unpaid parts of owed sales (all-time, shown on dashboard).
+
+> **Important:** profit is NOT `sales − purchases`. Unsold stock is an asset, not a loss. The UI should make this
+> obvious (e.g., show "Bought" and "Stock left" next to "Profit" so users understand why numbers differ).
+
+### 4.4 Editing and locking
+- Everything (name, price, quantity, date) is editable in the **current month**.
+- Past months: **read-only (locked)** with a visible "Month closed" state; reopening a month requires an explicit confirmation.
+  **✅ Decided by owner (2026-12-06).**
+- Editing a record immediately updates stock, cost, and dashboards.
+
+### 4.5 Safety rules
+- Selling more than current stock: **allow, but warn** ("Only 3 in stock") and mark the record "needs review".
+  Never block the user mid-sale. **✅ Decided by owner (2026-12-06).**
+- Destructive actions (delete product/record) use **Undo snackbar** where possible; real confirmation dialogs only
+  for irreversible or high-impact actions (restore from backup that replaces data, reopening a closed month).
+- Products with history cannot be deleted, only archived.
+
+### 4.6 Money handling
+- **Never use floating point (`double`) for money.** Store as integers in minor units (UZS has no practical decimals,
+  but other currencies need cents). Use a small `Money` value class; format with `intl`.
+- Quantities are **whole numbers (pieces)** in this release. Goods sold by weight/length/volume or in packs are out of scope unless the owner approves (section 13).
+- All amounts use one **fixed scale of 2** (minor units = ×100) regardless of currency, so a symbol-only currency change
+  never changes a stored number. UZS hides decimals in the UI.
+
+### 4.7 Edge-case rules (✅ decided 2026-12-07 — chosen by the assistant under the owner's delegation)
+1. **Same-date order.** Dates have no time. On one date, inflows (purchases, positive adjustments, returns) are processed
+   before outflows (sales, negative adjustments); a return is always processed after its own sale; ties by `createdAt`.
+2. **Overselling.** Allowed (rule 4.5). Cost of a sale = the product's last known average cost; if the product was never
+   bought, cost 0 and the sale is flagged **needs review** (derived, not stored). Home shows "N sales need checking";
+   entering the missing purchase on an earlier/same date clears the flag. When a purchase arrives while stock ≤ 0,
+   the new average cost = that purchase's price.
+3. **Opening stock.** Goods already on the shelf when the user starts are entered through **Bought** with the
+   "Opening stock" toggle (under "More"). They count for stock and cost, but are **excluded from "Bought this month"**.
+4. **Adjustments.** Every negative adjustment (any reason) is a loss valued at the current average cost. A positive
+   adjustment adds stock at the current average cost and reduces the month's losses (net losses may become a gain).
+5. **Returns** are booked in the **month of the return date** (closed months never change). Stock comes back at the
+   original sale's unit cost; revenue and cost of sold items drop in that month. Return qty ≤ sold − already returned.
+   A sale's quantity can't be edited below its returned quantity.
+6. **Owed sales.** Sale total = (qty − returned) × unit price. A return reduces the debt. If payments exceed the new
+   total, outstanding = 0 and the sale shows "overpaid by X" (the refund happens outside the app).
+   When "Owed" is on, an optional **"Paid now"** amount creates a same-day payment.
+   A **lump-sum payment** from a customer is applied to that customer's oldest owed sales first (one payment row per
+   sale) and is capped at the customer's total outstanding, with an inline note.
+7. **Month lock.** A month locks automatically after the **5th day of the next month** (grace period for late entries
+   from the paper notebook). Reopening needs an explicit confirmation that warns that later months' numbers may change.
+   Only one month can be reopened at a time (`reopenedMonth`); it stays open until the user closes it again.
+   Dates inside locked months are disabled in date pickers (with a plain hint), so no record can be moved into them;
+   records of locked months can't be edited or deleted.
+8. **Deleting.** Deleting a sale also deletes its payments and returns; one Undo restores everything. Products with
+   history are archived, never deleted. Typing the name of an archived product offers "Restore" instead of a duplicate.
+9. **Reminders.** For a due date: 09:00 local time on the due date and 09:00 the day before; times already past are
+   skipped; reminders are cancelled when the sale is fully paid or deleted, and rescheduled on edit, restore, and
+   time-zone change.
+10. **CSV export** (for Excel in uz/ru locales): UTF-8 with BOM, `;` delimiter, decimal comma, no thousands separators.
+11. **Currencies at onboarding:** UZS (default), USD, EUR, RUB, KZT, KGS, TJS, TRY.
+
+---
+
+## 5. Screens & features
+
+**Release 1.0** = everything below **except** items marked **(1.1)**, which ship in a quick follow-up update
+(decision #28: ship fast and simple). Release 1.1 = Insights, PDF export, PIN/biometric lock, compare-months chart,
+product photos (+ photos inside the backup zip).
+
+Navigation: bottom bar with **5 items max**: Home · Products · (center big "+" quick-add) · Archive · More.
+"More" holds: History, Expenses, Owed, Export (CSV), Settings. The "Owed to me" tile on Home also opens Owed.
+Keep wording plain and short.
+
+1. **Home / Dashboard (current month)**
+   - Month switcher at top (‹ December 2026 ›).
+   - Hero number: **Profit**. Under it: Sales, Bought, Expenses, Net profit, Stock left (qty + value), Owed to me.
+   - Today's activity list below (latest sales/purchases) with tap-to-edit.
+2. **Quick add (bottom sheet from anywhere)** — two large buttons: **Sold** and **Bought**
+   (also Expense, Owed payment, Return via a small "More" link). See section 6.
+3. **Products** — list with stock left, average cost, selling price hint, margin %. Search. Low-stock highlight.
+   Tap → product detail (history of purchases/sales, stock adjustments).
+4. **History / Records** — chronological list of all records with filters (type, product, date range), search, swipe actions.
+5. **Expenses** — list + add; categories editable.
+6. **Owed (Nasiya)** — who owes how much, since when; optional **due date**; mark paid / partial payment; overdue items are
+   highlighted. **Local notification reminders** (✅ owner decision): when a due date is set, the app schedules a local notification
+   (✅ owner confirmed: on the due date at 09:00 and 1 day before). Reminders can be turned off in Settings.
+   Ask for notification permission **only at the moment the user first sets a due date** (never at first launch), explain why in plain words,
+   and the app must keep working normally if permission is denied. Local notifications only — no push server.
+7. **Archive** — list of past months as cards (Sales, Profit, Net profit, Stock left). Tap → same dashboard layout
+   for that month (read-only), including full record list. Compare months chart **(1.1)**.
+8. **Reports** — export month as **CSV** (opens in Excel; rules in §4.7) via the system share sheet. **PDF (1.1).**
+   No `.xlsx` writer.
+9. **Insights (1.1)** — best sellers, highest margin, "dead stock" (no sales for N days, default 30), simple monthly comparison chart.
+10. **Settings** — currency, language, backup/restore, expense categories, reminders on/off, about + privacy policy
+    (privacy policy shown in-app as text; the same text is hosted for the store URL). PIN/biometric lock **(1.1)**.
+11. **Onboarding (first launch, ≤ 3 quick screens)** — pick language, pick currency (once), optionally add first product.
+    Friendly empty states everywhere ("Add your first product" with one clear button).
+
+---
+
+## 6. UX principles — **this is the most important section**
+
+The owner's words: *the app must be convenient for ordinary people, understandable, and above all data entry must be
+very easy. The user must not search for things or go through several steps. Very simple, clear UX.*
+
+### 6.1 Hard targets
+- Recording a typical sale: **≤ 3 taps and ≤ 1 screen** (open quick add → pick product → Save).
+- Reaching "add" from any main screen: **1 tap**.
+- No multi-step wizards for recording data. **One form, one screen, everything visible, one Save button.**
+
+### 6.2 Rules for the entry form
+- Opens as a **bottom sheet** over the current screen (no navigation away, no lost context).
+- Fields in this order: **Product → Quantity → Price → (Date shown as "Today", tappable) → Save.**
+- **Product picker:** search field focused automatically; *recently/frequently used products first* as tappable chips;
+  if the typed name doesn't exist → inline option "Add 'xyz' as new product" **inside the same flow** (no separate screen).
+- **Smart defaults:** quantity = 1; price prefilled from the **last sale price** (for Sold) or **last purchase price**
+  (for Bought) of that product; payment = Paid; date = today.
+- **Optional fields collapsed** under a single "More" row (note, channel, customer, owed). Never show rarely used fields by default.
+- **Numeric input:** numeric keypad, live thousands separators while typing (1 500 000), large touch-friendly +/- stepper for quantity.
+- **Save button always visible** above the keyboard. After saving: confirmation via snackbar with **Undo**, and a clear
+  "Add another" path (sheet can stay open with product cleared) — no extra confirmation dialogs.
+- Validation is gentle and inline (never a blocking popup), explains in plain words.
+
+### 6.3 General UX rules
+- **Numbers first.** Users open the app to see how they are doing; the hero profit number must be readable at a glance.
+- **Plain language, no accounting jargon.** Use the owner's everyday words (glossary below). Never show "COGS", "margin", "inventory valuation" unlabeled.
+- **Everything editable in place:** tap any record → same sheet, prefilled → edit → Save. Swipe for delete with Undo.
+- **One obvious primary action per screen.** Don't hide key actions in menus or overflow icons.
+- **Forgiving:** Undo over "Are you sure?"; autosave drafts if the sheet is dismissed accidentally.
+- **Fast and offline:** instant response, no spinners for local data, large lists lazily loaded/paginated.
+- **Accessible:** touch targets ≥ 48dp, contrast ≥ WCAG AA, supports system text scaling up to at least 130% without breaking layouts,
+  doesn't rely on color alone (profit/loss also shown with sign/icon), screen-reader labels.
+- **Translation-safe layouts:** Uzbek/Russian strings are longer than English; no fixed-width labels that truncate.
+
+### 6.4 User-facing glossary (use these concepts, translate naturally)
+
+| Uzbek (owner's word) | English meaning in code/docs | Notes |
+|---|---|---|
+| Olindi | Bought | Stock coming in |
+| Sotildi | Sold | Stock going out |
+| Foyda | Profit | Sales − cost of sold items (− losses) |
+| Sof foyda | Net profit | Profit − expenses |
+| Qoldiq | Stock left | Quantity and value |
+| Xarajat | Expense | |
+| Nasiya | Owed / on credit | Customer will pay later |
+| Qaytarish | Return | |
+| Arxiv | Archive | Past months |
+
+All user-facing strings must go through localization files (ARB). **No hard-coded strings in widgets.**
+Uzbek wording must be reviewed by a native speaker (the owner) before release.
+
+---
+
+## 7. Design system (must exist BEFORE building screens)
+
+The owner requires **its own design system** and explicitly does **not** want generic "AI slop" UI.
+
+### 7.1 Process
+1. First, propose the design direction (mood, palette, typography, 2–3 sample screens as mockups) and **show it to the owner**.
+   (Since decision #31 the assistant picks the direction itself; the proposal page is shared for a look and work continues
+   unless the owner objects. Tokens are centralized, so a later change of colors/fonts is cheap.)
+2. Then implement as a Flutter theme + reusable component library (`design_system/` package/folder): design tokens, `ThemeData`
+   extensions, and components. **Screens must use only tokens and shared components — no ad-hoc colors, font sizes, or magic numbers.**
+
+### 7.2 What the design system must define
+- **Color tokens** (semantic, not just raw): background, surface, text primary/secondary, accent, income/positive, loss/negative,
+  warning, border, disabled — for **light and dark** themes. Meets AA contrast.
+- **Typography scale** with a deliberate font choice supporting **Latin + Cyrillic + Uzbek diacritics (oʻ, gʻ)**.
+  Use **tabular (monospaced) figures** for money so columns align. Large "hero number" style.
+- **Spacing scale** (4/8 pt grid), **radius scale**, **elevation/border rules**, **icon set** (one consistent family, no emoji as icons).
+- **Components:** primary/secondary buttons, quick-add sheet, money input, quantity stepper, product chip/picker, record row,
+  stat tile, month switcher, empty state, snackbar with undo, dialog, list header, tab bar, chart styles.
+- **States** for every component: default, pressed, focused, disabled, error, loading, empty.
+- **Motion:** minimal, purposeful, fast (≤ 200 ms), respects "reduce motion".
+
+### 7.3 Anti-"AI slop" guidance (what to avoid)
+- Unmodified default Material 3 look; purple/blue gradient hero cards; glassmorphism; neon glows.
+- Every element in a rounded card with a soft shadow; decorative stock illustrations; emoji used as UI icons.
+- Centered marketing-style headings inside a utility app; filler copy; random "dashboard" widgets that show no real insight.
+- Inconsistent radii, shadows, and spacing between screens.
+
+### 7.4 Suggested direction (to be confirmed — owner approval required)
+The owner currently uses a **paper notebook / ledger**. A calm, confident, "tidy ledger" feel fits well: restrained palette with
+one strong accent, generous whitespace, strong typographic hierarchy, numbers as the visual hero, subtle borders over heavy shadows,
+friendly, professional, and **industry-neutral** (it must feel right for a pharmacy stall, a clothes shop, and a bookshop alike). This is only a starting idea — propose alternatives if better.
+
+---
+
+## 8. Technical stack
+
+- **Framework:** Flutter (stable channel), Dart null-safe, targets **Android and iOS** (both stores).
+- **State management: Cubit / `flutter_bloc` (BLoC library).** ✅ Owner decision: **do NOT use Riverpod.**
+  - One Cubit per feature/screen; use full `Bloc` with events only where event-driven logic genuinely helps.
+  - **Immutable states with `equatable`** (✅ decided; do not add Freezed/build_runner without approval).
+  - Test with `bloc_test`.
+- **Local database:** **SQLite via Drift** (preferred) or `sqflite` — a real relational DB is needed for reports and stock math.
+  *Not* `shared_preferences`/JSON files for core data. Schema versioned with proper **migrations** from day one.
+- **Architecture:** feature-first folders, layers: `presentation (UI + Cubits)` → `domain (entities, use cases, pure calculation logic)`
+  → `data (repositories, Drift DAOs)`. **All profit/stock/cost math lives in pure Dart domain code with unit tests**, independent of UI.
+- **Dependency injection:** `get_it` (✅ decided; owner delegated technical details — if it causes problems, ask before switching).
+- **Suggested packages (confirm before adding any package):** `flutter_bloc`, `equatable`, `drift` (~~+ `sqlite3_flutter_libs`~~ — see the final set below),
+  `intl` + `flutter_localizations`, `fl_chart`, `share_plus`, `file_picker`, `path_provider`, `pdf` (+ `printing`),
+  `local_auth`, `package_info_plus`, `get_it`, `flutter_local_notifications` (+ `timezone`), `bloc_test`, `mocktail`,
+  `go_router` (✅ approved 2026-12-06).
+  **✅ Final package set (2026-12-07):**
+  - Release 1.0: `flutter_bloc`, `equatable`, `get_it`, `drift`, `path_provider`, `path`, `intl`, `flutter_localizations`,
+    `go_router`, `flutter_local_notifications`, `timezone`, `flutter_timezone`, `share_plus`, `file_picker`,
+    `package_info_plus`; dev: `drift_dev` + `build_runner` (**only** for Drift codegen — still no Freezed), `bloc_test`,
+    `mocktail`, `flutter_lints`. App font and one icon family are bundled/chosen in the design-system phase.
+  - **`sqlite3_flutter_libs` is NOT used:** it is end-of-life (`0.6.0+eol`, "no longer does anything"); `sqlite3` 3.x
+    bundles SQLite itself through Dart build hooks.
+  - Release 1.1: `fl_chart`, `pdf`, `printing`, `local_auth`, `flutter_secure_storage` (PIN hash, outside DB/backups),
+    `image_picker`, `archive` (zip backup with photos).
+  Prefer inexact scheduled notifications (avoid exact-alarm permissions); on Android 13+ request `POST_NOTIFICATIONS` contextually.
+- **Platform:** fully offline; no backend; no network permission needed unless a feature requires it; **local notifications only** (debt reminders, no push server); no third-party analytics
+  or ads SDKs that collect personal data.
+- **Testing priorities:** (1) unit tests for the stock/average-cost/profit engine including edits, deletions, returns, adjustments,
+  month boundaries and rounding; (2) migration tests; (3) widget tests for the quick-add flow; (4) manual QA on low-end devices.
+- **Performance:** instant startup, list virtualization, DB indexes on `date` and `productId`, avoid recomputing everything on each frame.
+
+---
+
+## 9. Currency
+
+- On **first launch**, the user picks the app currency **once** (default **UZS / so'm**), and it can be changed later in Settings.
+- Changing the currency changes the **symbol/format only** — **no conversion** of stored amounts. Show a clear warning explaining this.
+- Money stored as integer minor units (section 4.6). Formatting follows locale + chosen currency.
+- Mixed-currency purchases (e.g., buying in USD, selling in UZS) are **out of scope for this release**; may be added later
+  (would require storing exchange rate per purchase). Do not build it without owner approval.
+
+---
+
+## 10. Data persistence, backup & restore
+
+- Data lives in a local SQLite DB in the app's private storage. Closing/updating the app does **not** erase it.
+- ⚠️ **Uninstalling the app, or losing/breaking the phone, deletes local data.** The owner's requirement is that data survives, so
+  backup is a **core feature**, not an extra:
+  - **Export backup:** one file (versioned JSON in 1.0; zipped together with product photos from 1.1) created and passed to the system **share sheet** so the
+    user can save it to Google Drive / iCloud / Telegram / email / files — **no server needed**.
+  - **Import/Restore:** pick a backup file → validate schema version → preview (counts, date range) → confirm → restore.
+    Always create an automatic safety copy of current data before overwriting.
+  - **Reminder:** gentle nudge if no backup in 30 days; show "Last backup: …" in Settings and on Home when stale.
+  - **CSV export** (opens in Excel) for human-readable data (separate from the restore format).
+  - **Platform auto-backup is ENABLED** (✅ owner decision): allow Android Auto Backup and iCloud device backup to include the DB so data
+    often restores automatically on a new phone. Manual export remains mandatory. The privacy policy and store data-safety answers must say
+    that data may be backed up to the user's own phone cloud (Google/Apple). Handle restore correctly (DB migrations on restored older data,
+    and exclude temporary/cache files and any PIN secrets from backup).
+- Backup file format must be **versioned and forward-compatible** (include `schemaVersion`, `appVersion`, `exportedAt`).
+
+---
+
+## 11. Localization
+
+- Languages: **Uzbek (Latin)** and **Russian** at launch (✅ owner decision); **English later**. Architecture ready for more languages.
+- ARB files, ICU plurals, locale-aware number/date/currency formats. First-launch language defaults to device language if supported.
+- Layouts tested with the longest language (Russian/Uzbek). No text baked into images.
+
+---
+
+## 12. Store release requirements (both stores)
+
+- **Developer accounts:** ✅ the owner already has both the Apple Developer and Google Play developer accounts, and is a software developer himself.
+- Needed for both: unique bundle/application ID, app icon, screenshots per device size, store description in each supported language,
+  age rating/content questionnaire, **privacy policy URL** (state clearly: data stays on the device, no account, no tracking),
+  Google Play **Data safety** form and Apple **App Privacy** answers consistent with the real behavior.
+- **Minimum supported versions: Android 8.0+ (API 26) and iOS 15+** (✅ owner decision). Also respect each store's current target SDK /
+  minimum requirements at release time; if a store or package forces a change, ask the owner.
+- Release builds: signing keys stored safely (owner must keep a secure copy), versioning scheme, changelog.
+
+---
+
+## 13. Decisions log & remaining open questions
+
+### ✅ Decided by the owner (2026-12-06)
+| # | Topic | Decision |
+|---|---|---|
+| 1 | Past-month editing | Past months are **locked**; reopening requires explicit confirmation |
+| 2 | Selling above stock | **Allow + warn + mark "needs review"**; never block mid-sale |
+| 3 | Launch languages | **Uzbek + Russian**; English later |
+| 4 | Product photos | ~~Included in v1~~ → moved to **release 1.1** (#28), optional per product |
+| 5 | Owed (nasiya) | **Due date + local notification reminders** |
+| 6 | Platform auto-backup | **Enabled** (plus mandatory manual export/import) |
+| 7 | State classes / DI | **Equatable + get_it** (owner delegated technical details) |
+| 8 | Minimum OS | **Android 8+ (API 26), iOS 15+** |
+| 9 | State management | **Cubit / flutter_bloc**, not Riverpod |
+| 10 | Scope | ~~Former "v1" and "v2" features are shipped together in one first release~~ → superseded by **#28** (1.0 core + quick 1.1) |
+| 11 | Currency | Chosen once at first launch (default UZS), symbol-only change, no conversion |
+| 12 | Platform | Flutter, Android + iOS, fully offline, no backend |
+| 13 | Product scope | **General-purpose** for any small goods business; nothing toy-specific anywhere |
+| 14 | App name | **Sotuv daftari** — final; the owner will reserve it in both stores himself |
+| 15 | Product variants (size/color) | **None in v1** — separate products instead |
+| 16 | Units of measure | **Pieces (whole numbers) only** for now |
+| 17 | Expiry dates / batches | **Not included** |
+| 18 | Product categories/tags | **Not included** (expense categories still exist) |
+| 19 | Receipts / invoices | **Not included**; internal bookkeeping tool only, not a tax/fiscal tool |
+| 20 | Debt reminder timing | **On the due date at 09:00 and 1 day before** |
+| 21 | Developer accounts | Owner **already has** Apple and Google Play accounts; owner is a developer |
+| 22 | Bundle / application ID | **`com.altzet.sotuvdaftari`** on both iOS and Android |
+| 23 | Navigation | **`go_router`** (per-tab back stacks via `StatefulShellRoute`) |
+| 24 | Devices | **iPhone + Android phones only**, portrait. No iPad/tablet-specific builds or layouts |
+| 25 | Git / CI | **No CI / GitHub Actions.** All work is committed and pushed **directly to `main`**. Owner gives the GitHub repo link later |
+| 26 | Phase 1–3 packages | Approved: `flutter_bloc`, `equatable`, `get_it`, `drift`, `path_provider`, `path`, `intl`, `flutter_localizations`, `go_router`, `bloc_test`, `mocktail` |
+| 27 | Delivery priority | **Ship fast, keep the app simple, don't deepen features — but think through every edge case and handle it** |
+| 28 | Release split (supersedes #10, moves #4 to 1.1) | **1.0 = core**; **1.1** (quick follow-up) = Insights, PDF, PIN/biometric lock, compare-months chart, product photos. See §5 |
+| 29 | Database tooling | **Drift + `drift_dev`/`build_runner`** (dev-only codegen for the DB). No Freezed. `sqlite3_flutter_libs` dropped (EOL) |
+| 30 | Edge-case rules | Same-date order, overselling, opening stock, adjustments, returns, owed/partial/lump-sum payments, month lock with 5-day grace, deleting, reminders, CSV, currency list — see **§4.7** |
+| 31 | Decision-making | Owner **delegated** decisions to the assistant (2026-12-07): choose the optimal option, record it here + changelog, report briefly. See §14 |
+
+### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
+1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
+   For awareness, similar existing Uzbek-market apps: *Daftar.uz* (POS), *pDaftar* (debt tracker), *Daftar Bozor* (small-business tracker) —
+   keep the icon and store listing clearly distinct from them.
+2. **Store listing details (at release time):** the Russian-language store name (keep "Sotuv daftari" or translate), the short subtitle/keywords
+   (e.g. "savdo va ombor hisobi" — a proposal). (Bundle ID is decided — see #22.)
+3. **App icon and brand colors** — chosen by the assistant in the design-system phase (section 7) and shown to the owner
+   as a proposal page (non-blocking, owner may veto). Must be industry-neutral.
+4. Anything new that appears during development — follow section 14.
+
+---
+
+## 14. Working Agreement for AI assistants / developers (READ THIS)
+
+This specification is a **starting point, not a contract carved in stone.** Reality will differ from the plan.
+
+> **Update 2026-12-07 (owner, decision #31):** the owner does not want to answer long question lists. The assistant
+> now **chooses the optimal option itself** for the items below, records the decision in §13 + changelog (and in
+> `PLAN.md`), and mentions it briefly in the next report. Ask the owner only for what only the owner can provide or
+> undo: the GitHub repo link, store-account actions and name reservation, signing keys, real-device testing, the
+> native-speaker review of Uzbek strings, and anything that would delete or risk user data or is irreversible after
+> a store release (e.g. bundle ID). The rest of this section still describes *what* needs a recorded decision.
+
+**You MUST ask the owner and get explicit approval before:**
+- changing or replacing any decision in sections 4–12 (business rules, data model, stack, packages, UX flow, design direction, scope);
+- adding a new dependency/package, a backend, analytics, ads, or new permissions;
+- changing the database schema in a way that affects existing data or the backup format;
+- adding, removing, or re-ordering features/screens, or adding extra steps to any data-entry flow;
+- deviating from the **Cubit/BLoC** requirement or the **no-`double`-for-money** rule;
+- changing visual style, tokens, or terminology shown to users.
+
+**How to ask:**
+1. Say briefly what you found and *why* the spec seems wrong or insufficient (concrete reason, not a hunch).
+2. Offer **2–3 options** with trade-offs; mark your recommended one.
+3. Wait for the owner's answer. Do not proceed on assumptions. Do not build "just in case" features.
+4. After approval, **update this document** (and note the date + reason in the changelog below) so it stays the source of truth.
+
+**You may decide on your own (and mention afterwards):** purely internal code structure, naming, refactors that don't change behavior,
+and bug fixes — as long as they don't touch the items above.
+
+**Always:**
+- Prefer the simplest solution that satisfies the UX targets in section 6.
+- Protect user data above all: never write code that can lose or silently overwrite data.
+- If something in this file conflicts with itself or with the owner's latest message, **the owner's latest message wins** — and ask to confirm.
+- Communicate with the owner in Uzbek (Latin); keep code and docs in English.
+- The owner is an **experienced software developer**: technical explanations are welcome (be concise, show reasoning and trade-offs, prefer small reviewable changes, and explain any non-obvious decision). The *end users* of the app, however, are ordinary non-technical people — the UX rules in section 6 apply to the product, not to how you talk to the owner.
+
+---
+
+## 15. Suggested build order (confirm before starting)
+
+1. Project setup, folder architecture, lint rules, localization scaffold (uz/ru/en). (No CI — owner decision #25.)
+2. **Domain core:** entities, `Money`, stock ledger, moving-average cost, profit calculations — fully unit-tested.
+3. Drift schema, migrations, repositories.
+4. **Design system** (tokens + core components) — approve mockups first.
+5. Products + **Quick add sheet** (Bought/Sold) — validate UX with the owner on a real device early.
+6. Dashboard + records list + edit/delete with Undo.
+7. Archive/month view + month lock.
+8. Expenses, Owed (nasiya) + payments + local reminders, Returns, Stock adjustments.
+9. Backup/restore (JSON), CSV export.
+10. Onboarding, settings, empty states.
+11. QA on low-end devices, accessibility pass, store assets, privacy policy, **release 1.0**.
+12. **Release 1.1:** Insights, PDF export, PIN/biometric lock, compare-months chart, product photos (+ zip backup).
+
+---
+
+## Changelog
+- 2026-12-06 — Initial draft by owner + Claude. (Add every approved change here with date and reason.)
+- 2026-12-06 — Owner resolved open questions (see section 13): locked past months, warn-don't-block on oversell, uz+ru launch languages,
+  photos in v1, owed due dates with local reminders, platform auto-backup enabled, Equatable + get_it, Android 8+/iOS 15+.
+- 2026-12-06 — Owner changed scope: the app is **general-purpose for any small goods business** (clothes, shoes, medicine, books,
+  stationery, electronics, etc.), not toy-specific. Removed toy-specific wording; added variants/units/expiry questions to section 13.
+- 2026-12-06 — Owner chose the app name **Sotuv daftari**. Availability check, Russian listing name, bundle ID, developer accounts, icon and colors remain open (section 13).
+- 2026-12-06 — Owner confirmed: no variants, pieces-only units, no expiry tracking, no product categories, no receipts/invoices in the first release; debt reminders at 09:00 on the due date and 1 day before. Remaining open items are release-related (name check, listing, developer accounts) and icon/colors.
+- 2026-12-06 — Version 1.0 hand-off. Owner confirmed: name **Sotuv daftari** is final; owner already has Apple and Google Play developer accounts and is a developer.
+- 2026-12-06 — Project setup decisions (#22–#27): bundle ID `com.altzet.sotuvdaftari` on both platforms; `go_router` added;
+  iPhone + Android phones only (no iPad/tablet work), portrait; no CI, direct pushes to `main`; Phase 1–3 packages approved;
+  priority = ship fast and simple while handling every edge case. Still open: Drift's `build_runner` need and dropping the
+  obsolete `sqlite3_flutter_libs` (explained to the owner).
+- 2026-12-07 — Owner delegated all open decisions to the assistant (#31). Decided: Drift + `build_runner`/`drift_dev`
+  (dev-only), `sqlite3_flutter_libs` dropped (EOL) (#29); release split 1.0 core / 1.1 extras (#28, supersedes #10,
+  moves photos #4 to 1.1); edge-case rules §4.7 (#30); fixed money scale 2 (§4.6); data model: `Purchase.isOpeningStock`
+  added, `Settings.lockedThroughMonth` → `reopenedMonth`, `photoPath`/`pinEnabled` move to 1.1; final package set (§8,
+  incl. `flutter_timezone`); CSV only (no `.xlsx`); privacy policy in-app + hosted page; build order §15 updated;
+  design proposal is shown non-blocking (§7.1).
