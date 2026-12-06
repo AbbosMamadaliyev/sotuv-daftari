@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Sotuv daftari",
+  "@appTitle": {
+    "description": "App display name. Same in every language for now (spec §13 open #2)."
+  }
+}

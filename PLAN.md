@@ -36,13 +36,13 @@
 
 | Item | State (2026-12-07) → target |
 |---|---|
-| Flutter project | `flutter create` counter app only. Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phase 1 done (skeleton, l10n, IDs, placeholder Home). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS deployment target | `13.0` → **15.0** |
 | Android minSdk | Flutter default `24` → **26** |
 | Devices / orientation | universal iPhone+iPad, landscape → **iPhone only, portrait only** (Android phones, portrait) |
-| Git | not a repo → `git init`, work on `main`, push directly to `main` once the owner sends the GitHub link. **No CI** |
+| Git | repo on `main` (local); push directly to `main` once the owner sends the GitHub link. **No CI** |
 | Toolchain | Xcode 26.5 ✅, Android SDK 36.1 ✅, Android licenses **not accepted** (owner: `flutter doctor --android-licenses`) |
 | iOS simulator | **iPhone 17 Pro Max** `AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB` — the only one allowed (global rule) |
 | Android emulators | `Pixel_7a` (default), `Mutolaa_Test_7a`, `Habitwell`, `Habitwell_API37`. Create an API 26 low-end AVD in Phase 11 |
@@ -63,7 +63,8 @@
    - `flutter test` → all green (domain coverage ≥ 95 %)
    - generated code up to date (`dart run build_runner build -d`, `flutter gen-l10n`)
 4. **UI phases additionally** (skill rules translated to Flutter):
-   - run on the **iPhone 17 Pro Max** simulator and the **Pixel_7a** emulator;
+   - run on the **iPhone 17 Pro Max** simulator only. **No Android emulator runs during phases** (owner,
+     2026-12-07) — Android is run and checked once, before release (Phase 11.1);
    - check **light + dark**, **uz + ru**, text scale **1.0 and ≥ 1.3**, a long product name, an empty state;
    - **full-motion pass**: screen-record each flow (`xcrun simctl io … recordVideo`), watch at speed and frame by
      frame — no jank, no wrong-theme flash, no layout jump, keyboard in/out smooth, Save never hidden;
@@ -94,6 +95,7 @@ All resolved. Details live in the spec; this is the index.
 | Export | CSV only (UTF-8 BOM, `;`, decimal comma); no `.xlsx`; PDF in 1.1 | §5, §4.7 |
 | Privacy policy | in-app text screen + same text hosted (GitHub Pages) for store URL | §5 |
 | Design approval | proposal page shown to owner, **non-blocking** | §7.1 |
+| Android checks | no emulator runs during phases; one full Android pass before release (Phase 11.1) — owner, 2026-12-07 | — |
 
 ---
 
@@ -176,7 +178,7 @@ group in the phase that first needs it.
 | 1.0 · Ph 1 | `flutter_bloc` · `equatable` · `get_it` | 9.1.2 · 3.0.0 · 9.3.0 |
 | 1.0 · Ph 1 | `go_router` | 18.1.5 |
 | 1.0 · Ph 1 | `intl` (SDK-pinned) · `flutter_localizations` (sdk) | 0.20.2 |
-| 1.0 · Ph 1 | `drift` · `path_provider` · `path` | 2.34.x (2.35 needs newer SDK) · 2.1.6 · sdk-pinned |
+| 1.0 · Ph 1 | `drift` · `path_provider` · `path` | 2.34.4 (2.35 conflicts with `drift_dev` 2.34's SDK-pinned test deps) · 2.1.6 · 1.9.1 |
 | 1.0 · Ph 1 (dev) | `drift_dev` · `build_runner` · `bloc_test` · `mocktail` | 2.34.0 · 2.15.x · 10.0.1 · 1.0.5 |
 | 1.0 · Ph 4 | app font (bundled `.ttf`, OFL) + one icon family (chosen in Phase 4) | — |
 | 1.0 · Ph 8 | `flutter_local_notifications` · `timezone` · `flutter_timezone` | 23.0.4 · 0.11.2 · 5.1.1 |
@@ -192,19 +194,20 @@ Re-resolve versions when adding (`flutter pub add …`); accept newer compatible
 
 Numbering follows spec §15. Status lives in `PROGRESS.md`.
 
-### Phase 1 — Project setup & foundations ← **next**
+### Phase 1 — Project setup & foundations ✅
 - 1.1 `git init` (branch `main`); review `.gitignore` (add `*.g.dart`? **no** — commit generated Drift/l10n code so a
   fresh clone builds without codegen; ignore `build/`, `.dart_tool/`, keystore files, `coverage/`). First commit.
 - 1.2 Bundle/application ID `com.altzet.sotuvdaftari`: iOS `PRODUCT_BUNDLE_IDENTIFIER` (+ RunnerTests), Android
   `namespace` + `applicationId`, move `MainActivity.kt` to `com/altzet/sotuvdaftari/`. Version `1.0.0+1`.
-  Localized display name "Sotuv daftari": iOS `CFBundleDisplayName` + `uz.lproj/ru.lproj InfoPlist.strings`
-  (+ `CFBundleLocalizations` uz, ru), Android `values/strings.xml` (+ `values-ru`), `android:label="@string/app_name"`.
+  Display name "Sotuv daftari": iOS `CFBundleDisplayName` + `CFBundleLocalizations` uz, ru; Android
+  `values/strings.xml`, `android:label="@string/app_name"`. *Done as:* one name for all languages — per-language
+  `InfoPlist.strings` / `values-ru` only if the owner picks a different Russian name at release (spec §13 open #2).
 - 1.3 iOS 15.0 (pbxproj all configs; Podfile `platform :ios, '15.0'` once it exists), Android `minSdk = 26`;
   compile/target SDK = Flutter defaults (must satisfy Play's current target-API rule — check at release).
 - 1.4 iPhone only (`TARGETED_DEVICE_FAMILY = 1`), iOS portrait only (Info.plist; drop `~ipad` keys), Android
   `android:screenOrientation="portrait"` + `SystemChrome.setPreferredOrientations([portraitUp])`.
-- 1.5 Add Phase-1 packages (§6). **Smoke-test Drift on iOS and Android immediately** (open a DB file, insert, read)
-  — proves `sqlite3` 3.x build hooks work on both before anything builds on them.
+- 1.5 Add Phase-1 packages (§6). **Smoke-test Drift on iOS immediately** (open a DB file, insert, read) — proves
+  `sqlite3` 3.x build hooks work before anything builds on them. Android: in the pre-release pass (11.1).
 - 1.6 Strict `analysis_options.yaml`; delete the counter app + its test.
 - 1.7 Folder skeleton (§4.1), `bootstrap()` (binding, DI, orientation lock, runApp), `get_it`, `Clock`.
 - 1.8 Localization scaffold: `l10n.yaml` (arb-dir `lib/l10n`, output to `lib/l10n/gen`, no synthetic package),
@@ -212,10 +215,10 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   thousands separator → capitalize month titles in a helper).
 - 1.9 Temporary neutral theme (replaced in Phase 4) + placeholder home showing the localized app name.
 - 1.10 README (setup, codegen, run, test).
-- **Verify:** quality gate; runs on iPhone 17 Pro Max sim + Pixel_7a in uz and ru; portrait locked; Drift smoke test
-  passes on both; app name correct on both home screens.
+- **Verify:** quality gate; runs on iPhone 17 Pro Max sim in uz and ru; portrait locked; Drift smoke test passes;
+  app name correct on the home screen. (Android run → 11.1.)
 
-### Phase 2 — Domain core (pure Dart, fully unit-tested)
+### Phase 2 — Domain core (pure Dart, fully unit-tested) ← **next**
 - 2.1 `Money`, `MoneyFormatter` (intl, symbol/position per currency, UZS without decimals, locale grouping),
   input parser (accepts spaces/NBSP/commas as typed).
 - 2.2 `CalendarDate`, `YearMonth`, `Clock`, text normalizer (`name_key`).
@@ -284,7 +287,7 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   locked-month dates disabled. Small "More" link → Expense / Owed payment / Return (wired in Phase 8).
 - 5.4 Widget tests: typical sale in **≤ 3 taps** on one screen; inline new product; undo; oversell warning.
 - 5.5 Ask the owner to try the entry flow on a real device (owner-only, non-blocking).
-- **Verify:** full-motion recordings (sell, buy, new product) iOS + Android; keyboard; light/dark; 1.3×; uz/ru.
+- **Verify:** full-motion recordings (sell, buy, new product) on iOS; keyboard; light/dark; 1.3×; uz/ru.
 
 ### Phase 6 — Home + History + edit/delete with Undo
 - 6.1 Home: month switcher; hero **Profit**; Sales, Bought, Expenses, Net profit, Stock left (qty + value), Owed to
@@ -332,7 +335,9 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
 - 10.3 Empty-state audit on every screen; long-text audit (uz/ru).
 
 ### Phase 11 — QA, accessibility, store assets, release 1.0
-- 11.1 Low-end QA: API 26 low-RAM AVD; small screens via widget tests; owner's real devices.
+- 11.1 **Android pass (the only Android emulator run):** `Pixel_7a` + an API 26 low-RAM AVD — every flow, Drift on
+  device, app name/label, portrait lock, predictive back, notifications (`POST_NOTIFICATIONS`), auto-backup rules,
+  light/dark, uz/ru, font scale 1.3. Small screens via widget tests; owner's real devices.
 - 11.2 Accessibility: semantics labels, ≥ 48 dp, AA contrast, text scale ≥ 1.3, VoiceOver/TalkBack pass.
 - 11.3 Performance: profile/release builds, cold start, 50k records, 60 fps scrolling.
 - 11.4 Store assets: app icon (iOS + Android adaptive/monochrome), screenshots uz/ru, descriptions, Russian store
@@ -364,14 +369,15 @@ Ask only for these (short, when needed):
 
 | Risk | Mitigation |
 |---|---|
-| `sqlite3` 3.x build hooks on iOS/Android | Smoke-test both in Phase 1.5; fallback: `sqflite` (record the change in spec) |
+| `sqlite3` 3.x build hooks on iOS/Android | iOS smoke-tested in Phase 1.5 (OK); Android first run in 11.1 (no emulator runs before); fallback: `sqflite` (record the change in spec) |
 | Profit trust depends on edge-case rules | Spec §4.7 fixed; exhaustive domain tests (Phase 2.8) |
 | Cyrillic case-insensitive uniqueness, Uzbek apostrophe variants | `name_key` normalization |
 | Currency switch altering amounts | Fixed money scale 2 |
 | CSV broken in Excel | BOM + `;` + decimal comma |
 | Android OEMs delay inexact notifications | Accepted; reminder copy says "around 9:00" |
 | Auto-backup restoring a DB mid-write | Default rollback journal (no WAL) or checkpoint on pause; migrations on open |
-| iOS small-screen testing (only iPhone 17 Pro Max allowed) | Widget/golden tests at small sizes, Android small AVD, owner devices |
+| iOS small-screen testing (only iPhone 17 Pro Max allowed) | Widget/golden tests at small sizes, owner devices; Android small AVD in 11.1 |
+| Android-only bugs found late (no emulator runs before 11.1) | Keep platform code minimal and standard; budget time for fixes in 11.1 |
 | Flutter 3.44 Material/Cupertino split into `material_ui`/`cupertino_ui` | Watch deprecations; keep Material surface small |
 | Uzbek `intl` data quirks | Verify in Phase 1.8; helper for capitalization |
 
@@ -389,7 +395,7 @@ xcrun simctl ui $SIM content_size extra-extra-extra-large   # ≈135 % text (def
 xcrun simctl io $SIM screenshot shot.png
 xcrun simctl io $SIM recordVideo flow.mov           # Ctrl+C to stop
 
-# Android
+# Android — only in the pre-release pass (Phase 11.1)
 flutter emulators --launch Pixel_7a
 adb shell settings put system font_scale 1.3
 adb shell "cmd uimode night yes"                    # dark mode

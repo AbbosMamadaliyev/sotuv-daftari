@@ -1,17 +1,60 @@
-# sotuv_daftari
+# Sotuv daftari
 
-A new Flutter project.
+Offline Flutter app (iPhone + Android phones) for small shops: record what was bought and sold; the app does the
+month-end math (profit, stock, debts). No backend, no account, no analytics.
 
-## Getting Started
+- Spec (source of truth): [`docs/SPEC.md`](docs/SPEC.md)
+- Work plan: [`PLAN.md`](PLAN.md) · progress: [`PROGRESS.md`](PROGRESS.md)
+- Rules for contributors / AI assistants: [`CLAUDE.md`](CLAUDE.md)
 
-This project is a starting point for a Flutter application.
+## Requirements
 
-A few resources to get you started if this is your first Flutter project:
+- Flutter **3.44.x** stable (Dart 3.12)
+- Xcode 26+ (iOS 15.0+ deployment target, iPhone only)
+- Android SDK (minSdk 26 / Android 8.0)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Setup
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+```
+
+Generated code (Drift, localizations) is committed, so a fresh clone builds without codegen. Regenerate after
+changing tables or ARB files:
+
+```bash
+dart run build_runner build -d   # Drift
+flutter gen-l10n                 # lib/l10n/*.arb -> lib/l10n/gen/
+```
+
+## Run
+
+```bash
+# iOS — the iPhone 17 Pro Max simulator
+flutter run -d AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB
+
+# Android — only for the pre-release pass
+flutter emulators --launch Pixel_7a && flutter run
+```
+
+## Quality gate
+
+Must be clean before every commit:
+
+```bash
+dart format --set-exit-if-changed . && flutter analyze && flutter test
+```
+
+## Layout
+
+```
+lib/
+  app/            bootstrap, DI (get_it), router (go_router), App widget, locale resolution
+  core/           framework-free helpers: Clock, formatting, money/dates (Phase 2)
+  domain/         pure Dart business logic: ledger, reports, entities (Phase 2)
+  data/           Drift database, repositories, backup/CSV, platform adapters
+  design_system/  tokens, theme, shared components
+  features/       one folder per feature: presentation/ (screens, widgets, cubits)
+  l10n/           ARB files (en template; uz, ru shipped) + generated code in gen/
+test/             mirrors lib/
+```

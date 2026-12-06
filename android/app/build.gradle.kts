@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.altzet.sotuv_daftari"
+    namespace = "com.altzet.sotuvdaftari"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,11 +15,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.altzet.sotuv_daftari"
+        applicationId = "com.altzet.sotuvdaftari"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 26 // Android 8.0 (spec §12)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

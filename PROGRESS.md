@@ -5,16 +5,15 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 1 — Project setup & foundations**, starting at task 1.1 (`PLAN.md` §7). No open questions — every known
-decision is recorded in spec §13 / §4.7 and `PLAN.md` §3. Start when the owner says "start".
+**Phase 2 — Domain core** (pure Dart, fully unit-tested), starting at task 2.1 `Money` (`PLAN.md` §7).
 
 ## Status
 
 | Phase | Title | Status |
 |---|---|---|
 | 0 | Preparation (spec, plan, decisions) | ✅ done 2026-12-07 |
-| 1 | Project setup & foundations | ⏭ next — ready, waiting for the owner's "start" |
-| 2 | Domain core | ⏳ |
+| 1 | Project setup & foundations | ✅ done 2026-12-07 (Android run → Phase 11.1) |
+| 2 | Domain core | ⏭ next |
 | 3 | Database (Drift) | ⏳ |
 | 4 | Design system | ⏳ |
 | 5 | Shell, Products, Quick add | ⏳ |
@@ -25,6 +24,50 @@ decision is recorded in spec §13 / §4.7 and `PLAN.md` §3. Start when the owne
 | 10 | Onboarding, Settings, empty states | ⏳ |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 1 — Project setup & foundations (2026-12-07)
+
+**Done**
+- `git init` on `main`; `.gitignore` + signing keys/env files. Generated code (l10n, later Drift) is committed.
+- IDs `com.altzet.sotuvdaftari` (iOS app + RunnerTests, Android `namespace`/`applicationId`; `MainActivity.kt` moved
+  to `com/altzet/sotuvdaftari/`). Version `1.0.0+1`.
+- Display name "Sotuv daftari": iOS `CFBundleDisplayName`/`CFBundleName`, `CFBundleLocalizations` uz+ru,
+  `knownRegions` uz+ru; Android `values/strings.xml` + `android:label="@string/app_name"`.
+- iOS 15.0, iPhone only (`TARGETED_DEVICE_FAMILY = 1`), portrait only (`~ipad` keys removed). Android `minSdk = 26`,
+  `screenOrientation="portrait"`; `SystemChrome` portrait lock in `bootstrap()`.
+- Packages: `flutter_bloc` 9.1.2, `equatable` 3.0.0, `get_it` 9.3.0, `go_router` 18.1.5, `intl` 0.20.2,
+  `flutter_localizations`, `drift` **2.34.4** (2.35 conflicts with `drift_dev`'s test/analyzer pins), `path_provider`,
+  `path`; dev: `drift_dev` 2.34.0, `build_runner` 2.15.1, `bloc_test` 10.0.1, `mocktail` 1.0.5.
+  `sqlite3` resolves to 3.5.2 (bundles SQLite via build hooks). `cupertino_icons` removed (icon family comes in Ph 4).
+- Strict `analysis_options.yaml` (strict casts/inference/raw types + ~28 extra lints); counter app + its test deleted.
+- Skeleton: `app/` (bootstrap, `di.dart`, `router.dart`, `app.dart`, `locale_resolution.dart`), `core/clock.dart`
+  (`SystemClock`, `FixedClock`), `core/format/month_title.dart`, `data/db/database_file.dart` (DB in Application
+  Support), temporary `data/db/db_smoke_check.dart` (debug-only, delete in Phase 3), temporary theme, `AppSpacing`
+  seed, placeholder Home (app name + current month).
+- Localization: `l10n.yaml` (output `lib/l10n/gen`, `format: true`), `app_en/uz/ru.arb`; supported locales uz, ru;
+  device language if uz/ru (any script/region), else uz.
+- README rewritten.
+- Owner rule recorded (2026-12-07): **no Android emulator runs during phases**; one Android pass before release
+  (`CLAUDE.md`, `PLAN.md` §2, §3, 11.1, §9, memory).
+
+**Verified**
+- Quality gate: `dart format` clean, `flutter analyze` 0 issues, `flutter test` 8/8 green (locale resolution, month
+  title uz/ru, App widget in uz / ru / en→uz fallback).
+- iPhone 17 Pro Max simulator (debug build): app runs; uz light "Dekabr 2026"; ru dark "Декабрь 2026"; text size
+  `accessibility-medium` OK; home screen shows "Sotuv daftari"; built Info.plist: portrait only, device family 1,
+  MinimumOSVersion 15.0, bundle `com.altzet.sotuvdaftari`.
+- **Drift smoke test on iOS:** `[db-smoke] OK sqlite=3.53.4 rows=1` (file DB in `Library/Application Support`,
+  background isolate).
+- `intl` data: uz month names stand-alone capitalized ("Dekabr"), ru lower-case ("декабрь") → `capitalizeFirst`;
+  thousands separator is NBSP (U+00A0) in both — the money input/formatter in Phase 2 must accept it.
+
+**Not verified / waiting**
+- **Android not run** (owner rule) — Drift on Android, label, portrait lock, minSdk build: checked in Phase 11.1.
+- Rotation on iOS not tried by hand (Info.plist allows Portrait only + `SystemChrome` lock).
+- No `Podfile` (Flutter 3.44 uses Swift Package Manager) — the deployment target is set in the pbxproj only.
+- Owner action still open: `flutter doctor --android-licenses`; GitHub repo link (commits are local).
 
 ---
 

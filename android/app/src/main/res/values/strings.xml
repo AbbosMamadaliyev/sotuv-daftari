@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher name. Same in uz and ru until the owner decides the Russian store name (spec §13 open #2);
+         add values-ru/strings.xml then. -->
+    <string name="app_name">Sotuv daftari</string>
+</resources>

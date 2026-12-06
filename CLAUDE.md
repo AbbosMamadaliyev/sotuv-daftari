@@ -43,6 +43,7 @@ dart format --set-exit-if-changed . && flutter analyze && flutter test
 ## Running
 - iOS: only the **iPhone 17 Pro Max** simulator, UDID `AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB`
   (boot it if needed; don't use other models or open extra simulator windows).
-- Android: `flutter emulators --launch Pixel_7a`.
-- UI work is done only after a simulator check: light + dark, uz + ru, text scale ≥ 1.3, screen-recorded flow.
+- Android: **don't run the emulator during regular phases** (owner, 2026-12-07). Android is run and checked **once,
+  before release** (Phase 11): `flutter emulators --launch Pixel_7a`.
+- UI work is done only after an iOS simulator check: light + dark, uz + ru, text scale ≥ 1.3, screen-recorded flow.
   See `PLAN.md` §2 and §10.
