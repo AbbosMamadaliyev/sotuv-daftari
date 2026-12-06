@@ -5,7 +5,8 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 2 — Domain core** (pure Dart, fully unit-tested), starting at task 2.1 `Money` (`PLAN.md` §7).
+**Phase 3 — Database (Drift)**, starting at task 3.1 tables (`PLAN.md` §7). Remove `db_smoke_check.dart` when the
+real database opens at startup.
 
 ## Status
 
@@ -13,8 +14,8 @@ Format: for every phase — **Done**, **Verified** (how), **Not verified / waiti
 |---|---|---|
 | 0 | Preparation (spec, plan, decisions) | ✅ done 2026-12-07 |
 | 1 | Project setup & foundations | ✅ done 2026-12-07 (Android run → Phase 11.1) |
-| 2 | Domain core | ⏭ next |
-| 3 | Database (Drift) | ⏳ |
+| 2 | Domain core | ✅ done 2026-12-07 |
+| 3 | Database (Drift) | ⏭ next |
 | 4 | Design system | ⏳ |
 | 5 | Shell, Products, Quick add | ⏳ |
 | 6 | Home + History + edit/undo | ⏳ |
@@ -24,6 +25,42 @@ Format: for every phase — **Done**, **Verified** (how), **Not verified / waiti
 | 10 | Onboarding, Settings, empty states | ⏳ |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 2 — Domain core (2026-12-07)
+
+**Done**
+- `core/money/`: `Money` (int minor units, scale 2), `int_math` (`divRound`, `mulDivRound` with BigInt fallback),
+  `MoneyFormatter` (integer-only, locale grouping/decimal from `intl` symbols, symbol after number, `−` minus),
+  `parseMoneyInput` / `parseQuantityInput` + `InputLimits`.
+- `core/date/`: `CalendarDate` (`yyyymmdd` key, UTC day arithmetic), `YearMonth` (`yyyymm`, first/last day).
+  `core/text/name_key.dart`: display normalization + `nameKey` (case, Uzbek apostrophes, `ё`→`е`).
+  `formatMonthTitle` now takes a `YearMonth`.
+- `domain/entities/`: Product, Purchase (`isOpeningStock`), Sale (`PaymentStatus`), SaleReturn, StockAdjustment
+  (`AdjustmentReason`), DebtPayment, Expense + ExpenseCategory (`ExpenseCategoryKey`), AppSettings (`reopenedMonth`),
+  `AppCurrency` (8 currencies, decimals rules, default symbols uz/ru).
+- `domain/ledger/ledger.dart`: chronological replay (inflow → outflow → same-day returns, ties by `createdAt`),
+  moving average, sale cost + needs-review, return restored cost, adjustment loss/gain, stock as of any date, totals.
+- `domain/reports/`: `summarizeMonth` (sales net of returns, cost of sold, net losses, profit, expenses, net profit,
+  bought excl. opening stock, stock left as of month end / today, needs-review count); `debts.dart` (status, overdue,
+  overpaid, oldest-first order, customer grouping, lump-sum allocation with cap, paid-now check).
+- `domain/rules/`: month lock (5-day grace, reopened month, selectable record dates), sale/return rules.
+- Decisions #32 recorded in spec §4.7.12 + §13 + changelog and `PLAN.md` §3/§5.
+
+**Verified**
+- Quality gate: format clean, analyze 0 issues, **96 tests green**.
+- Coverage (`flutter test --coverage`): `lib/domain` **97.6 %**, `lib/core` **98.4 %** lines.
+- `grep double lib/domain lib/core` → none.
+- Edge cases covered by tests: average over purchases; 3-for-10 000 rounding → exact 0; same-date order; oversell
+  (known avg / never bought / flag clears after an earlier purchase); purchase into negative stock; edit/delete/move a
+  past purchase; full/partial/same-day/later-month/over-cap/orphan returns; adjustments ± incl. zero stock and no cost;
+  31 Dec → 1 Jan, 29 Feb, carry-over; opening stock excluded from "bought"; owed + partial + lump-sum + return →
+  overpaid; lock on day 5/6 incl. year change and reopen; zero prices; values ≈ 10^18 without overflow.
+
+**Not verified / waiting**
+- 50k-record performance is measured in Phase 3.5 (with the real DB).
+- Russian month name capitalization relies on `capitalizeFirst` (tested); Uzbek wording review is owner-only (11.6).
 
 ---
 

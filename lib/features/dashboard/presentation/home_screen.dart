@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sotuv_daftari/core/clock.dart';
+import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/core/format/month_title.dart';
 import 'package:sotuv_daftari/design_system/tokens/spacing.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
@@ -14,7 +15,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final now = context.read<Clock>().now();
+    final today = CalendarDate.fromDateTime(context.read<Clock>().now());
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -30,7 +31,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  formatMonthTitle(now.year, now.month, l10n.localeName),
+                  formatMonthTitle(today.yearMonth, l10n.localeName),
                   style: textTheme.titleMedium,
                   textAlign: TextAlign.center,
                 ),

@@ -96,6 +96,7 @@ All resolved. Details live in the spec; this is the index.
 | Privacy policy | in-app text screen + same text hosted (GitHub Pages) for store URL | §5 |
 | Design approval | proposal page shown to owner, **non-blocking** | §7.1 |
 | Android checks | no emulator runs during phases; one full Android pass before release (Phase 11.1) — owner, 2026-12-07 | — |
+| Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
 
@@ -154,7 +155,7 @@ tool/                       # dev scripts (seed data generator, checks)
 |---|---|---|
 | IDs | `INTEGER PRIMARY KEY AUTOINCREMENT` | Simplest; backup restores IDs as-is |
 | Money | `Money` value class over `int` minor units, **fixed scale 2**; only `+ − ×int`, compare, parse typed text; no `double` anywhere (incl. formatting) | Spec §4.6; symbol-only currency change never alters numbers |
-| Cost engine | Per product keep `qty` + total stock `value` (int). Sale cost = `round_half_up(value × soldQty ÷ qty)`, then subtract. Avg cost shown = value ÷ qty. Purchase while qty ≤ 0 → value reset to `qtyAfter × price` | Same as moving average, no rounding drift (qty 0 ⇒ value 0) |
+| Cost engine | `domain/ledger/ledger.dart`. Per product keep `qty` + total stock `value` (int) + last unit cost. Outflow cost = `round_half_away(value × q ÷ qty)` (BigInt fallback for huge operands); oversold part at the last unit cost. Any inflow while qty ≤ 0 → `value = qtyAfter × inflowUnitCost`. Returns restore a cumulative share of the sale cost. End-of-day snapshots per product → stock as of any date (binary search) | Same as moving average, no rounding drift (qty 0 ⇒ value 0) |
 | Event order | Per date: inflows (purchase, positive adjustment, return) → outflows (sale, negative adjustment); a return always after its own sale; ties by `createdAt` | Spec §4.7.1 |
 | Needs review | Derived: sale processed while stock < its qty | Auto-clears when the missing purchase is added |
 | Dates | `CalendarDate` stored as `int yyyymmdd` (indexed); `createdAt/updatedAt` UTC timestamps | Sortable, readable in backups, no TZ bugs |
@@ -218,7 +219,7 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
 - **Verify:** quality gate; runs on iPhone 17 Pro Max sim in uz and ru; portrait locked; Drift smoke test passes;
   app name correct on the home screen. (Android run → 11.1.)
 
-### Phase 2 — Domain core (pure Dart, fully unit-tested) ← **next**
+### Phase 2 — Domain core (pure Dart, fully unit-tested) ✅
 - 2.1 `Money`, `MoneyFormatter` (intl, symbol/position per currency, UZS without decimals, locale grouping),
   input parser (accepts spaces/NBSP/commas as typed).
 - 2.2 `CalendarDate`, `YearMonth`, `Clock`, text normalizer (`name_key`).
@@ -238,7 +239,7 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   lock with grace day 5/6 and reopen; zero-price purchases; large numbers.
 - **Verify:** `flutter test --coverage`, domain ≥ 95 % lines; grep shows no `double` in `lib/domain`, `lib/core`.
 
-### Phase 3 — Database (Drift)
+### Phase 3 — Database (Drift) ← **next**
 - 3.1 Tables: `products`, `purchases` (+ `is_opening_stock`), `sales`, `debt_payments`, `expenses`,
   `expense_categories` (seeded defaults, localized at display via a `systemKey`, user-renamable), `sale_returns`,
   `stock_adjustments`, `app_settings` (single row, incl. `reopened_month`). `PRAGMA foreign_keys = ON`; CHECKs

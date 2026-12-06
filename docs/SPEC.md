@@ -192,6 +192,26 @@ everywhere in history.
    time-zone change.
 10. **CSV export** (for Excel in uz/ru locales): UTF-8 with BOM, `;` delimiter, decimal comma, no thousands separators.
 11. **Currencies at onboarding:** UZS (default), USD, EUR, RUB, KZT, KGS, TJS, TRY.
+12. **Clarifications (✅ decided 2026-12-07 while building the domain core, #32):**
+    - Any inflow while stock ≤ 0 — purchase, return or positive adjustment — sets the average cost to that inflow's unit
+      cost (generalizes rule 2). A positive adjustment of a product that never had a cost adds stock at cost 0 (the UI
+      points to "Bought → Opening stock" instead).
+    - Record dates can't be in the future (date pickers end at today); due dates can.
+    - "Stock left" totals add up products with stock > 0 only; oversold products (negative stock) are shown per product
+      and through "needs review", never subtracted from the total.
+    - A return dated on its sale's date is processed after that day's sales; a return is dated on or after its sale,
+      and a sale's date can't move past its earliest return. Several partial returns of one sale restore exactly the
+      sale's cost in total (cumulative split).
+    - "N sales need checking" on Home counts all-time flagged sales; each month summary also knows its own count.
+    - Reopening a month while another one is reopened closes the other one (one confirmation covers both).
+    - "Paid now" must be > 0 and ≤ the sale total.
+    - Money display: the symbol goes after the number with a no-break space; decimals only when the amount has a
+      fraction (USD and EUR always show 2); negatives use "−". UZS is typed in whole so'm. Typed amounts accept
+      spaces/NBSP/dots/commas as grouping; a final `,`/`.` with 1–2 digits is the decimal separator; ambiguous input
+      ("1,234,5") is rejected inline.
+    - Input limits: amounts up to 9 999 999 999.99, quantities up to 999 999 pieces (keeps all math far from 64-bit
+      overflow).
+    - Name matching (products, customers) also folds Russian "ё" to "е".
 
 ---
 
@@ -439,6 +459,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 29 | Database tooling | **Drift + `drift_dev`/`build_runner`** (dev-only codegen for the DB). No Freezed. `sqlite3_flutter_libs` dropped (EOL) |
 | 30 | Edge-case rules | Same-date order, overselling, opening stock, adjustments, returns, owed/partial/lump-sum payments, month lock with 5-day grace, deleting, reminders, CSV, currency list — see **§4.7** |
 | 31 | Decision-making | Owner **delegated** decisions to the assistant (2026-12-07): choose the optimal option, record it here + changelog, report briefly. See §14 |
+| 32 | Domain-core clarifications | Inflow into ≤ 0 stock sets the average; no future record dates; stock totals over positive stock; same-day return order; all-time needs-review count; one reopened month; paid-now bounds; money display/input rules; input limits; `ё`→`е` — see **§4.7.12** (assistant, 2026-12-07) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -525,3 +546,7 @@ and bug fixes — as long as they don't touch the items above.
   added, `Settings.lockedThroughMonth` → `reopenedMonth`, `photoPath`/`pinEnabled` move to 1.1; final package set (§8,
   incl. `flutter_timezone`); CSV only (no `.xlsx`); privacy policy in-app + hosted page; build order §15 updated;
   design proposal is shown non-blocking (§7.1).
+- 2026-12-07 — Domain core built (Phase 2). Clarifications recorded as §4.7.12 (#32): inflow into ≤ 0 stock sets the
+  average cost; positive adjustment without known cost = cost 0; no future record dates; stock totals over positive
+  stock; return ordering/dating; all-time needs-review count; reopening a month closes the other; paid-now bounds; money
+  display and input rules; input limits; `ё`→`е` in name keys.

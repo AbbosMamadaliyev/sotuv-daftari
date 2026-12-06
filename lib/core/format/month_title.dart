@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:sotuv_daftari/core/date/year_month.dart';
 
 /// "Dekabr 2026" / "Декабрь 2026".
 ///
@@ -6,8 +7,11 @@ import 'package:intl/intl.dart';
 /// and capitalizes the first letter because CLDR month names are lower-case in
 /// Russian. Date symbols for [localeName] must already be loaded (in the app
 /// the `flutter_localizations` delegates do this).
-String formatMonthTitle(int year, int month, String localeName) {
-  final text = DateFormat('LLLL y', localeName).format(DateTime(year, month));
+String formatMonthTitle(YearMonth month, String localeName) {
+  final text = DateFormat(
+    'LLLL y',
+    localeName,
+  ).format(DateTime(month.year, month.month));
   return capitalizeFirst(text);
 }
 
