@@ -5,11 +5,12 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 8 — Expenses, Owed + reminders, Returns, Adjustments** (`PLAN.md` §7): expenses list + add/edit/delete with
-Undo and editable categories; Owed grouped by customer with per-sale and lump-sum payments; due-date reminders
-(`flutter_local_notifications` + `timezone` + `flutter_timezone`, permission asked on the first due date); returns from
-a sale; stock adjustments from product detail; the quick-add "More" link (Expense / Owed payment / Return); edit forms
-for the record types that aren't tappable yet.
+**Phase 9 — Backup / restore, CSV** (`PLAN.md` §7): export the book as JSON (§5) through the share sheet and remember
+`lastBackupAt`; restore with `file_picker` → format + version check → preview (counts, date range) → confirm → safety
+copy of the current database → one transactional replace → reschedule reminders (never partial); the 30-day
+stale-backup nudge on Home and "Last backup" in Settings; platform auto-backup (Android rules with the
+`notifications_asked` marker left out, iOS Application Support); CSV export of a month (§4.7.10); round-trip,
+newer-version and corrupted-file tests.
 
 ## Status
 
@@ -23,11 +24,98 @@ for the record types that aren't tappable yet.
 | 5 | Shell, Products, Quick add | ✅ done 2026-12-07 |
 | 6 | Home + History + edit/undo | ✅ done 2026-12-07 |
 | 7 | Archive + month lock | ✅ done 2026-12-07 |
-| 8 | Expenses, Owed + reminders, Returns, Adjustments | ⏭ next |
-| 9 | Backup/restore, CSV | ⏳ |
+| 8 | Expenses, Owed + reminders, Returns, Adjustments | ✅ done 2026-12-08 |
+| 9 | Backup/restore, CSV | ⏭ next |
 | 10 | Onboarding, Settings, empty states | ⏳ |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 8 — Expenses, Owed + reminders, Returns, Adjustments (2026-12-07 … 2026-12-08)
+
+**Done**
+- Domain (pure, tested): `owedCustomers` / `customerDebt` in `domain/reports/owed.dart` (customers grouped by the
+  normalized name, open sales oldest first, overdue first, since / due dates); `planReminders` in
+  `domain/reports/reminders.dart` (one reminder per customer and due date, 09:00 the day before and on the day,
+  ids from the oldest sale, at most 60, past times dropped). `BookData.debtsOf(today)` cached per snapshot;
+  `DebtPaymentRepository.update`.
+- Shared record-form layer (`features/records/presentation/record_form.dart`, `record_form_sheet.dart`):
+  `FormStatus`, `RecordFormWrites` (problems shown after the first save, busy states, write rejections → messages),
+  `FormOutcome` + snackbar with Undo, `pickRecordDate` (locked months and dates before the sale disabled),
+  `FormDrafts` (a closed new-record sheet keeps its draft for the run), `showFormSheet<C, S>`, `SheetTitle`,
+  `FormProblemBanner`, `RecordDateRow`, `FormFooter`.
+- Expenses (`/more/expenses`): month list with total, add / edit / delete with Undo; categories screen
+  (add, rename, archive; the last active one stays; defaults per spec).
+- Owed (`/owed` from Home's Owed tile, `/more/owed`): customers with amount, since when, due date, overdue mark;
+  customer page with open sales and payments; per-sale payment (at most what's owed, "still owed" shown),
+  customer "Record payment" = lump sum (oldest debts first, capped with a note); payments editable / deletable
+  with Undo; overpaid-only customers listed last with the overpaid amount.
+- Due-date reminders (spec §4.7.9): permission asked only when the first due date is set, with the caption
+  "reminder a day before and on the day, around 9:00" under the date; denied → caption says reminders are blocked,
+  Settings shows a banner with "Open phone settings"; Settings switch (`/more/settings`) turns them off / on.
+  `LocalNotificationScheduler` (`flutter_local_notifications` 23 + `timezone` + `flutter_timezone`; diffs the
+  pending set; time-zone change → reschedule; Android inexact, `POST_NOTIFICATIONS`, boot receivers) behind the
+  `ReminderScheduler` interface; `ReminderSync` (plans in the app language, serialized, permission once per run,
+  tapping a reminder opens the customer page; `--dart-define=SOTUV_REMINDERS_SOON=true` = all within a minute).
+- Returns: from an edit-sale sheet ("Return goods") or quick add → sale picker (searchable, pieces left shown);
+  at most the pieces not returned yet, dated on or after the sale; owed sale → debt shrinks.
+- Stock corrections from product detail ("Correct stock"): recount (counted pieces → difference up or down) or
+  write-off (damaged / lost / gift / other); value at average cost; never-bought product → "use Bought → Opening
+  stock" hint.
+- Quick add: "Also" links (Expense always; Payment when someone owes; Return when a sale can still come back);
+  edit-sale sheet links "Return goods" / "Record payment". Every record row opens its own edit form.
+- DS: `RecordRow.warning` + `WarningMark`, `FieldError`, `AmountLine` (value now right-aligned), catalog + goldens
+  updated (reviewed). 101 new ARB keys (uz / ru / en). Decision #38 (spec §4.7.17, §13, changelog; `PLAN.md`).
+- Found on the simulator and fixed: (1) "never asked" was shown as "notifications are off" (both platforms report
+  it the same way as "refused") — the app now remembers on the phone that it asked (`ReminderScheduler.hasAsked`,
+  a marker file next to the database, not in the book), and shows nothing "off" while the system prompt is up;
+  (2) iOS drops reminders scheduled before the user allowed notifications and the app thought they were pending —
+  a permission change now reschedules everything; (3) the category sheet's "Arxivga oʻtkazish" wrapped onto two
+  lines — `AppButtonBar` now stacks when a label wouldn't fit; (4) ru "Долг с: Сегодня" → "Долг с сегодняшнего
+  дня" / "Долг с 6 декабря" (`AppFormat.owedSince`; uz "Bugundan beri" / "6 dekabrdan beri").
+- Simulator tools: `tool/sim_tap_alert.sh` (+ `tool/sim_click.swift`) answers the iOS notification alert by clicking
+  its button on the Mac screen (simctl can't grant notifications, the alert ignores the keyboard); `sim_tour.sh`
+  calls it at `TAP_ALERT:` lines. Needs Accessibility permission for the terminal; `flutter drive` uninstalls the
+  app at the end, so every run starts unasked.
+
+**Verified**
+- Quality gate: format clean, analyze 0 issues, **442 tests green** (+1 perf skipped), codegen up to date, no
+  `double` in `lib/domain` / `lib/core`. Coverage: `lib/domain` 98.0 %, `lib/core` 98.9 %, `lib/data/repositories`
+  100 %, `lib/app/reminders` 96.8 %, `lib/features` 89.1 % (`settings` 94.1 %, `expenses` 89.2 %, `products`
+  88.4 %, `owed` 87.6 %, `records` 87.6 %, `returns` 84.8 %), `lib/design_system` 91.3 %.
+- Tests (new): owed / customer debt and reminder planning (domain); payment edit (repository); flows through the
+  real app — expenses (4), Owed (7: Home tile → list → customer, lump sum oldest first with Undo, pay one sale in
+  full, payment edit/delete, More → Owed, "since today" uz/ru), returns (4), stock corrections (3), reminders (7:
+  pending set follows the book, nothing asked at launch, asked once at the first due date, refused → the line says
+  so, the prompt up → nothing "off", refused in an earlier run → Settings banner at once and gone after allowing,
+  Settings off/on, tapped / launching reminder opens the customer), record forms (8); `AppButtonBar` side by side
+  vs stacked.
+- **Simulator (iPhone 17 Pro Max, debug, fresh install each run, `SOTUV_REMINDERS_SOON=true`):**
+  `integration_test/debts_expenses_tour_test.dart`, 51 screenshots + recording — Home → Owed, customer page, lump sum
+  (prefilled and capped), payment saved + edit, More, expenses + add, categories + edit (archive button on one line,
+  stacked), recount / write-off + saved, quick-add "Also" links, sale picker, return + saved, Settings; **the system
+  permission alert appeared only when the first due date was set** (the line under the date stays "Eslatma: … soat
+  9:00 atrofida" behind it); the script pressed "Allow" (`TAP_ALERT: clicked 'Allow' (exit 0)`) → `PERMITTED:true`,
+  4 reminders pending, **the first real notification delivered 16 s later** ("Sardor: toʻlov muddati ertaga — Qarzi
+  3 500 soʻm. Koʻrish uchun bosing."), more arrived during the variants (ru: "Sardor: срок оплаты сегодня — Долг
+  3 500 so‘m. Нажмите, чтобы открыть."); then uz dark, ru dark 1.3×, ru light 1.3× (owed, customer, lump sum,
+  expenses, expense edit, Settings, stock correction, return): ru reads "Долг с 1 декабря" / "Долг с сегодняшнего
+  дня"; at 1.3× long sale rows wrap / ellipsize the due date, buttons stack — readable.
+- **Denial run** (`SOTUV_TOUR_DENY=true`, fresh install): the script pressed "Don't Allow" → `PERMITTED:false`, the
+  line under the date says "Telefon sozlamalarida bildirishnomalar oʻchirilgan" (with "Muddatni olib tashlash"),
+  Settings shows the warning banner with "Sozlamalarni ochish".
+
+**Not verified / waiting**
+- Android (Phase 11.1): the notification setup (`POST_NOTIFICATIONS` prompt on Android 13+, inexact alarms, boot
+  receivers, channel name) is built but not run on a device or emulator yet.
+- The notification icon is Flutter's default until the app icon is made (11.4).
+- Tapping a delivered banner on a phone (covered by widget tests: a tapped reminder and a launching one open the
+  customer page); reminders at the real 09:00 over a day boundary (the simulator run used the "soon" switch).
+- Owner (non-blocking, 11.6): the Uzbek wording "Bugundan beri" / "6 dekabrdan beri", "Toʻlovni yozish", "Qarz
+  eslatmalari", the reminder texts ("Sardor: toʻlov muddati ertaga — Qarzi 3 500 soʻm. Koʻrish uchun bosing.").
+- Note for later runs: the full test suite hung once while an Xcode build ran at the same time; run them one after
+  the other.
 
 ---
 

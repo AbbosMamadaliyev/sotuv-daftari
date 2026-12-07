@@ -1149,6 +1149,618 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When a month ends, its numbers stay here.'**
   String get archiveEmptyBody;
+
+  /// More tab row and screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get sectionExpenses;
+
+  /// More tab row and the Owed screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to me'**
+  String get sectionOwed;
+
+  /// More tab row and screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get sectionSettings;
+
+  /// Settings switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt reminders'**
+  String get settingsReminders;
+
+  /// Caption of the reminders switch (09:00 local; Android may deliver a little later, hence "around").
+  ///
+  /// In en, this message translates to:
+  /// **'The day before a due date and on the day, around 9:00'**
+  String get settingsRemindersCaption;
+
+  /// Settings banner when the phone denies notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications for this app are off in the phone settings, so reminders won’t show.'**
+  String get remindersBlocked;
+
+  /// Banner action: opens the phone settings of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get remindersOpenPhoneSettings;
+
+  /// Android notification channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt reminders'**
+  String get reminderChannelName;
+
+  /// Android notification channel description.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders about customers’ due dates'**
+  String get reminderChannelDescription;
+
+  /// Notification title the day before; name is the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: payment due tomorrow'**
+  String reminderTitleTomorrow(String name);
+
+  /// Notification title on the due date; name is the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: payment due today'**
+  String reminderTitleToday(String name);
+
+  /// Notification body; amount is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {amount}. Tap to see the debt.'**
+  String reminderBody(String amount);
+
+  /// Under a set due date in the sale form.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder the day before and on the day, around 9:00'**
+  String get dueDateReminderCaption;
+
+  /// Under a set due date when reminders are switched off.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are off in Settings'**
+  String get dueDateRemindersOff;
+
+  /// Under a set due date when the phone denies notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off in the phone settings'**
+  String get dueDateRemindersBlocked;
+
+  /// Snackbar after adding an expense, payment, return or stock correction (with Undo).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {what}'**
+  String recordSaved(String what);
+
+  /// Money field of an expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get fieldAmount;
+
+  /// Money field of a debt payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid'**
+  String get fieldAmountPaid;
+
+  /// Expense category chips label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get fieldCategory;
+
+  /// Stock correction reason chips label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get fieldReason;
+
+  /// Form error: empty amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount'**
+  String get errorAmountMissing;
+
+  /// Quick add: label over links to an expense, debt payment or return.
+  ///
+  /// In en, this message translates to:
+  /// **'Also record'**
+  String get quickAddAlso;
+
+  /// Quick add link chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get otherExpense;
+
+  /// Quick add link chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payment'**
+  String get otherPayment;
+
+  /// Quick add link chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get otherReturn;
+
+  /// Edit-sale form: label over the return / payment links.
+  ///
+  /// In en, this message translates to:
+  /// **'For this sale'**
+  String get saleAlso;
+
+  /// Edit-sale link chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Return goods'**
+  String get saleReturnGoods;
+
+  /// Edit-sale link chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get saleRecordPayment;
+
+  /// Detail in a sale row; count is formatted pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} returned'**
+  String saleReturnedCount(String count);
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'New expense'**
+  String get expenseNewTitle;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get expenseEditTitle;
+
+  /// Button / tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get expenseAddAction;
+
+  /// Expenses header action.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get expenseCategoriesAction;
+
+  /// Screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense categories'**
+  String get expenseCategoriesTitle;
+
+  /// Stat on the Expenses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Month total'**
+  String get expensesMonthTotal;
+
+  /// Empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses this month'**
+  String get expensesEmptyTitle;
+
+  /// Empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery, packaging, ads, rent — they lower the month’s net profit.'**
+  String get expensesEmptyBody;
+
+  /// Expense form error.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get errorCategoryMissing;
+
+  /// Write refused: archived category.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is in the archive. Choose another one.'**
+  String get errorCategoryArchived;
+
+  /// Archiving the last active category is refused.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one category must stay active'**
+  String get errorLastActiveCategory;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get categoryNewTitle;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get categoryEditTitle;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get categoryAddAction;
+
+  /// Owed empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody owes you'**
+  String get owedEmptyTitle;
+
+  /// Owed empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales on credit and their payments show up here.'**
+  String get owedEmptyBody;
+
+  /// List header on Owed.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get owedCustomersHeader;
+
+  /// Stat: overdue total.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get statOverdue;
+
+  /// Stat: overpaid by the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Overpaid'**
+  String get statOverpaid;
+
+  /// Customer row detail; date is "3 December" ("3 December 2025" in another year; uz appends the suffix directly). Today has its own text.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed since {date}'**
+  String owedSince(String date);
+
+  /// Customer row detail when the oldest unpaid sale is from today.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed since today'**
+  String get owedSinceToday;
+
+  /// Debt row detail: the due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by: {date}'**
+  String owedPayBy(String date);
+
+  /// Overdue warning; date is the missed due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Was due: {date}'**
+  String owedOverdueSince(String date);
+
+  /// Row detail: paid more than the sale after a return.
+  ///
+  /// In en, this message translates to:
+  /// **'Overpaid {amount}'**
+  String owedOverpaid(String amount);
+
+  /// Under the outstanding amount of one sale; amount is the sale total after returns.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount}'**
+  String owedOfTotal(String amount);
+
+  /// Explains an overpaid amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid more than the goods cost after a return'**
+  String get overpaidHint;
+
+  /// Stat / line: what the customer owes now.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes'**
+  String get customerOwes;
+
+  /// List header.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales on credit'**
+  String get customerSalesHeader;
+
+  /// List header.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get customerPaymentsHeader;
+
+  /// Customer page when nothing is owed.
+  ///
+  /// In en, this message translates to:
+  /// **'All paid'**
+  String get customerPaidUpTitle;
+
+  /// Customer page when nothing is owed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is owed now. Sales and payments stay in History.'**
+  String get customerPaidUpBody;
+
+  /// Customer page button.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get recordPaymentAction;
+
+  /// Customer picker sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is paying?'**
+  String get customerPickerTitle;
+
+  /// Customer picker search hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name'**
+  String get customerSearchHint;
+
+  /// Payment sheet title; name is the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment: {name}'**
+  String paymentFromTitle(String name);
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment'**
+  String get paymentEditTitle;
+
+  /// Payment sheet line.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get paymentStillOwed;
+
+  /// Payment sheet line when editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed without this payment'**
+  String get paymentOwedWithout;
+
+  /// Date picker hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not before the sale; closed months can’t be picked'**
+  String get paymentDatePickerHint;
+
+  /// Payment form error; amount is what is owed.
+  ///
+  /// In en, this message translates to:
+  /// **'More than is owed ({amount})'**
+  String errorPaymentTooLarge(String amount);
+
+  /// Write refused: payment too large.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment is more than is owed now'**
+  String get errorPaymentTooLargeNow;
+
+  /// Write refused.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment can’t be before the sale date'**
+  String get errorPaymentBeforeSale;
+
+  /// Write refused.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale isn’t on credit'**
+  String get errorSaleNotOwed;
+
+  /// Lump-sum payment error.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was owed on this date'**
+  String get errorNothingOwedOnDate;
+
+  /// Lump-sum payment hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to the oldest debts first'**
+  String get lumpSumHint;
+
+  /// Lump-sum warning; amount is what is owed.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s more than is owed. {amount} will be recorded.'**
+  String lumpSumCapped(String amount);
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Return goods'**
+  String get returnNewTitle;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit return'**
+  String get returnEditTitle;
+
+  /// Stepper label; count is formatted pieces left to return.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces back (up to {count})'**
+  String returnQuantityLabel(String count);
+
+  /// The money the returned pieces were sold for.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold for'**
+  String get returnValueLabel;
+
+  /// Detail when the sale was on credit; name is the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowers the debt: {name}'**
+  String returnReducesDebt(String name);
+
+  /// Date picker hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not before the sale; closed months can’t be picked'**
+  String get returnDatePickerHint;
+
+  /// Sale picker title.
+  ///
+  /// In en, this message translates to:
+  /// **'Which sale?'**
+  String get salePickerTitle;
+
+  /// Under the first 50 sales.
+  ///
+  /// In en, this message translates to:
+  /// **'Older sales: search by product or customer'**
+  String get salePickerMore;
+
+  /// Return form.
+  ///
+  /// In en, this message translates to:
+  /// **'All pieces of this sale are already returned'**
+  String get errorNothingToReturn;
+
+  /// Return form error; count is formatted pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {count} can come back'**
+  String errorReturnTooMany(String count);
+
+  /// Write refused.
+  ///
+  /// In en, this message translates to:
+  /// **'More pieces than are left to return'**
+  String get errorReturnTooManyNow;
+
+  /// Write refused.
+  ///
+  /// In en, this message translates to:
+  /// **'A return can’t be before the sale date'**
+  String get errorReturnBeforeSale;
+
+  /// Write refused.
+  ///
+  /// In en, this message translates to:
+  /// **'A return can’t move to another sale'**
+  String get errorReturnSaleChanged;
+
+  /// Product page button.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct stock'**
+  String get productCorrectStock;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct stock'**
+  String get adjustmentNewTitle;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit stock correction'**
+  String get adjustmentEditTitle;
+
+  /// Stock on a past date; count is formatted pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock ({date}): {count}'**
+  String inStockOn(String date, String count);
+
+  /// Recount stepper label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces counted'**
+  String get adjustmentCountedLabel;
+
+  /// Write-off stepper label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces gone'**
+  String get adjustmentRemovedLabel;
+
+  /// Line label.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get adjustmentChangeLabel;
+
+  /// Line value.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get adjustmentNoChange;
+
+  /// Detail; amount is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss of {amount} at cost'**
+  String adjustmentLossValue(String amount);
+
+  /// Detail; amount is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {amount} at cost'**
+  String adjustmentGainValue(String amount);
+
+  /// Non-blocking warning; count is formatted pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} in stock on this date. You can still save.'**
+  String adjustmentMoreThanStock(String count);
+
+  /// Non-blocking warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in stock on this date. You can still save — the stock will go below zero.'**
+  String get adjustmentNoStock;
+
+  /// Hint when the product has no cost.
+  ///
+  /// In en, this message translates to:
+  /// **'This product was never bought, so it has no cost. For goods you already had, use Bought → Opening stock.'**
+  String get adjustmentOpeningHint;
+
+  /// Adjustment form error.
+  ///
+  /// In en, this message translates to:
+  /// **'That matches the stock — nothing to correct'**
+  String get errorAdjustmentNoChange;
 }
 
 class _AppLocalizationsDelegate

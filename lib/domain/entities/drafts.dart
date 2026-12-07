@@ -1,8 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/core/money/money.dart';
+import 'package:sotuv_daftari/domain/entities/expense.dart';
 import 'package:sotuv_daftari/domain/entities/purchase.dart';
 import 'package:sotuv_daftari/domain/entities/sale.dart';
+import 'package:sotuv_daftari/domain/entities/sale_return.dart';
 import 'package:sotuv_daftari/domain/entities/stock_adjustment.dart';
 
 // What a form submits: the user-editable fields of a record, without id and
@@ -126,6 +128,15 @@ final class SaleReturnDraft extends Equatable {
     this.note,
   });
 
+  /// The fields of an existing return (undo of an edit puts them back).
+  SaleReturnDraft.of(SaleReturn saleReturn)
+    : this(
+        saleId: saleReturn.saleId,
+        quantity: saleReturn.quantity,
+        date: saleReturn.date,
+        note: saleReturn.note,
+      );
+
   final int saleId;
   final int quantity;
   final CalendarDate date;
@@ -144,6 +155,16 @@ final class StockAdjustmentDraft extends Equatable {
     this.note,
   });
 
+  /// The fields of an existing adjustment (undo of an edit puts them back).
+  StockAdjustmentDraft.of(StockAdjustment adjustment)
+    : this(
+        productId: adjustment.productId,
+        quantityDelta: adjustment.quantityDelta,
+        reason: adjustment.reason,
+        date: adjustment.date,
+        note: adjustment.note,
+      );
+
   final int productId;
   final int quantityDelta;
   final AdjustmentReason reason;
@@ -161,6 +182,15 @@ final class ExpenseDraft extends Equatable {
     required this.date,
     this.note,
   });
+
+  /// The fields of an existing expense (undo of an edit puts them back).
+  ExpenseDraft.of(Expense expense)
+    : this(
+        amount: expense.amount,
+        categoryId: expense.categoryId,
+        date: expense.date,
+        note: expense.note,
+      );
 
   final Money amount;
   final int categoryId;

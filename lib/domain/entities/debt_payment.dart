@@ -22,6 +22,14 @@ final class DebtPayment extends Equatable {
   /// UTC.
   final DateTime createdAt;
 
+  DebtPayment copyWith({Money? amount, CalendarDate? date}) => DebtPayment(
+    id: id,
+    saleId: saleId,
+    amount: amount ?? this.amount,
+    date: date ?? this.date,
+    createdAt: createdAt,
+  );
+
   @override
   List<Object?> get props => [id, saleId, amount, date, createdAt];
 }

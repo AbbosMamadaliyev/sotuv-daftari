@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sotuv_daftari/app/book/book_cubit.dart';
 import 'package:sotuv_daftari/app/format/app_format.dart';
+import 'package:sotuv_daftari/app/routes.dart';
 import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/core/date/year_month.dart';
 import 'package:sotuv_daftari/core/money/money.dart';
@@ -136,14 +137,7 @@ class MonthDashboard extends StatelessWidget {
   );
 
   /// "Owed to me" (all-time, spec §4.3) — shown on the current month only.
-  Money _owedToMe() => totalOutstanding(
-    computeDebts(
-      sales: data.book.sales,
-      today: today,
-      returns: data.book.returns,
-      payments: data.book.payments,
-    ),
-  );
+  Money _owedToMe() => totalOutstanding(data.debtsOf(today));
 
   List<Widget> _records(
     BuildContext context,
@@ -346,7 +340,11 @@ class _SummaryPanel extends StatelessWidget {
             detail: format.pieces(summary.stockLeft.quantity),
           ),
           if (owed != null)
-            StatTile(label: l10n.statOwedToMe, value: format.money(owed)),
+            StatTile(
+              label: l10n.statOwedToMe,
+              value: format.money(owed),
+              onTap: () => context.go(AppRoutes.owed),
+            ),
         ],
         [
           StatTile(

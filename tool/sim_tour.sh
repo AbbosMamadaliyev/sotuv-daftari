@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Runs an integration test on the iPhone 17 Pro Max simulator, saving a
 # simulator screenshot (keyboard and system UI included) at every `SHOT:name`
-# line the test prints, and a screen recording of the whole run.
+# line the test prints, and a screen recording of the whole run. A
+# `TAP_ALERT:label` line presses that button of a system alert (simctl can't
+# grant notification permission).
 #
 #   tool/sim_tour.sh integration_test/catalog_tour_test.dart OUT_DIR [--dart-define=…]
 set -euo pipefail
@@ -19,5 +21,9 @@ flutter drive -d "$SIM" --driver=test_driver/integration_test.dart \
   if [[ "$line" == *SHOT:* ]]; then
     name=${line##*SHOT:}
     xcrun simctl io "$SIM" screenshot "$OUT/$name.png" >/dev/null 2>&1 || true
+  fi
+  if [[ "$line" == *TAP_ALERT:* ]]; then
+    # A system alert (notification permission): press its button by name.
+    "$(dirname "$0")/sim_tap_alert.sh" "${line##*TAP_ALERT:}" "$OUT/alert.png" || true
   fi
 done

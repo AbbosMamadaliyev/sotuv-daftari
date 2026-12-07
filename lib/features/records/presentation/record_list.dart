@@ -12,10 +12,14 @@ import 'package:sotuv_daftari/domain/records/record_feed.dart';
 import 'package:sotuv_daftari/domain/rules/month_lock.dart';
 import 'package:sotuv_daftari/domain/rules/write_rules.dart';
 import 'package:sotuv_daftari/features/dashboard/presentation/month_lock_actions.dart';
+import 'package:sotuv_daftari/features/expenses/presentation/expense_sheet.dart';
+import 'package:sotuv_daftari/features/owed/presentation/owed_sheets.dart';
+import 'package:sotuv_daftari/features/products/presentation/adjustment_sheet.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_state.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_actions.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_text.dart';
+import 'package:sotuv_daftari/features/returns/presentation/return_sheet.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 
 /// Records of a closed month are read-only (spec §4.4, §4.7.7).
@@ -23,9 +27,9 @@ bool isRecordLocked(RecordEntry entry, BookData data, CalendarDate today) =>
     isDateLocked(entry.date, today, reopenedMonth: data.settings.reopenedMonth);
 
 /// Tap on a record (spec §6.3): a sale or purchase opens the same sheet as
-/// quick add, prefilled. A record of a closed month says why it can't be
-/// changed and offers to open the month. Other types get their forms in
-/// Phase 8.
+/// quick add, prefilled; a return, stock correction, payment or expense
+/// opens its own form. A record of a closed month says why it can't be
+/// changed and offers to open the month.
 Future<void> openRecord(BuildContext context, RecordEntry entry) async {
   final data = context.read<BookCubit>().state.data;
   if (data == null) return;
@@ -42,25 +46,43 @@ Future<void> openRecord(BuildContext context, RecordEntry entry) async {
     );
     return;
   }
-  final target = switch (entry) {
-    SaleEntry(:final sale) => EditSale(sale),
-    PurchaseEntry(:final purchase) => EditPurchase(purchase),
-    _ => null,
-  };
-  if (target == null) return;
+  switch (entry) {
+    case SaleEntry(:final sale):
+      await _openQuickAddEdit(context, entry, data, EditSale(sale));
+    case PurchaseEntry(:final purchase):
+      await _openQuickAddEdit(context, entry, data, EditPurchase(purchase));
+    case ReturnEntry(:final saleReturn):
+      await openReturnSheet(
+        context,
+        saleId: saleReturn.saleId,
+        editing: saleReturn,
+      );
+    case AdjustmentEntry(:final adjustment):
+      await openAdjustmentSheet(
+        context,
+        productId: adjustment.productId,
+        editing: adjustment,
+      );
+    case PaymentEntry(:final payment):
+      await openPaymentSheet(context, saleId: payment.saleId, editing: payment);
+    case ExpenseEntry(:final expense):
+      await openExpenseSheet(context, editing: expense);
+  }
+}
+
+Future<void> _openQuickAddEdit(
+  BuildContext context,
+  RecordEntry entry,
+  BookData data,
+  EditTarget target,
+) {
   final summary = describeRecord(
     entry,
     data,
     AppFormat.of(context, data),
   ).summary;
-  await openEditSheet(context, target, summary: summary);
+  return openEditSheet(context, target, summary: summary);
 }
-
-/// Whether tapping [entry] does anything (edit, or the "month closed" note).
-bool isRecordTappable(RecordEntry entry, BookData data, CalendarDate today) =>
-    entry is SaleEntry ||
-    entry is PurchaseEntry ||
-    isRecordLocked(entry, data, today);
 
 /// Deletes [entry] (swipe in a list). Returns whether it is gone; a refusal
 /// is explained in a snackbar and the row stays.
@@ -204,9 +226,7 @@ class _RecordTile extends StatelessWidget {
       amountTone: text.tone,
       needsReview: text.needsReview,
       divider: divider,
-      onTap: isRecordTappable(entry, data, today)
-          ? () => openRecord(context, entry)
-          : null,
+      onTap: () => openRecord(context, entry),
     );
     if (locked) return row;
     return Semantics(

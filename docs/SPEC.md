@@ -320,6 +320,56 @@ everywhere in history.
     - **The date moves on by itself:** screens refresh "today" at local midnight and whenever the app comes back to
       the foreground, so a new month starts on Home and a month that just locked (the 6th) shows as closed without a
       restart. Writes never rely on this — the database re-checks the lock with the clock (§4.7.13).
+17. **Expenses, Owed, reminders, returns and stock corrections (✅ decided 2026-12-07 while building them, #38):**
+    - **Where they live:** More lists History, Expenses, Owed, Settings (Export joins in Phase 9). Home's "Owed to me"
+      tile opens Owed inside the Home tab (a tapped reminder lands there too). The quick-add sheet ends with "Also
+      record: Expense · Debt payment · Return" (a link only appears when it can apply: someone owes / a sale has
+      pieces left to return); the sheet closes and that record's own form opens. An edited sale offers "Return goods"
+      and "Record payment" the same way. The product page has "Correct stock". Every record type opens its own form
+      when tapped in any list (History, Home, product history, a customer's payments).
+    - **One form pattern** for expenses, payments, returns and corrections: a sheet with the fields, the date row (the
+      same calendar as quick add: closed months, future days and — for payments/returns — days before the sale
+      disabled) and one Save; edit forms add Delete. Save → "Saved: …" / "Changes saved" / "Deleted: …" with Undo
+      (undo of a new record = delete; of an edit = the old values; of a delete = restore with the same ids). Problems
+      show inline after the first Save; a database refusal shows as a banner in plain words. A dismissed new-record
+      form keeps what was typed while the app runs (per expense / per sale / per customer / per product).
+    - **Expenses:** month list with ‹ month ›, month total, rows by category; the amount gets the keyboard; the
+      category defaults to the last one used. **Categories:** rename (an unchanged default keeps its translated name),
+      add, archive with Undo (the last active one can't be archived), restore from the archived list; archived
+      categories keep their expenses and aren't offered for new ones.
+    - **Owed** = customers who still owe or were overpaid (grouped by `name_key`; the newest spelling is shown):
+      overdue first (longest overdue first), then the oldest debt first, overpaid-only last. Totals: owed to me and
+      overdue. A customer row says since when, the next due date, "was due …" when overdue, overpaid amounts. **The
+      customer page** lists their unpaid sales (what is left of each, its total, returns, due date or overdue) and
+      their payments. "Record payment" = lump sum prefilled with everything owed (capped, with a note; spread oldest
+      first, one payment per sale, only sales dated on or before the payment); tapping a sale pays that sale
+      (prefilled with what is left on it; more than that is refused inline). A payment opens for editing (amount,
+      date) and deleting; its limit leaves its own amount out. Fully paid customers leave Owed (their records stay in
+      History).
+    - **Returns:** picked from the sale (quick add → newest sales with pieces left, first 50 + search; or from the
+      edited sale). The stepper stops at the pieces left (an edited return counts its own pieces); the form shows what
+      the pieces were sold for and, for an owed sale, that the debt shrinks.
+    - **Stock corrections:** reasons as chips — **recount** (the form takes the pieces counted and records the
+      difference, up or down) or damaged / lost / gift / other (pieces that left). The change shows in pieces and at
+      the average cost (loss or gain). Taking more than the stock warns but doesn't block (§4.5). A product never
+      bought has no cost: a hint points to Bought → Opening stock. An edited correction opens as entered (a positive
+      one as a recount).
+    - **Reminders (§4.7.9):** one reminder per customer and due date (their sales due that day share it), at 09:00 the
+      day before ("Ali aka: payment due tomorrow") and on the day ("… due today"), body "Owes 120 000 soʻm"; tapping
+      it opens the customer. The pending set is planned from the book and replaced whenever the book, the day, the
+      language or the setting changes, and on every app start / resume (a time-zone change reschedules at the same
+      wall-clock time); at most the 60 soonest are pending (iOS keeps 64). Android uses inexact alarms (no exact-alarm
+      permission); a planned time that has passed is never scheduled.
+    - **Permission** is asked when a due date is picked, at most once per app run, only while reminders are on —
+      never at first launch. The explanation is the line under the due date ("Reminder the day before and on the day,
+      around 9:00" — Android may deliver a little late); no extra pre-prompt screen (it would slow the entry form).
+      Refused → the line says notifications are off on the phone, Settings shows a banner with "Open settings";
+      nothing else changes. "Refused" means asked before and not allowed: the phones report "never asked" the same
+      way as "refused", so the app remembers on the phone (a marker file next to the database, not in the book — a
+      restored backup on another phone starts unasked) that it asked; never asked → no "off" line or banner, and
+      none while the system prompt is up. When the permission changes (allowed at the prompt or later in the
+      phone's settings) every reminder is scheduled again — iOS drops the ones scheduled before. **Settings → Debt
+      reminders** off cancels every pending reminder; on asks for permission if the phone doesn't allow them yet.
 
 ---
 
@@ -574,6 +624,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 35 | Entry form and products | Price prefill from the chronologically last record; recent chips; name/SKU search; inline add/restore is immediate; oversell warning as of the record date; Save → snackbar Undo, "Add another" keeps the sheet open; undo of a save = delete (refused only if the month closed meanwhile); in-memory draft drops stale product/date; calendar date pickers with closed days disabled; products list/detail numbers incl. profit % = (price − cost) ÷ price — see **§4.7.14** (assistant, 2026-12-07) |
 | 36 | Home, History, edit/delete | Home: profit caption, "Owed to me" on the current month only, today's records (past month: all, with dates), all-time "needs checking" banner → filtered History; History: search + type/product/**month**/needs-checking filters (wrapped chips), in-memory filtering; tap → the prefilled quick-add sheet with Delete; swipe → delete with Undo (a sale with its payments/returns); closed months untouchable; **UZS amounts display as whole so'm** (rounded for display only) — see **§4.7.15** (assistant, 2026-12-07) |
 | 37 | Archive and month lock | Archive lists every past month from the first record (or an earlier reopened month) to last month, newest first, empty months included; card = title + lock status + Profit, Net profit, Sales, Stock left → the same dashboard as Home with the month's records; status line "Month closed" / "Open until 5 December" (grace days) / "Open for changes"; "Open month" button on a closed month and on the closed-record message → confirmation (names the other open month that closes); reopened month → banner with "Close month", no confirmation; "today" refreshes at midnight and on app resume — see **§4.7.16** (assistant, 2026-12-07) |
+| 38 | Expenses, Owed, reminders, returns, stock corrections | More lists History, Expenses, Owed, Settings; Home's "Owed to me" → Owed; quick add "Also record" links (expense / debt payment / return) and edited-sale links (return / payment); "Correct stock" on the product page; every record opens its own form (one sheet pattern, Undo, drafts kept while the app runs); Owed order and customer page; lump sum prefilled and capped; recount takes the counted pieces; one reminder per customer and due date at 09:00 the day before and on the day, ≤ 60 pending, re-planned on every change/start/resume; permission asked when a due date is picked (once per run), explained by the line under it, no pre-prompt; "off" shown only after the app asked (marker on the phone, not in the book) — see **§4.7.17** (assistant, 2026-12-07) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -685,3 +736,10 @@ and bug fixes — as long as they don't touch the items above.
   the month dashboard reused from Home, status lines (closed / open until the 5th / reopened), "Open month" with a
   confirmation that names the other month it closes, "Close month" without confirmation, and screens that move on to
   a new day at midnight and on app resume.
+- 2026-12-07 — Expenses, Owed + reminders, returns and stock corrections built (Phase 8). Rules recorded as §4.7.17
+  (#38): where each flow starts (More, Home's tile, quick-add links, the product page, tapping any record), one form
+  pattern with Undo and kept drafts, expense categories, the Owed list order and customer page, lump-sum and per-sale
+  payments, returns from a sale, recount vs write-off, grouped reminders re-planned from the book, and the permission
+  asked when a due date is picked (no pre-prompt). Simulator check found and fixed: "never asked" was shown as
+  "off" (now remembered on the phone that the app asked), reminders scheduled before the user allowed them were lost
+  on iOS (now everything is rescheduled when the permission changes).

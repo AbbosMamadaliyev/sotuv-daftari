@@ -827,5 +827,516 @@
   "archiveEmptyBody": "When a month ends, its numbers stay here.",
   "@archiveEmptyBody": {
     "description": "Archive tab without past months."
+  },
+  "sectionExpenses": "Expenses",
+  "@sectionExpenses": {
+    "description": "More tab row and screen title."
+  },
+  "sectionOwed": "Owed to me",
+  "@sectionOwed": {
+    "description": "More tab row and the Owed screen title."
+  },
+  "sectionSettings": "Settings",
+  "@sectionSettings": {
+    "description": "More tab row and screen title."
+  },
+  "settingsReminders": "Debt reminders",
+  "@settingsReminders": {
+    "description": "Settings switch."
+  },
+  "settingsRemindersCaption": "The day before a due date and on the day, around 9:00",
+  "@settingsRemindersCaption": {
+    "description": "Caption of the reminders switch (09:00 local; Android may deliver a little later, hence \"around\")."
+  },
+  "remindersBlocked": "Notifications for this app are off in the phone settings, so reminders won’t show.",
+  "@remindersBlocked": {
+    "description": "Settings banner when the phone denies notifications."
+  },
+  "remindersOpenPhoneSettings": "Open settings",
+  "@remindersOpenPhoneSettings": {
+    "description": "Banner action: opens the phone settings of the app."
+  },
+  "reminderChannelName": "Debt reminders",
+  "@reminderChannelName": {
+    "description": "Android notification channel name."
+  },
+  "reminderChannelDescription": "Reminders about customers’ due dates",
+  "@reminderChannelDescription": {
+    "description": "Android notification channel description."
+  },
+  "reminderTitleTomorrow": "{name}: payment due tomorrow",
+  "@reminderTitleTomorrow": {
+    "description": "Notification title the day before; name is the customer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitleToday": "{name}: payment due today",
+  "@reminderTitleToday": {
+    "description": "Notification title on the due date; name is the customer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBody": "Owes {amount}. Tap to see the debt.",
+  "@reminderBody": {
+    "description": "Notification body; amount is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dueDateReminderCaption": "Reminder the day before and on the day, around 9:00",
+  "@dueDateReminderCaption": {
+    "description": "Under a set due date in the sale form."
+  },
+  "dueDateRemindersOff": "Reminders are off in Settings",
+  "@dueDateRemindersOff": {
+    "description": "Under a set due date when reminders are switched off."
+  },
+  "dueDateRemindersBlocked": "Notifications are off in the phone settings",
+  "@dueDateRemindersBlocked": {
+    "description": "Under a set due date when the phone denies notifications."
+  },
+  "recordSaved": "Saved: {what}",
+  "@recordSaved": {
+    "description": "Snackbar after adding an expense, payment, return or stock correction (with Undo).",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldAmount": "Amount",
+  "@fieldAmount": {
+    "description": "Money field of an expense."
+  },
+  "fieldAmountPaid": "Amount paid",
+  "@fieldAmountPaid": {
+    "description": "Money field of a debt payment."
+  },
+  "fieldCategory": "Category",
+  "@fieldCategory": {
+    "description": "Expense category chips label."
+  },
+  "fieldReason": "Reason",
+  "@fieldReason": {
+    "description": "Stock correction reason chips label."
+  },
+  "errorAmountMissing": "Enter the amount",
+  "@errorAmountMissing": {
+    "description": "Form error: empty amount."
+  },
+  "quickAddAlso": "Also record",
+  "@quickAddAlso": {
+    "description": "Quick add: label over links to an expense, debt payment or return."
+  },
+  "otherExpense": "Expense",
+  "@otherExpense": {
+    "description": "Quick add link chip."
+  },
+  "otherPayment": "Debt payment",
+  "@otherPayment": {
+    "description": "Quick add link chip."
+  },
+  "otherReturn": "Return",
+  "@otherReturn": {
+    "description": "Quick add link chip."
+  },
+  "saleAlso": "For this sale",
+  "@saleAlso": {
+    "description": "Edit-sale form: label over the return / payment links."
+  },
+  "saleReturnGoods": "Return goods",
+  "@saleReturnGoods": {
+    "description": "Edit-sale link chip."
+  },
+  "saleRecordPayment": "Record payment",
+  "@saleRecordPayment": {
+    "description": "Edit-sale link chip."
+  },
+  "saleReturnedCount": "{count} returned",
+  "@saleReturnedCount": {
+    "description": "Detail in a sale row; count is formatted pieces.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseNewTitle": "New expense",
+  "@expenseNewTitle": {
+    "description": "Sheet title."
+  },
+  "expenseEditTitle": "Edit expense",
+  "@expenseEditTitle": {
+    "description": "Sheet title."
+  },
+  "expenseAddAction": "Add expense",
+  "@expenseAddAction": {
+    "description": "Button / tooltip."
+  },
+  "expenseCategoriesAction": "Categories",
+  "@expenseCategoriesAction": {
+    "description": "Expenses header action."
+  },
+  "expenseCategoriesTitle": "Expense categories",
+  "@expenseCategoriesTitle": {
+    "description": "Screen title."
+  },
+  "expensesMonthTotal": "Month total",
+  "@expensesMonthTotal": {
+    "description": "Stat on the Expenses screen."
+  },
+  "expensesEmptyTitle": "No expenses this month",
+  "@expensesEmptyTitle": {
+    "description": "Empty state."
+  },
+  "expensesEmptyBody": "Delivery, packaging, ads, rent — they lower the month’s net profit.",
+  "@expensesEmptyBody": {
+    "description": "Empty state."
+  },
+  "errorCategoryMissing": "Choose a category",
+  "@errorCategoryMissing": {
+    "description": "Expense form error."
+  },
+  "errorCategoryArchived": "This category is in the archive. Choose another one.",
+  "@errorCategoryArchived": {
+    "description": "Write refused: archived category."
+  },
+  "errorLastActiveCategory": "At least one category must stay active",
+  "@errorLastActiveCategory": {
+    "description": "Archiving the last active category is refused."
+  },
+  "categoryNewTitle": "New category",
+  "@categoryNewTitle": {
+    "description": "Sheet title."
+  },
+  "categoryEditTitle": "Edit category",
+  "@categoryEditTitle": {
+    "description": "Sheet title."
+  },
+  "categoryAddAction": "Add category",
+  "@categoryAddAction": {
+    "description": "Tooltip."
+  },
+  "owedEmptyTitle": "Nobody owes you",
+  "@owedEmptyTitle": {
+    "description": "Owed empty state."
+  },
+  "owedEmptyBody": "Sales on credit and their payments show up here.",
+  "@owedEmptyBody": {
+    "description": "Owed empty state."
+  },
+  "owedCustomersHeader": "Customers",
+  "@owedCustomersHeader": {
+    "description": "List header on Owed."
+  },
+  "statOverdue": "Overdue",
+  "@statOverdue": {
+    "description": "Stat: overdue total."
+  },
+  "statOverpaid": "Overpaid",
+  "@statOverpaid": {
+    "description": "Stat: overpaid by the customer."
+  },
+  "owedSince": "Owed since {date}",
+  "@owedSince": {
+    "description": "Customer row detail; date is \"3 December\" (\"3 December 2025\" in another year; uz appends the suffix directly). Today has its own text.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "owedSinceToday": "Owed since today",
+  "@owedSinceToday": {
+    "description": "Customer row detail when the oldest unpaid sale is from today."
+  },
+  "owedPayBy": "Pay by: {date}",
+  "@owedPayBy": {
+    "description": "Debt row detail: the due date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "owedOverdueSince": "Was due: {date}",
+  "@owedOverdueSince": {
+    "description": "Overdue warning; date is the missed due date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "owedOverpaid": "Overpaid {amount}",
+  "@owedOverpaid": {
+    "description": "Row detail: paid more than the sale after a return.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owedOfTotal": "of {amount}",
+  "@owedOfTotal": {
+    "description": "Under the outstanding amount of one sale; amount is the sale total after returns.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overpaidHint": "Paid more than the goods cost after a return",
+  "@overpaidHint": {
+    "description": "Explains an overpaid amount."
+  },
+  "customerOwes": "Owes",
+  "@customerOwes": {
+    "description": "Stat / line: what the customer owes now."
+  },
+  "customerSalesHeader": "Sales on credit",
+  "@customerSalesHeader": {
+    "description": "List header."
+  },
+  "customerPaymentsHeader": "Payments",
+  "@customerPaymentsHeader": {
+    "description": "List header."
+  },
+  "customerPaidUpTitle": "All paid",
+  "@customerPaidUpTitle": {
+    "description": "Customer page when nothing is owed."
+  },
+  "customerPaidUpBody": "Nothing is owed now. Sales and payments stay in History.",
+  "@customerPaidUpBody": {
+    "description": "Customer page when nothing is owed."
+  },
+  "recordPaymentAction": "Record payment",
+  "@recordPaymentAction": {
+    "description": "Customer page button."
+  },
+  "customerPickerTitle": "Who is paying?",
+  "@customerPickerTitle": {
+    "description": "Customer picker sheet title."
+  },
+  "customerSearchHint": "Customer name",
+  "@customerSearchHint": {
+    "description": "Customer picker search hint."
+  },
+  "paymentFromTitle": "Payment: {name}",
+  "@paymentFromTitle": {
+    "description": "Payment sheet title; name is the customer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentEditTitle": "Edit payment",
+  "@paymentEditTitle": {
+    "description": "Sheet title."
+  },
+  "paymentStillOwed": "Still owed",
+  "@paymentStillOwed": {
+    "description": "Payment sheet line."
+  },
+  "paymentOwedWithout": "Owed without this payment",
+  "@paymentOwedWithout": {
+    "description": "Payment sheet line when editing."
+  },
+  "paymentDatePickerHint": "Not before the sale; closed months can’t be picked",
+  "@paymentDatePickerHint": {
+    "description": "Date picker hint."
+  },
+  "errorPaymentTooLarge": "More than is owed ({amount})",
+  "@errorPaymentTooLarge": {
+    "description": "Payment form error; amount is what is owed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPaymentTooLargeNow": "The payment is more than is owed now",
+  "@errorPaymentTooLargeNow": {
+    "description": "Write refused: payment too large."
+  },
+  "errorPaymentBeforeSale": "A payment can’t be before the sale date",
+  "@errorPaymentBeforeSale": {
+    "description": "Write refused."
+  },
+  "errorSaleNotOwed": "This sale isn’t on credit",
+  "@errorSaleNotOwed": {
+    "description": "Write refused."
+  },
+  "errorNothingOwedOnDate": "Nothing was owed on this date",
+  "@errorNothingOwedOnDate": {
+    "description": "Lump-sum payment error."
+  },
+  "lumpSumHint": "Goes to the oldest debts first",
+  "@lumpSumHint": {
+    "description": "Lump-sum payment hint."
+  },
+  "lumpSumCapped": "That’s more than is owed. {amount} will be recorded.",
+  "@lumpSumCapped": {
+    "description": "Lump-sum warning; amount is what is owed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "returnNewTitle": "Return goods",
+  "@returnNewTitle": {
+    "description": "Sheet title."
+  },
+  "returnEditTitle": "Edit return",
+  "@returnEditTitle": {
+    "description": "Sheet title."
+  },
+  "returnQuantityLabel": "Pieces back (up to {count})",
+  "@returnQuantityLabel": {
+    "description": "Stepper label; count is formatted pieces left to return.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "returnValueLabel": "Sold for",
+  "@returnValueLabel": {
+    "description": "The money the returned pieces were sold for."
+  },
+  "returnReducesDebt": "Lowers the debt: {name}",
+  "@returnReducesDebt": {
+    "description": "Detail when the sale was on credit; name is the customer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "returnDatePickerHint": "Not before the sale; closed months can’t be picked",
+  "@returnDatePickerHint": {
+    "description": "Date picker hint."
+  },
+  "salePickerTitle": "Which sale?",
+  "@salePickerTitle": {
+    "description": "Sale picker title."
+  },
+  "salePickerMore": "Older sales: search by product or customer",
+  "@salePickerMore": {
+    "description": "Under the first 50 sales."
+  },
+  "errorNothingToReturn": "All pieces of this sale are already returned",
+  "@errorNothingToReturn": {
+    "description": "Return form."
+  },
+  "errorReturnTooMany": "At most {count} can come back",
+  "@errorReturnTooMany": {
+    "description": "Return form error; count is formatted pieces.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "errorReturnTooManyNow": "More pieces than are left to return",
+  "@errorReturnTooManyNow": {
+    "description": "Write refused."
+  },
+  "errorReturnBeforeSale": "A return can’t be before the sale date",
+  "@errorReturnBeforeSale": {
+    "description": "Write refused."
+  },
+  "errorReturnSaleChanged": "A return can’t move to another sale",
+  "@errorReturnSaleChanged": {
+    "description": "Write refused."
+  },
+  "productCorrectStock": "Correct stock",
+  "@productCorrectStock": {
+    "description": "Product page button."
+  },
+  "adjustmentNewTitle": "Correct stock",
+  "@adjustmentNewTitle": {
+    "description": "Sheet title."
+  },
+  "adjustmentEditTitle": "Edit stock correction",
+  "@adjustmentEditTitle": {
+    "description": "Sheet title."
+  },
+  "inStockOn": "In stock ({date}): {count}",
+  "@inStockOn": {
+    "description": "Stock on a past date; count is formatted pieces.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustmentCountedLabel": "Pieces counted",
+  "@adjustmentCountedLabel": {
+    "description": "Recount stepper label."
+  },
+  "adjustmentRemovedLabel": "Pieces gone",
+  "@adjustmentRemovedLabel": {
+    "description": "Write-off stepper label."
+  },
+  "adjustmentChangeLabel": "Change",
+  "@adjustmentChangeLabel": {
+    "description": "Line label."
+  },
+  "adjustmentNoChange": "No change",
+  "@adjustmentNoChange": {
+    "description": "Line value."
+  },
+  "adjustmentLossValue": "Loss of {amount} at cost",
+  "@adjustmentLossValue": {
+    "description": "Detail; amount is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustmentGainValue": "Adds {amount} at cost",
+  "@adjustmentGainValue": {
+    "description": "Detail; amount is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustmentMoreThanStock": "Only {count} in stock on this date. You can still save.",
+  "@adjustmentMoreThanStock": {
+    "description": "Non-blocking warning; count is formatted pieces.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustmentNoStock": "Nothing in stock on this date. You can still save — the stock will go below zero.",
+  "@adjustmentNoStock": {
+    "description": "Non-blocking warning."
+  },
+  "adjustmentOpeningHint": "This product was never bought, so it has no cost. For goods you already had, use Bought → Opening stock.",
+  "@adjustmentOpeningHint": {
+    "description": "Hint when the product has no cost."
+  },
+  "errorAdjustmentNoChange": "That matches the stock — nothing to correct",
+  "@errorAdjustmentNoChange": {
+    "description": "Adjustment form error."
   }
 }

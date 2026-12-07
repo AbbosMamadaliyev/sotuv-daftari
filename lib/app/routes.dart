@@ -24,6 +24,26 @@ abstract final class AppRoutes {
   /// History opened from the More tab.
   static const String moreHistory = '$more/history';
 
+  /// Owed (spec §5.6) from Home's "Owed to me" tile and from a reminder
+  /// (stays in the Home tab), and from the More tab.
+  static const String owed = '/owed';
+  static const String moreOwed = '$more/owed';
+
+  /// One customer's debts (`key` = `nameKey` of the name).
+  static String owedCustomer(String key) => _customer(owed, key);
+  static String moreOwedCustomer(String key) => _customer(moreOwed, key);
+
+  static String _customer(String base, String key) => Uri(
+    path: '$base/customer',
+    queryParameters: {customerParam: key},
+  ).toString();
+
+  static const String customerParam = 'key';
+
+  static const String moreExpenses = '$more/expenses';
+  static const String moreExpenseCategories = '$moreExpenses/categories';
+  static const String moreSettings = '$more/settings';
+
   /// Query parameters of a History route.
   static const String monthParam = 'month';
   static const String needsReviewParam = 'review';

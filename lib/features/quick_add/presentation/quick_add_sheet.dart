@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:sotuv_daftari/app/book/book_cubit.dart';
 import 'package:sotuv_daftari/app/format/app_format.dart';
 import 'package:sotuv_daftari/app/format/messages.dart';
+import 'package:sotuv_daftari/app/reminders/reminder_sync.dart';
 import 'package:sotuv_daftari/core/clock.dart';
 import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/core/money/money_formatter.dart';
@@ -13,14 +13,27 @@ import 'package:sotuv_daftari/core/money/money_input.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/catalog/catalog_index.dart';
 import 'package:sotuv_daftari/domain/entities/product.dart';
+import 'package:sotuv_daftari/domain/entities/sale.dart';
+import 'package:sotuv_daftari/domain/records/record_feed.dart';
+import 'package:sotuv_daftari/domain/reports/debts.dart';
 import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/record_repositories.dart';
 import 'package:sotuv_daftari/domain/rules/month_lock.dart';
+import 'package:sotuv_daftari/domain/rules/sale_rules.dart';
 import 'package:sotuv_daftari/domain/rules/write_rules.dart';
+import 'package:sotuv_daftari/features/expenses/presentation/expense_sheet.dart';
+import 'package:sotuv_daftari/features/owed/presentation/owed_sheets.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_cubit.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_state.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_actions.dart';
+import 'package:sotuv_daftari/features/records/presentation/record_form.dart';
+import 'package:sotuv_daftari/features/returns/presentation/return_sheet.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
+
+/// The less frequent records quick add links to (spec §6.2 "More"): the
+/// sheet closes and the record's own form opens. An edited sale links to a
+/// return from it and a payment towards it.
+enum OtherRecord { expense, payment, saleReturn }
 
 /// Opens quick add over the current screen (spec §6.2). After Save the sheet
 /// closes and a snackbar offers Undo.
@@ -28,18 +41,27 @@ Future<void> openQuickAdd(BuildContext context) async {
   final cubit = context.read<QuickAddCubit>();
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  cubit.open(decimalSeparator: _decimalSeparator(l10n));
-  final saved = await showAppSheet<SavedEntry>(
+  cubit.open(decimalSeparator: decimalSeparatorOf(l10n));
+  final result = await showAppSheet<Object>(
     context,
     builder: (_) => const QuickAddSheet(),
   );
-  if (saved == null) return;
-  showUndoSnackBarOn(
-    messenger,
-    message: savedEntryMessage(l10n, saved),
-    undoLabel: l10n.actionUndo,
-    onUndo: () => undoSaved(messenger, l10n, cubit, saved),
-  );
+  if (!context.mounted) return;
+  switch (result) {
+    case final SavedEntry saved:
+      showUndoSnackBarOn(
+        messenger,
+        message: savedEntryMessage(l10n, saved),
+        undoLabel: l10n.actionUndo,
+        onUndo: () => undoSaved(messenger, l10n, cubit, saved),
+      );
+    case OtherRecord.expense:
+      await openExpenseSheet(context);
+    case OtherRecord.payment:
+      await openCustomerPayment(context);
+    case OtherRecord.saleReturn:
+      await openReturnFromPicker(context);
+  }
 }
 
 /// Opens the quick-add form on an existing sale or purchase (spec §6.3: tap
@@ -61,7 +83,7 @@ Future<void> openEditSheet(
     purchases: context.read<PurchaseRepository>(),
     clock: context.read<Clock>(),
     editing: target,
-    decimalSeparator: _decimalSeparator(l10n),
+    decimalSeparator: decimalSeparatorOf(l10n),
   );
   final Object? result;
   try {
@@ -84,11 +106,12 @@ Future<void> openEditSheet(
       );
     case final DeletedRecord deleted:
       showDeletedSnackBar(messenger, l10n, actions, deleted, summary);
+    case OtherRecord.payment when target is EditSale && context.mounted:
+      await openPaymentSheet(context, saleId: target.sale.id);
+    case OtherRecord.saleReturn when target is EditSale && context.mounted:
+      await openReturnSheet(context, saleId: target.sale.id);
   }
 }
-
-String _decimalSeparator(AppLocalizations l10n) =>
-    NumberFormat.decimalPattern(l10n.localeName).symbols.DECIMAL_SEP;
 
 /// Undoes a save (a new record is deleted again, an edit is put back); says
 /// so when the database refused — the record then stays as it is.
@@ -271,6 +294,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
         : _cubit.today.isBefore(saleDate)
         ? saleDate
         : _cubit.today;
+    final reminders = context.read<ReminderSync>();
     final picked = await showAppDatePicker(
       context,
       initial: initial.toLocalDateTime(),
@@ -278,7 +302,10 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
       last: saleDate.addDays(365 * 5).toLocalDateTime(),
       hint: l10n.dueDatePickerHint,
     );
-    if (picked != null) _cubit.setDueDate(CalendarDate.fromDateTime(picked));
+    if (picked == null) return;
+    _cubit.setDueDate(CalendarDate.fromDateTime(picked));
+    // The first due date asks for notifications (never at first launch).
+    await reminders.dueDateSet();
   }
 
   @override
@@ -382,7 +409,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           if (productId == null) ...[
             _picker(data, s, format),
             if (issueText(const [QuickAddIssue.productMissing]) case final t?)
-              _ErrorLine(t),
+              FieldError(t),
           ] else
             PickedProductField(
               name: s.productName ?? '',
@@ -417,7 +444,11 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
               onChanged: _cubit.typePrice,
             ),
           ),
-          if (price != null) _TotalLine(format.money(price * s.quantity)),
+          if (price != null)
+            AmountLine(
+              label: l10n.fieldTotal,
+              value: format.money(price * s.quantity),
+            ),
           if (s.isSold && productId != null) ...[
             if (_oversell(productId, date, s.quantity) case final left?)
               Padding(
@@ -450,6 +481,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
             s.isSold
                 ? _soldMore(l10n, data, s, format, issueText)
                 : _boughtMore(l10n, data, s),
+          ..._otherRecords(l10n, data),
           const SizedBox(height: AppSpacing.s16),
         ],
       ),
@@ -472,6 +504,74 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
               ),
       ),
     );
+  }
+
+  /// New entries: links to an expense, a debt payment (when someone owes)
+  /// and a return (when a sale has pieces to give back). An edited sale:
+  /// a return from it and a payment towards it, when they apply.
+  List<Widget> _otherRecords(AppLocalizations l10n, BookData data) {
+    final today = _cubit.today;
+    final links = <(String, IconData, OtherRecord)>[];
+    switch (_cubit.editing) {
+      case null:
+        links.add((l10n.otherExpense, AppIcons.expense, OtherRecord.expense));
+        if (!totalOutstanding(data.debtsOf(today)).isZero) {
+          links.add((l10n.otherPayment, AppIcons.payment, OtherRecord.payment));
+        }
+        if (data.records.entries.any(
+          (e) => e is SaleEntry && e.returnedQuantity < e.sale.quantity,
+        )) {
+          links.add((
+            l10n.otherReturn,
+            AppIcons.saleReturn,
+            OtherRecord.saleReturn,
+          ));
+        }
+      case EditSale(sale: final edited):
+        final sale = _currentSale(data, edited.id);
+        if (sale == null) break;
+        if (returnableQuantity(sale, data.book.returns) > 0) {
+          links.add((
+            l10n.saleReturnGoods,
+            AppIcons.saleReturn,
+            OtherRecord.saleReturn,
+          ));
+        }
+        final debt = data.debtsOf(today).where((d) => d.sale.id == sale.id);
+        if (debt.isNotEmpty && !debt.first.isFullyPaid) {
+          links.add((
+            l10n.saleRecordPayment,
+            AppIcons.payment,
+            OtherRecord.payment,
+          ));
+        }
+      case EditPurchase():
+        break;
+    }
+    if (links.isEmpty) return const [];
+    return [
+      const SizedBox(height: AppSpacing.s16),
+      FieldLabel(_cubit.isEditing ? l10n.saleAlso : l10n.quickAddAlso),
+      Wrap(
+        spacing: AppSpacing.s8,
+        runSpacing: AppSpacing.s8,
+        children: [
+          for (final (label, icon, target) in links)
+            AppChip(
+              label: label,
+              icon: icon,
+              onTap: () => Navigator.of(context).pop(target),
+            ),
+        ],
+      ),
+    ];
+  }
+
+  Sale? _currentSale(BookData data, int id) {
+    for (final sale in data.book.sales) {
+      if (sale.id == id) return sale;
+    }
+    return null;
   }
 
   /// Pieces left at [date] when the sale takes more than that (spec §4.5:
@@ -569,7 +669,8 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
             divider: due == null && dueError == null,
             onTap: () => _pickDueDate(l10n),
           ),
-          if (dueError != null) _ErrorLine(dueError),
+          if (dueError != null) FieldError(dueError),
+          if (due != null) _ReminderCaption(data: data),
           if (due != null)
             Align(
               alignment: Alignment.centerLeft,
@@ -578,8 +679,8 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
                 onPressed: () => _cubit.setDueDate(null),
               ),
             ),
-          // Payments of an existing sale are managed under Owed (Phase 8);
-          // "Paid now" is for new sales only.
+          // Payments of an existing sale are recorded under Owed (or the
+          // link below); "Paid now" is for new sales only.
           if (!_cubit.isEditing) ...[
             const SizedBox(height: AppSpacing.s12),
             MoneyField(
@@ -662,53 +763,37 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
   }
 }
 
-class _TotalLine extends StatelessWidget {
-  const _TotalLine(this.total);
+/// What happens with a due date: reminders the day before and on the day,
+/// or why there won't be any (off in Settings, blocked on the phone).
+class _ReminderCaption extends StatelessWidget {
+  const _ReminderCaption({required this.data});
 
-  final String total;
+  final BookData data;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.s8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Text(
-            l10n.fieldTotal,
-            style: context.type.callout.copyWith(
+    final sync = context.read<ReminderSync>();
+    return ValueListenableBuilder<bool?>(
+      valueListenable: sync.permitted,
+      builder: (context, permitted, _) {
+        final text = !data.settings.remindersEnabled
+            ? l10n.dueDateRemindersOff
+            : permitted == false
+            ? l10n.dueDateRemindersBlocked
+            : l10n.dueDateReminderCaption;
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.s4),
+          child: Text(
+            text,
+            style: context.type.caption.copyWith(
               color: context.colors.textSecondary,
             ),
           ),
-          const SizedBox(width: AppSpacing.s12),
-          Expanded(
-            child: Text(
-              total,
-              textAlign: TextAlign.end,
-              style: context.type.headline.tabular,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
-}
-
-class _ErrorLine extends StatelessWidget {
-  const _ErrorLine(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.s4),
-    child: Text(
-      text,
-      style: context.type.callout.copyWith(color: context.colors.negative),
-    ),
-  );
 }
 
 class _Suggestions extends StatelessWidget {

@@ -608,4 +608,367 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get archiveEmptyBody =>
       'Когда месяц закончится, его итоги останутся здесь.';
+
+  @override
+  String get sectionExpenses => 'Расходы';
+
+  @override
+  String get sectionOwed => 'Мне должны';
+
+  @override
+  String get sectionSettings => 'Настройки';
+
+  @override
+  String get settingsReminders => 'Напоминания о долгах';
+
+  @override
+  String get settingsRemindersCaption =>
+      'Накануне срока оплаты и в сам день, около 9:00';
+
+  @override
+  String get remindersBlocked =>
+      'В настройках телефона уведомления приложения выключены — напоминания не появятся.';
+
+  @override
+  String get remindersOpenPhoneSettings => 'Открыть настройки';
+
+  @override
+  String get reminderChannelName => 'Напоминания о долгах';
+
+  @override
+  String get reminderChannelDescription =>
+      'Напоминания о сроках оплаты клиентов';
+
+  @override
+  String reminderTitleTomorrow(String name) {
+    return '$name: срок оплаты завтра';
+  }
+
+  @override
+  String reminderTitleToday(String name) {
+    return '$name: срок оплаты сегодня';
+  }
+
+  @override
+  String reminderBody(String amount) {
+    return 'Долг $amount. Нажмите, чтобы открыть.';
+  }
+
+  @override
+  String get dueDateReminderCaption =>
+      'Напоминание накануне и в сам день, около 9:00';
+
+  @override
+  String get dueDateRemindersOff => 'Напоминания выключены в Настройках';
+
+  @override
+  String get dueDateRemindersBlocked =>
+      'Уведомления выключены в настройках телефона';
+
+  @override
+  String recordSaved(String what) {
+    return 'Сохранено: $what';
+  }
+
+  @override
+  String get fieldAmount => 'Сумма';
+
+  @override
+  String get fieldAmountPaid => 'Сумма оплаты';
+
+  @override
+  String get fieldCategory => 'Категория';
+
+  @override
+  String get fieldReason => 'Причина';
+
+  @override
+  String get errorAmountMissing => 'Введите сумму';
+
+  @override
+  String get quickAddAlso => 'Также записать';
+
+  @override
+  String get otherExpense => 'Расход';
+
+  @override
+  String get otherPayment => 'Оплата долга';
+
+  @override
+  String get otherReturn => 'Возврат';
+
+  @override
+  String get saleAlso => 'Для этой продажи';
+
+  @override
+  String get saleReturnGoods => 'Вернуть товар';
+
+  @override
+  String get saleRecordPayment => 'Записать оплату';
+
+  @override
+  String saleReturnedCount(String count) {
+    return 'возвращено $count';
+  }
+
+  @override
+  String get expenseNewTitle => 'Новый расход';
+
+  @override
+  String get expenseEditTitle => 'Изменить расход';
+
+  @override
+  String get expenseAddAction => 'Добавить расход';
+
+  @override
+  String get expenseCategoriesAction => 'Категории';
+
+  @override
+  String get expenseCategoriesTitle => 'Категории расходов';
+
+  @override
+  String get expensesMonthTotal => 'Итого за месяц';
+
+  @override
+  String get expensesEmptyTitle => 'В этом месяце расходов нет';
+
+  @override
+  String get expensesEmptyBody =>
+      'Доставка, упаковка, реклама, аренда — они уменьшают чистую прибыль месяца.';
+
+  @override
+  String get errorCategoryMissing => 'Выберите категорию';
+
+  @override
+  String get errorCategoryArchived =>
+      'Эта категория в архиве. Выберите другую.';
+
+  @override
+  String get errorLastActiveCategory =>
+      'Хотя бы одна категория должна остаться активной';
+
+  @override
+  String get categoryNewTitle => 'Новая категория';
+
+  @override
+  String get categoryEditTitle => 'Изменить категорию';
+
+  @override
+  String get categoryAddAction => 'Добавить категорию';
+
+  @override
+  String get owedEmptyTitle => 'Вам никто не должен';
+
+  @override
+  String get owedEmptyBody => 'Здесь появятся продажи в долг и их оплаты.';
+
+  @override
+  String get owedCustomersHeader => 'Клиенты';
+
+  @override
+  String get statOverdue => 'Просрочено';
+
+  @override
+  String get statOverpaid => 'Переплата';
+
+  @override
+  String owedSince(String date) {
+    return 'Долг с $date';
+  }
+
+  @override
+  String get owedSinceToday => 'Долг с сегодняшнего дня';
+
+  @override
+  String owedPayBy(String date) {
+    return 'Срок: $date';
+  }
+
+  @override
+  String owedOverdueSince(String date) {
+    return 'Срок прошёл: $date';
+  }
+
+  @override
+  String owedOverpaid(String amount) {
+    return 'Переплата $amount';
+  }
+
+  @override
+  String owedOfTotal(String amount) {
+    return 'из $amount';
+  }
+
+  @override
+  String get overpaidHint => 'После возврата оплачено больше стоимости товара';
+
+  @override
+  String get customerOwes => 'Должен';
+
+  @override
+  String get customerSalesHeader => 'Продажи в долг';
+
+  @override
+  String get customerPaymentsHeader => 'Оплаты';
+
+  @override
+  String get customerPaidUpTitle => 'Всё оплачено';
+
+  @override
+  String get customerPaidUpBody =>
+      'Сейчас долга нет. Продажи и оплаты остаются в Истории.';
+
+  @override
+  String get recordPaymentAction => 'Записать оплату';
+
+  @override
+  String get customerPickerTitle => 'Кто платит?';
+
+  @override
+  String get customerSearchHint => 'Имя клиента';
+
+  @override
+  String paymentFromTitle(String name) {
+    return 'Оплата: $name';
+  }
+
+  @override
+  String get paymentEditTitle => 'Изменить оплату';
+
+  @override
+  String get paymentStillOwed => 'Осталось долга';
+
+  @override
+  String get paymentOwedWithout => 'Долг без этой оплаты';
+
+  @override
+  String get paymentDatePickerHint =>
+      'Не раньше продажи; закрытые месяцы выбрать нельзя';
+
+  @override
+  String errorPaymentTooLarge(String amount) {
+    return 'Больше долга ($amount)';
+  }
+
+  @override
+  String get errorPaymentTooLargeNow => 'Оплата больше текущего долга';
+
+  @override
+  String get errorPaymentBeforeSale =>
+      'Оплата не может быть раньше даты продажи';
+
+  @override
+  String get errorSaleNotOwed => 'Эта продажа не в долг';
+
+  @override
+  String get errorNothingOwedOnDate => 'На эту дату долга не было';
+
+  @override
+  String get lumpSumHint => 'Сначала идёт на самые старые долги';
+
+  @override
+  String lumpSumCapped(String amount) {
+    return 'Это больше долга. Будет записано $amount.';
+  }
+
+  @override
+  String get returnNewTitle => 'Возврат товара';
+
+  @override
+  String get returnEditTitle => 'Изменить возврат';
+
+  @override
+  String returnQuantityLabel(String count) {
+    return 'Сколько вернули (до $count)';
+  }
+
+  @override
+  String get returnValueLabel => 'Продано за';
+
+  @override
+  String returnReducesDebt(String name) {
+    return 'Уменьшит долг: $name';
+  }
+
+  @override
+  String get returnDatePickerHint =>
+      'Не раньше продажи; закрытые месяцы выбрать нельзя';
+
+  @override
+  String get salePickerTitle => 'Какая продажа?';
+
+  @override
+  String get salePickerMore => 'Старые продажи: ищите по товару или клиенту';
+
+  @override
+  String get errorNothingToReturn => 'Все штуки этой продажи уже возвращены';
+
+  @override
+  String errorReturnTooMany(String count) {
+    return 'Вернуть можно не больше $count';
+  }
+
+  @override
+  String get errorReturnTooManyNow => 'Больше, чем осталось к возврату';
+
+  @override
+  String get errorReturnBeforeSale =>
+      'Возврат не может быть раньше даты продажи';
+
+  @override
+  String get errorReturnSaleChanged =>
+      'Возврат нельзя перенести на другую продажу';
+
+  @override
+  String get productCorrectStock => 'Скорректировать остаток';
+
+  @override
+  String get adjustmentNewTitle => 'Корректировка остатка';
+
+  @override
+  String get adjustmentEditTitle => 'Изменить корректировку';
+
+  @override
+  String inStockOn(String date, String count) {
+    return 'Остаток ($date): $count';
+  }
+
+  @override
+  String get adjustmentCountedLabel => 'Насчитано штук';
+
+  @override
+  String get adjustmentRemovedLabel => 'Сколько списать';
+
+  @override
+  String get adjustmentChangeLabel => 'Изменение';
+
+  @override
+  String get adjustmentNoChange => 'Без изменений';
+
+  @override
+  String adjustmentLossValue(String amount) {
+    return 'Убыток $amount по себестоимости';
+  }
+
+  @override
+  String adjustmentGainValue(String amount) {
+    return 'Добавит $amount по себестоимости';
+  }
+
+  @override
+  String adjustmentMoreThanStock(String count) {
+    return 'На эту дату в наличии только $count. Сохранить можно.';
+  }
+
+  @override
+  String get adjustmentNoStock =>
+      'На эту дату на складе ничего нет. Сохранить можно — остаток уйдёт в минус.';
+
+  @override
+  String get adjustmentOpeningHint =>
+      'Этот товар ни разу не закупался, у него нет себестоимости. Для уже имевшегося товара: Куплено → Начальный остаток.';
+
+  @override
+  String get errorAdjustmentNoChange =>
+      'Это совпадает с остатком — корректировать нечего';
 }

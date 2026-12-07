@@ -7,9 +7,14 @@ import 'package:sotuv_daftari/domain/records/record_feed.dart';
 import 'package:sotuv_daftari/features/archive/presentation/archive_month_screen.dart';
 import 'package:sotuv_daftari/features/archive/presentation/archive_screen.dart';
 import 'package:sotuv_daftari/features/dashboard/presentation/home_screen.dart';
+import 'package:sotuv_daftari/features/expenses/presentation/categories_screen.dart';
+import 'package:sotuv_daftari/features/expenses/presentation/expenses_screen.dart';
+import 'package:sotuv_daftari/features/owed/presentation/customer_debt_screen.dart';
+import 'package:sotuv_daftari/features/owed/presentation/owed_screen.dart';
 import 'package:sotuv_daftari/features/products/presentation/product_detail_screen.dart';
 import 'package:sotuv_daftari/features/products/presentation/products_screen.dart';
 import 'package:sotuv_daftari/features/records/presentation/history_screen.dart';
+import 'package:sotuv_daftari/features/settings/presentation/settings_screen.dart';
 import 'package:sotuv_daftari/features/shell/presentation/more_screen.dart';
 import 'package:sotuv_daftari/features/shell/presentation/shell_screen.dart';
 
@@ -37,6 +42,7 @@ GoRouter createRouter() => GoRouter(
                   builder: (_, state) =>
                       HistoryScreen(initialFilter: _historyFilter(state)),
                 ),
+                _owedRoute('owed', AppRoutes.owedCustomer),
               ],
             ),
           ],
@@ -90,6 +96,21 @@ GoRouter createRouter() => GoRouter(
                   builder: (_, state) =>
                       HistoryScreen(initialFilter: _historyFilter(state)),
                 ),
+                GoRoute(
+                  path: 'expenses',
+                  builder: (_, _) => const ExpensesScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'categories',
+                      builder: (_, _) => const ExpenseCategoriesScreen(),
+                    ),
+                  ],
+                ),
+                _owedRoute('owed', AppRoutes.moreOwedCustomer),
+                GoRoute(
+                  path: 'settings',
+                  builder: (_, _) => const SettingsScreen(),
+                ),
               ],
             ),
           ],
@@ -103,6 +124,22 @@ GoRouter createRouter() => GoRouter(
       ),
   ],
 );
+
+/// Owed and its customer page (`owed/customer?key=…`) under a tab.
+GoRoute _owedRoute(String path, String Function(String key) customerRoute) =>
+    GoRoute(
+      path: path,
+      builder: (_, _) => OwedScreen(customerRoute: customerRoute),
+      routes: [
+        GoRoute(
+          path: 'customer',
+          builder: (_, state) => CustomerDebtScreen(
+            customerKey:
+                state.uri.queryParameters[AppRoutes.customerParam] ?? '',
+          ),
+        ),
+      ],
+    );
 
 /// The History filter a route asks for (`?month=202612&review=1`). Unknown
 /// or broken values are ignored.

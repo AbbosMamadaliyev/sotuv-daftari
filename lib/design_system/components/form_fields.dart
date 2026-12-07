@@ -4,6 +4,7 @@ import 'package:sotuv_daftari/design_system/icons/app_icons.dart';
 import 'package:sotuv_daftari/design_system/theme/theme_context.dart';
 import 'package:sotuv_daftari/design_system/tokens/shape.dart';
 import 'package:sotuv_daftari/design_system/tokens/spacing.dart';
+import 'package:sotuv_daftari/design_system/tokens/typography.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 
 /// Label above a field ("Product", "Quantity").
@@ -211,4 +212,76 @@ class FieldPair extends StatelessWidget {
       );
     },
   );
+}
+
+/// A form problem under a field that has no error slot of its own (the
+/// product picker, a date row) — plain words in the negative colour.
+class FieldError extends StatelessWidget {
+  const FieldError(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.s4),
+    child: Text(
+      text,
+      style: context.type.callout.copyWith(color: context.colors.negative),
+    ),
+  );
+}
+
+/// "Total ····· 45 000 soʻm": a computed amount under the fields that make
+/// it, label on the left, value on the right in tabular figures.
+class AmountLine extends StatelessWidget {
+  const AmountLine({
+    required this.label,
+    required this.value,
+    this.detail,
+    super.key,
+  });
+
+  final String label;
+  final String value;
+
+  /// A quieter line under the value ("loss at cost").
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.s8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              // The label wraps; the amount keeps its width at the end.
+              Expanded(
+                child: Text(
+                  label,
+                  style: context.type.callout.copyWith(color: c.textSecondary),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Text(
+                value,
+                textAlign: TextAlign.end,
+                style: context.type.headline.tabular,
+              ),
+            ],
+          ),
+          if (detail != null)
+            Text(
+              detail!,
+              textAlign: TextAlign.end,
+              style: context.type.callout.copyWith(color: c.textSecondary),
+            ),
+        ],
+      ),
+    );
+  }
 }

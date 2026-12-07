@@ -172,6 +172,20 @@ List<Widget> _fields(BuildContext context) {
       ),
     ),
     const _Pad(StepperDemo(initial: 1)),
+    _Pad(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AmountLine(label: l10n.fieldTotal, value: _n(context, 170000)),
+          AmountLine(
+            label: l10n.adjustmentChangeLabel,
+            value: l10n.piecesCount('−2'),
+            detail: l10n.adjustmentLossValue(_n(context, 22000)),
+          ),
+          FieldError(l10n.errorAmountMissing),
+        ],
+      ),
+    ),
     const CatalogTitle('Text'),
     _Pad(
       ControllerHost(
@@ -342,6 +356,16 @@ List<Widget> _lists(BuildContext context) {
       subtitle: '${l10n.recordSold} · 10\u00A0×\u00A0${_n(context, 3000)}',
       amount: _n(context, 30000),
       needsReview: true,
+      onTap: () {},
+    ),
+    RecordRow(
+      icon: AppIcons.customer,
+      title: 'Ali aka',
+      subtitle: l10n.owedSince('1 dekabr'),
+      amount: _n(context, 120000),
+      amountTone: AmountTone.warning,
+      amountDetail: l10n.owedOfTotal(_n(context, 200000)),
+      warning: l10n.owedOverdueSince('5 dekabr'),
       onTap: () {},
     ),
     RecordRow(

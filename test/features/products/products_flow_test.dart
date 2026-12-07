@@ -201,7 +201,19 @@ void main() {
       find.widgetWithText(AppButton, 'Mahsulotni oʻchirish'),
       findsNothing,
     );
-    await tap(tester, find.widgetWithText(AppButton, 'Arxivga oʻtkazish'));
+    final archive = find.widgetWithText(AppButton, 'Arxivga oʻtkazish');
+    // The page is a lazy list: scroll the button into being first.
+    await tester.scrollUntilVisible(
+      archive,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ProductDetailScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tap(tester, archive);
     expect((await loadBook(tester)).products.first.isArchived, isTrue);
     expect(find.widgetWithText(AppBanner, 'Tiklash'), findsOneWidget);
     await tap(tester, find.text('Bekor qilish'));

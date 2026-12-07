@@ -44,6 +44,46 @@ void main() {
     });
   });
 
+  group('AppButtonBar', () {
+    Future<void> pumpBar(WidgetTester tester, String secondary) => pumpDs(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 400,
+          child: AppButtonBar(
+            primary: AppButton(label: 'Saqlash', onPressed: () {}),
+            secondary: AppButton.secondary(
+              label: secondary,
+              icon: AppIcons.archive,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('short labels sit side by side, primary on the right', (
+      tester,
+    ) async {
+      await pumpBar(tester, 'Oʻchirish');
+      final primary = tester.getRect(find.text('Saqlash'));
+      final secondary = tester.getRect(find.text('Oʻchirish'));
+      expect(primary.center.dy, secondary.center.dy);
+      expect(primary.left, greaterThan(secondary.right));
+    });
+
+    testWidgets('a label that would wrap stacks them, primary on top', (
+      tester,
+    ) async {
+      await pumpBar(tester, 'Arxivga oʻtkazish');
+      final primary = tester.getRect(find.text('Saqlash'));
+      final secondary = tester.getRect(find.text('Arxivga oʻtkazish'));
+      expect(secondary.top, greaterThan(primary.bottom));
+      // One line: as tall as the primary label.
+      expect(secondary.height, primary.height);
+    });
+  });
+
   group('QuantityStepper', () {
     Future<List<int>> pumpStepper(WidgetTester tester, int value) async {
       final changes = <int>[];

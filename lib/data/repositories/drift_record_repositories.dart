@@ -541,6 +541,35 @@ final class DriftDebtPaymentRepository implements DebtPaymentRepository {
   });
 
   @override
+  Future<DebtPayment> update(
+    int id, {
+    required Money amount,
+    required CalendarDate date,
+  }) => _db.transaction(() async {
+    final context = await _db.loadWriteContext(_clock);
+    final old = await (_db.select(
+      _db.debtPayments,
+    )..where((p) => p.id.equals(id))).getSingleOrNull();
+    if (old == null) throw const WriteRejected(WriteRejection.notFound);
+    throwIfRejected(context.checkExistingDate(old.date));
+    final sale = await _db.requireSale(old.saleId);
+    if (sale.paymentStatus != PaymentStatus.owed) {
+      throw const WriteRejected(WriteRejection.saleNotOwed);
+    }
+    // What the sale owes without this payment.
+    final debt = (await _debts(
+      [sale],
+      context.today,
+      exceptPaymentId: id,
+    )).single;
+    throwIfRejected(validateDebtPayment(debt, amount, date, context));
+    await (_db.update(_db.debtPayments)..where((p) => p.id.equals(id))).write(
+      DebtPaymentsCompanion(amount: Value(amount), date: Value(date)),
+    );
+    return old.toEntity().copyWith(amount: amount, date: date);
+  });
+
+  @override
   Future<List<DebtPayment>> delete(List<int> ids) => _db.transaction(() async {
     final context = await _db.loadWriteContext(_clock);
     final rows =
@@ -573,13 +602,17 @@ final class DriftDebtPaymentRepository implements DebtPaymentRepository {
 
   Future<List<DebtStatus>> _debts(
     List<SaleRow> sales,
-    CalendarDate today,
-  ) async {
+    CalendarDate today, {
+    int? exceptPaymentId,
+  }) async {
     final ids = [for (final s in sales) s.id];
     return computeDebts(
       sales: [for (final s in sales) s.toEntity()],
       returns: [for (final r in await _db.returnsOfSales(ids)) r.toEntity()],
-      payments: [for (final p in await _db.paymentsOfSales(ids)) p.toEntity()],
+      payments: [
+        for (final p in await _db.paymentsOfSales(ids))
+          if (p.id != exceptPaymentId) p.toEntity(),
+      ],
       today: today,
     );
   }

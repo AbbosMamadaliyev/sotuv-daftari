@@ -59,7 +59,18 @@ final class AppFormat {
   String date(CalendarDate date, CalendarDate today) {
     if (date == today) return l10n.dateToday;
     if (date == today.addDays(-1)) return l10n.dateYesterday;
+    return calendarDate(date, today);
+  }
+
+  /// "5 dekabr", or "5 dekabr 2025" in another year — never "Today", for
+  /// text that puts the date mid-sentence.
+  String calendarDate(CalendarDate date, CalendarDate today) {
     final pattern = date.year == today.year ? 'd MMMM' : 'd MMMM y';
     return DateFormat(pattern, l10n.localeName).format(date.toLocalDateTime());
   }
+
+  /// "Owed since 3 December" / "Owed since today".
+  String owedSince(CalendarDate since, CalendarDate today) => since == today
+      ? l10n.owedSinceToday
+      : l10n.owedSince(calendarDate(since, today));
 }

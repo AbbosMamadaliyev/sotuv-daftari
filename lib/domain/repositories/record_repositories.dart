@@ -103,6 +103,15 @@ abstract interface class DebtPaymentRepository {
     required CalendarDate date,
   });
 
+  /// Changes a payment's amount and date: the payment and its new date must
+  /// be in open months, the date on or after the sale, and the amount at
+  /// most what the sale still owes without this payment.
+  Future<DebtPayment> update(
+    int id, {
+    required Money amount,
+    required CalendarDate date,
+  });
+
   /// Deletes payments by id (one, or all rows of a lump sum) in one go.
   Future<List<DebtPayment>> delete(List<int> ids);
   Future<void> undoDelete(List<DebtPayment> payments);

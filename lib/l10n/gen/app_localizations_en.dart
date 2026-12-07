@@ -604,4 +604,367 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveEmptyBody => 'When a month ends, its numbers stay here.';
+
+  @override
+  String get sectionExpenses => 'Expenses';
+
+  @override
+  String get sectionOwed => 'Owed to me';
+
+  @override
+  String get sectionSettings => 'Settings';
+
+  @override
+  String get settingsReminders => 'Debt reminders';
+
+  @override
+  String get settingsRemindersCaption =>
+      'The day before a due date and on the day, around 9:00';
+
+  @override
+  String get remindersBlocked =>
+      'Notifications for this app are off in the phone settings, so reminders won’t show.';
+
+  @override
+  String get remindersOpenPhoneSettings => 'Open settings';
+
+  @override
+  String get reminderChannelName => 'Debt reminders';
+
+  @override
+  String get reminderChannelDescription =>
+      'Reminders about customers’ due dates';
+
+  @override
+  String reminderTitleTomorrow(String name) {
+    return '$name: payment due tomorrow';
+  }
+
+  @override
+  String reminderTitleToday(String name) {
+    return '$name: payment due today';
+  }
+
+  @override
+  String reminderBody(String amount) {
+    return 'Owes $amount. Tap to see the debt.';
+  }
+
+  @override
+  String get dueDateReminderCaption =>
+      'Reminder the day before and on the day, around 9:00';
+
+  @override
+  String get dueDateRemindersOff => 'Reminders are off in Settings';
+
+  @override
+  String get dueDateRemindersBlocked =>
+      'Notifications are off in the phone settings';
+
+  @override
+  String recordSaved(String what) {
+    return 'Saved: $what';
+  }
+
+  @override
+  String get fieldAmount => 'Amount';
+
+  @override
+  String get fieldAmountPaid => 'Amount paid';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldReason => 'Reason';
+
+  @override
+  String get errorAmountMissing => 'Enter the amount';
+
+  @override
+  String get quickAddAlso => 'Also record';
+
+  @override
+  String get otherExpense => 'Expense';
+
+  @override
+  String get otherPayment => 'Debt payment';
+
+  @override
+  String get otherReturn => 'Return';
+
+  @override
+  String get saleAlso => 'For this sale';
+
+  @override
+  String get saleReturnGoods => 'Return goods';
+
+  @override
+  String get saleRecordPayment => 'Record payment';
+
+  @override
+  String saleReturnedCount(String count) {
+    return '$count returned';
+  }
+
+  @override
+  String get expenseNewTitle => 'New expense';
+
+  @override
+  String get expenseEditTitle => 'Edit expense';
+
+  @override
+  String get expenseAddAction => 'Add expense';
+
+  @override
+  String get expenseCategoriesAction => 'Categories';
+
+  @override
+  String get expenseCategoriesTitle => 'Expense categories';
+
+  @override
+  String get expensesMonthTotal => 'Month total';
+
+  @override
+  String get expensesEmptyTitle => 'No expenses this month';
+
+  @override
+  String get expensesEmptyBody =>
+      'Delivery, packaging, ads, rent — they lower the month’s net profit.';
+
+  @override
+  String get errorCategoryMissing => 'Choose a category';
+
+  @override
+  String get errorCategoryArchived =>
+      'This category is in the archive. Choose another one.';
+
+  @override
+  String get errorLastActiveCategory =>
+      'At least one category must stay active';
+
+  @override
+  String get categoryNewTitle => 'New category';
+
+  @override
+  String get categoryEditTitle => 'Edit category';
+
+  @override
+  String get categoryAddAction => 'Add category';
+
+  @override
+  String get owedEmptyTitle => 'Nobody owes you';
+
+  @override
+  String get owedEmptyBody =>
+      'Sales on credit and their payments show up here.';
+
+  @override
+  String get owedCustomersHeader => 'Customers';
+
+  @override
+  String get statOverdue => 'Overdue';
+
+  @override
+  String get statOverpaid => 'Overpaid';
+
+  @override
+  String owedSince(String date) {
+    return 'Owed since $date';
+  }
+
+  @override
+  String get owedSinceToday => 'Owed since today';
+
+  @override
+  String owedPayBy(String date) {
+    return 'Pay by: $date';
+  }
+
+  @override
+  String owedOverdueSince(String date) {
+    return 'Was due: $date';
+  }
+
+  @override
+  String owedOverpaid(String amount) {
+    return 'Overpaid $amount';
+  }
+
+  @override
+  String owedOfTotal(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get overpaidHint => 'Paid more than the goods cost after a return';
+
+  @override
+  String get customerOwes => 'Owes';
+
+  @override
+  String get customerSalesHeader => 'Sales on credit';
+
+  @override
+  String get customerPaymentsHeader => 'Payments';
+
+  @override
+  String get customerPaidUpTitle => 'All paid';
+
+  @override
+  String get customerPaidUpBody =>
+      'Nothing is owed now. Sales and payments stay in History.';
+
+  @override
+  String get recordPaymentAction => 'Record payment';
+
+  @override
+  String get customerPickerTitle => 'Who is paying?';
+
+  @override
+  String get customerSearchHint => 'Customer name';
+
+  @override
+  String paymentFromTitle(String name) {
+    return 'Payment: $name';
+  }
+
+  @override
+  String get paymentEditTitle => 'Edit payment';
+
+  @override
+  String get paymentStillOwed => 'Still owed';
+
+  @override
+  String get paymentOwedWithout => 'Owed without this payment';
+
+  @override
+  String get paymentDatePickerHint =>
+      'Not before the sale; closed months can’t be picked';
+
+  @override
+  String errorPaymentTooLarge(String amount) {
+    return 'More than is owed ($amount)';
+  }
+
+  @override
+  String get errorPaymentTooLargeNow => 'The payment is more than is owed now';
+
+  @override
+  String get errorPaymentBeforeSale =>
+      'A payment can’t be before the sale date';
+
+  @override
+  String get errorSaleNotOwed => 'This sale isn’t on credit';
+
+  @override
+  String get errorNothingOwedOnDate => 'Nothing was owed on this date';
+
+  @override
+  String get lumpSumHint => 'Goes to the oldest debts first';
+
+  @override
+  String lumpSumCapped(String amount) {
+    return 'That’s more than is owed. $amount will be recorded.';
+  }
+
+  @override
+  String get returnNewTitle => 'Return goods';
+
+  @override
+  String get returnEditTitle => 'Edit return';
+
+  @override
+  String returnQuantityLabel(String count) {
+    return 'Pieces back (up to $count)';
+  }
+
+  @override
+  String get returnValueLabel => 'Sold for';
+
+  @override
+  String returnReducesDebt(String name) {
+    return 'Lowers the debt: $name';
+  }
+
+  @override
+  String get returnDatePickerHint =>
+      'Not before the sale; closed months can’t be picked';
+
+  @override
+  String get salePickerTitle => 'Which sale?';
+
+  @override
+  String get salePickerMore => 'Older sales: search by product or customer';
+
+  @override
+  String get errorNothingToReturn =>
+      'All pieces of this sale are already returned';
+
+  @override
+  String errorReturnTooMany(String count) {
+    return 'At most $count can come back';
+  }
+
+  @override
+  String get errorReturnTooManyNow => 'More pieces than are left to return';
+
+  @override
+  String get errorReturnBeforeSale => 'A return can’t be before the sale date';
+
+  @override
+  String get errorReturnSaleChanged => 'A return can’t move to another sale';
+
+  @override
+  String get productCorrectStock => 'Correct stock';
+
+  @override
+  String get adjustmentNewTitle => 'Correct stock';
+
+  @override
+  String get adjustmentEditTitle => 'Edit stock correction';
+
+  @override
+  String inStockOn(String date, String count) {
+    return 'In stock ($date): $count';
+  }
+
+  @override
+  String get adjustmentCountedLabel => 'Pieces counted';
+
+  @override
+  String get adjustmentRemovedLabel => 'Pieces gone';
+
+  @override
+  String get adjustmentChangeLabel => 'Change';
+
+  @override
+  String get adjustmentNoChange => 'No change';
+
+  @override
+  String adjustmentLossValue(String amount) {
+    return 'Loss of $amount at cost';
+  }
+
+  @override
+  String adjustmentGainValue(String amount) {
+    return 'Adds $amount at cost';
+  }
+
+  @override
+  String adjustmentMoreThanStock(String count) {
+    return 'Only $count in stock on this date. You can still save.';
+  }
+
+  @override
+  String get adjustmentNoStock =>
+      'Nothing in stock on this date. You can still save — the stock will go below zero.';
+
+  @override
+  String get adjustmentOpeningHint =>
+      'This product was never bought, so it has no cost. For goods you already had, use Bought → Opening stock.';
+
+  @override
+  String get errorAdjustmentNoChange =>
+      'That matches the stock — nothing to correct';
 }

@@ -4,8 +4,8 @@ import 'package:sotuv_daftari/app/routes.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 
-/// The More tab (spec §5): History now; Expenses, Owed, Export and Settings
-/// join it in their phases (no dead links before that).
+/// The More tab (spec §5): History, Expenses, Owed, Settings; Export joins
+/// in Phase 9 (no dead links before that).
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
@@ -22,6 +22,22 @@ class MoreScreen extends StatelessWidget {
               icon: AppIcons.history,
               label: l10n.sectionHistory,
               onTap: () => context.go(AppRoutes.moreHistory),
+            ),
+            AppListRow(
+              icon: AppIcons.expense,
+              label: l10n.sectionExpenses,
+              onTap: () => context.go(AppRoutes.moreExpenses),
+            ),
+            AppListRow(
+              icon: AppIcons.customer,
+              label: l10n.sectionOwed,
+              onTap: () => context.go(AppRoutes.moreOwed),
+            ),
+            AppListRow(
+              icon: AppIcons.settings,
+              label: l10n.sectionSettings,
+              divider: false,
+              onTap: () => context.go(AppRoutes.moreSettings),
             ),
           ],
         ),

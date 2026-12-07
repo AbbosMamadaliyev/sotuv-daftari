@@ -602,4 +602,367 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get archiveEmptyBody =>
       'Oy tugagach, uning hisobi shu yerda saqlanadi.';
+
+  @override
+  String get sectionExpenses => 'Xarajatlar';
+
+  @override
+  String get sectionOwed => 'Nasiyalar';
+
+  @override
+  String get sectionSettings => 'Sozlamalar';
+
+  @override
+  String get settingsReminders => 'Qarz eslatmalari';
+
+  @override
+  String get settingsRemindersCaption =>
+      'Toʻlov muddatidan bir kun oldin va shu kuni, soat 9:00 atrofida';
+
+  @override
+  String get remindersBlocked =>
+      'Telefon sozlamalarida bu ilova bildirishnomalari oʻchirilgan — eslatmalar chiqmaydi.';
+
+  @override
+  String get remindersOpenPhoneSettings => 'Sozlamalarni ochish';
+
+  @override
+  String get reminderChannelName => 'Qarz eslatmalari';
+
+  @override
+  String get reminderChannelDescription =>
+      'Mijozlar toʻlov muddati haqida eslatmalar';
+
+  @override
+  String reminderTitleTomorrow(String name) {
+    return '$name: toʻlov muddati ertaga';
+  }
+
+  @override
+  String reminderTitleToday(String name) {
+    return '$name: toʻlov muddati bugun';
+  }
+
+  @override
+  String reminderBody(String amount) {
+    return 'Qarzi $amount. Koʻrish uchun bosing.';
+  }
+
+  @override
+  String get dueDateReminderCaption =>
+      'Eslatma: bir kun oldin va shu kuni, soat 9:00 atrofida';
+
+  @override
+  String get dueDateRemindersOff => 'Eslatmalar Sozlamalarda oʻchirilgan';
+
+  @override
+  String get dueDateRemindersBlocked =>
+      'Telefon sozlamalarida bildirishnomalar oʻchirilgan';
+
+  @override
+  String recordSaved(String what) {
+    return 'Saqlandi: $what';
+  }
+
+  @override
+  String get fieldAmount => 'Summa';
+
+  @override
+  String get fieldAmountPaid => 'Toʻlangan summa';
+
+  @override
+  String get fieldCategory => 'Toifa';
+
+  @override
+  String get fieldReason => 'Sabab';
+
+  @override
+  String get errorAmountMissing => 'Summani kiriting';
+
+  @override
+  String get quickAddAlso => 'Yana yozish';
+
+  @override
+  String get otherExpense => 'Xarajat';
+
+  @override
+  String get otherPayment => 'Qarz toʻlovi';
+
+  @override
+  String get otherReturn => 'Qaytarish';
+
+  @override
+  String get saleAlso => 'Bu sotuv uchun';
+
+  @override
+  String get saleReturnGoods => 'Tovarni qaytarish';
+
+  @override
+  String get saleRecordPayment => 'Toʻlovni yozish';
+
+  @override
+  String saleReturnedCount(String count) {
+    return '$count qaytarilgan';
+  }
+
+  @override
+  String get expenseNewTitle => 'Yangi xarajat';
+
+  @override
+  String get expenseEditTitle => 'Xarajatni tahrirlash';
+
+  @override
+  String get expenseAddAction => 'Xarajat qoʻshish';
+
+  @override
+  String get expenseCategoriesAction => 'Toifalar';
+
+  @override
+  String get expenseCategoriesTitle => 'Xarajat toifalari';
+
+  @override
+  String get expensesMonthTotal => 'Oy boʻyicha jami';
+
+  @override
+  String get expensesEmptyTitle => 'Bu oyda xarajat yoʻq';
+
+  @override
+  String get expensesEmptyBody =>
+      'Yetkazish, qadoq, reklama, ijara — ular oylik sof foydani kamaytiradi.';
+
+  @override
+  String get errorCategoryMissing => 'Toifani tanlang';
+
+  @override
+  String get errorCategoryArchived => 'Bu toifa arxivda. Boshqasini tanlang.';
+
+  @override
+  String get errorLastActiveCategory => 'Kamida bitta toifa faol qolishi kerak';
+
+  @override
+  String get categoryNewTitle => 'Yangi toifa';
+
+  @override
+  String get categoryEditTitle => 'Toifani tahrirlash';
+
+  @override
+  String get categoryAddAction => 'Toifa qoʻshish';
+
+  @override
+  String get owedEmptyTitle => 'Hech kim qarzdor emas';
+
+  @override
+  String get owedEmptyBody =>
+      'Nasiya sotuvlar va ularning toʻlovlari shu yerda koʻrinadi.';
+
+  @override
+  String get owedCustomersHeader => 'Mijozlar';
+
+  @override
+  String get statOverdue => 'Muddati oʻtgan';
+
+  @override
+  String get statOverpaid => 'Ortiqcha toʻlangan';
+
+  @override
+  String owedSince(String date) {
+    return '${date}dan beri';
+  }
+
+  @override
+  String get owedSinceToday => 'Bugundan beri';
+
+  @override
+  String owedPayBy(String date) {
+    return 'Muddat: $date';
+  }
+
+  @override
+  String owedOverdueSince(String date) {
+    return 'Muddati oʻtdi: $date';
+  }
+
+  @override
+  String owedOverpaid(String amount) {
+    return 'Ortiqcha toʻlangan: $amount';
+  }
+
+  @override
+  String owedOfTotal(String amount) {
+    return 'jami $amount';
+  }
+
+  @override
+  String get overpaidHint => 'Qaytarishdan keyin tovar narxidan koʻp toʻlangan';
+
+  @override
+  String get customerOwes => 'Qarzi';
+
+  @override
+  String get customerSalesHeader => 'Nasiya sotuvlar';
+
+  @override
+  String get customerPaymentsHeader => 'Toʻlovlar';
+
+  @override
+  String get customerPaidUpTitle => 'Hammasi toʻlangan';
+
+  @override
+  String get customerPaidUpBody =>
+      'Hozir qarz yoʻq. Sotuvlar va toʻlovlar Tarixda qoladi.';
+
+  @override
+  String get recordPaymentAction => 'Toʻlovni yozish';
+
+  @override
+  String get customerPickerTitle => 'Kim toʻlayapti?';
+
+  @override
+  String get customerSearchHint => 'Mijoz ismi';
+
+  @override
+  String paymentFromTitle(String name) {
+    return 'Toʻlov: $name';
+  }
+
+  @override
+  String get paymentEditTitle => 'Toʻlovni tahrirlash';
+
+  @override
+  String get paymentStillOwed => 'Qolgan qarz';
+
+  @override
+  String get paymentOwedWithout => 'Bu toʻlovsiz qarz';
+
+  @override
+  String get paymentDatePickerHint =>
+      'Sotuvdan oldin emas; yopilgan oylarni tanlab boʻlmaydi';
+
+  @override
+  String errorPaymentTooLarge(String amount) {
+    return 'Qarzdan koʻp ($amount)';
+  }
+
+  @override
+  String get errorPaymentTooLargeNow => 'Toʻlov hozirgi qarzdan koʻp';
+
+  @override
+  String get errorPaymentBeforeSale =>
+      'Toʻlov sotuv sanasidan oldin boʻlishi mumkin emas';
+
+  @override
+  String get errorSaleNotOwed => 'Bu sotuv nasiya emas';
+
+  @override
+  String get errorNothingOwedOnDate => 'Bu sanada qarz boʻlmagan';
+
+  @override
+  String get lumpSumHint => 'Avval eng eski qarzlarga yoziladi';
+
+  @override
+  String lumpSumCapped(String amount) {
+    return 'Bu qarzdan koʻp. $amount yoziladi.';
+  }
+
+  @override
+  String get returnNewTitle => 'Tovarni qaytarish';
+
+  @override
+  String get returnEditTitle => 'Qaytarishni tahrirlash';
+
+  @override
+  String returnQuantityLabel(String count) {
+    return 'Qaytgan dona (${count}gacha)';
+  }
+
+  @override
+  String get returnValueLabel => 'Sotilgan narxi';
+
+  @override
+  String returnReducesDebt(String name) {
+    return 'Qarzni kamaytiradi: $name';
+  }
+
+  @override
+  String get returnDatePickerHint =>
+      'Sotuvdan oldin emas; yopilgan oylarni tanlab boʻlmaydi';
+
+  @override
+  String get salePickerTitle => 'Qaysi sotuv?';
+
+  @override
+  String get salePickerMore =>
+      'Eskiroq sotuvlar: mahsulot yoki mijoz boʻyicha qidiring';
+
+  @override
+  String get errorNothingToReturn => 'Bu sotuvning barcha donalari qaytarilgan';
+
+  @override
+  String errorReturnTooMany(String count) {
+    return 'Koʻpi bilan $count qaytarish mumkin';
+  }
+
+  @override
+  String get errorReturnTooManyNow => 'Qaytarish mumkin boʻlgan donadan koʻp';
+
+  @override
+  String get errorReturnBeforeSale =>
+      'Qaytarish sotuv sanasidan oldin boʻlishi mumkin emas';
+
+  @override
+  String get errorReturnSaleChanged =>
+      'Qaytarishni boshqa sotuvga koʻchirib boʻlmaydi';
+
+  @override
+  String get productCorrectStock => 'Qoldiqni tuzatish';
+
+  @override
+  String get adjustmentNewTitle => 'Qoldiqni tuzatish';
+
+  @override
+  String get adjustmentEditTitle => 'Tuzatishni tahrirlash';
+
+  @override
+  String inStockOn(String date, String count) {
+    return 'Qoldiq ($date): $count';
+  }
+
+  @override
+  String get adjustmentCountedLabel => 'Sanalgan dona';
+
+  @override
+  String get adjustmentRemovedLabel => 'Chiqib ketgan dona';
+
+  @override
+  String get adjustmentChangeLabel => 'Oʻzgarish';
+
+  @override
+  String get adjustmentNoChange => 'Oʻzgarish yoʻq';
+
+  @override
+  String adjustmentLossValue(String amount) {
+    return 'Tannarx boʻyicha $amount zarar';
+  }
+
+  @override
+  String adjustmentGainValue(String amount) {
+    return 'Tannarx boʻyicha $amount qoʻshiladi';
+  }
+
+  @override
+  String adjustmentMoreThanStock(String count) {
+    return 'Bu sanada omborda faqat $count. Baribir saqlash mumkin.';
+  }
+
+  @override
+  String get adjustmentNoStock =>
+      'Bu sanada omborda hech narsa yoʻq. Baribir saqlash mumkin — qoldiq noldan pastga tushadi.';
+
+  @override
+  String get adjustmentOpeningHint =>
+      'Bu mahsulot hech qachon olinmagan, tannarxi yoʻq. Oldindan bor tovar uchun: Olindi → Boshlangʻich qoldiq.';
+
+  @override
+  String get errorAdjustmentNoChange =>
+      'Bu qoldiq bilan bir xil — tuzatadigan narsa yoʻq';
 }

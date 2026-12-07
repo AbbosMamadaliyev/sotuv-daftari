@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-07) → target |
 |---|---|
-| Flutter project | Phases 1–7 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–8 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS deployment target | `13.0` → **15.0** |
@@ -101,6 +101,7 @@ All resolved. Details live in the spec; this is the index.
 | Entry form & products | price prefill = chronologically last record; recent chips; name/SKU search; inline add/restore immediate; oversell warning as of the record date; Save → snackbar Undo, "Add another" keeps the sheet; undo of a save = delete; in-memory draft drops stale product/date; calendar date pickers with closed days disabled; profit % = (price − cost) ÷ price | #35, §4.7.14 |
 | Home, History, edit/delete | Home: profit caption, "Owed to me" on the current month only, today's records (past month: all, dated), all-time needs-checking banner → filtered History; History: search + type/product/**month**/needs-checking filters (wrapped chips), in-memory; tap → prefilled quick-add sheet with Delete; swipe → delete + Undo (a sale with its payments/returns); closed months untouchable; **UZS shown as whole so'm** (display-only rounding) | #36, **§4.7.15** |
 | Archive, month lock | Archive = every past month from the first record (or an earlier reopened month), newest first, cards (status + Profit, Net profit, Sales, Stock left) → Home's dashboard for that month; status line closed / "open until the 5th" / reopened; "Open month" (button + closed-record snackbar) → confirmation naming the month it closes; "Close month" banner, no confirmation; `TodayCubit` refreshes "today" at midnight and on resume | #37, **§4.7.16** |
+| Expenses, Owed, reminders, returns, corrections | More = History · Expenses · Owed · Settings; Home's "Owed to me" → Owed; quick-add "Also record" links + edited-sale links; "Correct stock" on the product page; every record opens its own form (one sheet pattern, Undo, drafts kept per run); Owed order + customer page; lump sum prefilled/capped; recount takes counted pieces; one reminder per customer + due date (09:00 day before / on the day), ≤ 60 pending, re-planned from the book; permission asked when a due date is picked, once per run, no pre-prompt | #38, **§4.7.17** |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -376,7 +377,7 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   `test/app/book_data_test.dart`, `test/domain/reports/archive_test.dart`, lock status in
   `test/domain/rules/month_lock_test.dart`. Tour: `integration_test/archive_tour_test.dart`.
 
-### Phase 8 — Expenses, Owed + reminders, Returns, Adjustments ← **next**
+### Phase 8 — Expenses, Owed + reminders, Returns, Adjustments ✅
 - 8.1 Expenses list + add/edit/delete (Undo); categories editable (defaults: delivery, packaging, ads, marketplace
   fee, rent, other).
 - 8.2 Owed: grouped by customer (`name_key`-style normalization), amount, since when, due date, overdue highlight;
@@ -387,6 +388,35 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
 - 8.4 Returns from a sale (qty ≤ sold − returned), dated in an open month.
 - 8.5 Stock adjustments from product detail (reasons per spec; hint: "already had goods? use Bought → Opening stock").
 - **Verify:** notification fires on simulator with a near-future test time (debug hook); denial path; recordings.
+- *Done as:* pure `owedCustomers` / `customerDebt` (`domain/reports/owed.dart`) and `planReminders`
+  (`domain/reports/reminders.dart`); `BookData.debtsOf(today)` cached per snapshot; `DebtPaymentRepository.update`.
+  Shared form layer in `features/records/presentation/record_form.dart` (`FormStatus`, `RecordFormWrites` mixin,
+  `FormOutcome` + `showFormOutcome` snackbar with Undo, `pickRecordDate`, `FormDrafts`, `moneyInputText`) and
+  `record_form_sheet.dart` (`showFormSheet<C, S>` provides the cubit by its own type, keeps the draft, shows the
+  outcome; `SheetTitle`, `FormProblemBanner`, `RecordDateRow`, `FormFooter`). Features: `features/expenses`
+  (`ExpensesScreen` `/more/expenses`, `ExpenseSheet`, `ExpenseCategoriesScreen` `/more/expenses/categories`),
+  `features/owed` (`OwedScreen` at `/owed` and `/more/owed`, `CustomerDebtScreen` `…/customer?key=`, `PaymentSheet`,
+  `LumpSumSheet`, customer picker), `features/returns` (`ReturnSheet`, sale picker), `features/products`
+  (`AdjustmentSheet`), `features/settings` (`SettingsScreen` `/more/settings`: reminders switch + blocked banner).
+  `openRecord` opens every record type; quick add has the `OtherRecord` links and the reminder caption under the
+  due date. Reminders: `data/platform/reminder_scheduler.dart` (interface) + `local_notification_scheduler.dart`
+  (`flutter_local_notifications`; diffs the pending set, time-zone change → reschedule all, Android inexact,
+  launcher icon for now), `app/reminders/reminder_sync.dart` (plans from the book in the app language, serialized,
+  past times dropped, permission once per run; `--dart-define=SOTUV_REMINDERS_SOON=true` = all within a minute)
+  + `ReminderSyncScope` (book / day / language changes); "asked before" = a marker file next to the database
+  (`ReminderScheduler.hasAsked`), so "off" is shown only after the app asked; a permission change reschedules
+  everything (iOS drops what was scheduled before it was allowed). Android: `compileSdk 37`, AGP 9.1.1, core-library
+  desugaring, `POST_NOTIFICATIONS` + boot receivers (first built in 11.1). iOS: `UNUserNotificationCenter` delegate.
+  DS: `RecordRow.warning` + `WarningMark`, `FieldError`, `AmountLine` (quick add uses them too); `AppButtonBar`
+  stacks when a label wouldn't fit on one line; catalog + goldens. `AppFormat.owedSince` ("since today" / a date).
+  Rules: spec §4.7.17 (#38). Tests: `test/features/expenses/expenses_flow_test.dart`,
+  `test/features/owed/owed_flow_test.dart`, `test/features/returns/return_flow_test.dart`,
+  `test/features/products/adjustment_flow_test.dart`, `test/app/reminders_flow_test.dart` (fake scheduler:
+  `test/app/fake_reminder_scheduler.dart`), `test/features/records/record_form_test.dart`,
+  `test/domain/reports/owed_test.dart`, `test/domain/reports/reminders_test.dart`, payment edit in
+  `test/data/repositories/sale_return_payment_test.dart`. Tour: `integration_test/debts_expenses_tour_test.dart`
+  (`SOTUV_REMINDERS_SOON=true`; `SOTUV_TOUR_DENY=true` = the denial path only; the system alert is clicked by
+  `tool/sim_tap_alert.sh` + `tool/sim_click.swift`).
 
 ### Phase 9 — Backup / restore, CSV
 - 9.1 Export backup JSON (§5) via share sheet; update `lastBackupAt`.
@@ -394,7 +424,8 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   current DB file → transactional replace → reschedule reminders. Never partial.
 - 9.3 Stale-backup nudge (30 days) on Home; "Last backup: …" in Settings.
 - 9.4 Platform auto-backup: Android `dataExtractionRules` + `fullBackupContent` (DB in, cache out); iOS DB in
-  Application Support/Documents (backed up). Older restored DBs go through migrations.
+  Application Support/Documents (backed up). Older restored DBs go through migrations. The `notifications_asked`
+  marker next to the DB is per phone: leave it out of Android auto-backup (Phase 8).
 - 9.5 CSV export of a month per §4.7.10 via share sheet.
 - 9.6 Tests: export → import round-trip equality; newer-version file rejected with a clear message; corrupted file
   rejected without touching data.
@@ -462,6 +493,11 @@ Ask only for these (short, when needed):
 | The day changes while the app is open / suspended (month lock on the 6th, a new month) | `TodayCubit`: timer at local midnight + refresh on resume; writes re-check the lock with the clock anyway |
 | Widget tests: `await cubit.close()` can hang in the fake-async zone after a test listened to the cubit's stream | Assert on `cubit.state` instead of subscribing (see `test/app/today_cubit_test.dart`) |
 | `tester.pageBack()` looks for an English "Back" tooltip | Tap `find.byType(BackButton)` in uz/ru tests |
+| Android notification setup (compileSdk 37, AGP 9.1.1, desugaring, boot receivers) not built yet | First Android build in 11.1: build, schedule a reminder, reboot the emulator, check it still fires; Android 13+ permission prompt |
+| Notification small icon on Android = the launcher icon (white square on some OEMs) | Monochrome notification icon with the app icon work in 11.4 |
+| `simctl privacy` can't grant notifications | Tours click the iOS alert's button on the Mac screen (`tool/sim_tap_alert.sh` + `tool/sim_click.swift`, `TAP_ALERT:` lines): the simulator screen's frame from accessibility + the button's place in device points (iPhone 17 Pro Max, iOS 26.5); accessibility can't see inside the simulator and the alert ignores the keyboard. Needs Accessibility access for the terminal; Simulator comes to the front for a moment. A reinstall over an existing app keeps the answer — `flutter drive` uninstalls at the end, so start from a clean run |
+| iOS keeps only 64 pending local notifications | Plan keeps the 60 soonest and is re-planned on every change, start and resume |
+| A form sheet's cubit provided by a base type (`Cubit<S>`) isn't found by `context.read<ConcreteCubit>()` | `showFormSheet<C, S>` provides it as `C` (caught by the first flow test) |
 
 ---
 
@@ -483,6 +519,8 @@ xcrun simctl uninstall $SIM com.altzet.sotuvdaftari # fresh data for a tour
 tool/sim_tour.sh integration_test/quick_add_tour_test.dart OUT   # shell, products, quick add (uz/ru, light/dark, 1.3×)
 tool/sim_tour.sh integration_test/home_history_tour_test.dart OUT  # Home, History, edit/delete + Undo (seeds last month)
 tool/sim_tour.sh integration_test/archive_tour_test.dart OUT  # Archive, reopen/close, lock boundary 5th/6th (seeds 2 past months)
+tool/sim_tour.sh integration_test/debts_expenses_tour_test.dart OUT --dart-define=SOTUV_REMINDERS_SOON=true  # Owed, payments, expenses, returns, corrections, Settings, a real notification (presses "Allow")
+tool/sim_tour.sh integration_test/debts_expenses_tour_test.dart OUT --dart-define=SOTUV_TOUR_DENY=true      # fresh install: the permission refused
 
 # Android — only in the pre-release pass (Phase 11.1)
 flutter emulators --launch Pixel_7a

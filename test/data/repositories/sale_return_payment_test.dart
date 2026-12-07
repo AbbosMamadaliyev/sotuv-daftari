@@ -383,6 +383,94 @@ void main() {
       );
     });
 
+    test('edit: amount and date, checked without the old amount', () async {
+      final owed = await r.sales.add(
+        draft(day: 3, owed: true, customer: 'A'),
+        paidNow: m(50),
+      );
+      final first = (await r.books.loadBook()).payments.single;
+      await r.payments.add(
+        saleId: owed.id,
+        amount: m(100),
+        date: d(2026, 12, 5),
+      );
+      // 200 owed; the other payment is 100, so this one can be at most 100.
+      final changed = await r.payments.update(
+        first.id,
+        amount: m(100),
+        date: d(2026, 12, 4),
+      );
+      expect(changed.amount, m(100));
+      expect(changed.date, d(2026, 12, 4));
+      expect(changed.saleId, owed.id);
+      expect(changed.createdAt, first.createdAt);
+      final book = await r.books.loadBook();
+      expect(
+        book.payments.firstWhere((p) => p.id == first.id),
+        first.copyWith(amount: m(100), date: d(2026, 12, 4)),
+      );
+      await expectLater(
+        r.payments.update(first.id, amount: m(101), date: d(2026, 12, 4)),
+        rejects(WriteRejection.paymentTooLarge),
+      );
+      await expectLater(
+        r.payments.update(first.id, amount: m(10), date: d(2026, 12, 2)),
+        rejects(WriteRejection.paymentBeforeSale),
+      );
+      await expectLater(
+        r.payments.update(first.id, amount: m(10), date: d(2026, 12, 8)),
+        rejects(WriteRejection.futureDate),
+      );
+      await expectLater(
+        r.payments.update(first.id, amount: Money.zero, date: d(2026, 12, 4)),
+        rejects(WriteRejection.invalidAmount),
+      );
+      await expectLater(
+        r.payments.update(999, amount: m(10), date: d(2026, 12, 4)),
+        rejects(WriteRejection.notFound),
+      );
+    });
+
+    test('edit: a payment of a closed month stays as it is', () async {
+      await r.settings.reopenMonth(YearMonth(2026, 10));
+      final owed = await r.sales.add(
+        SaleDraft(
+          productId: product,
+          quantity: 1,
+          unitPrice: m(100),
+          date: d(2026, 10, 3),
+          paymentStatus: PaymentStatus.owed,
+          customerName: 'A',
+        ),
+      );
+      final paid = await r.payments.add(
+        saleId: owed.id,
+        amount: m(40),
+        date: d(2026, 10, 4),
+      );
+      await r.settings.closeReopenedMonth();
+      await expectLater(
+        r.payments.update(paid.id, amount: m(30), date: d(2026, 12, 7)),
+        rejects(WriteRejection.monthLocked),
+      );
+      // A payment made today towards the old sale can move within December.
+      final today = await r.payments.add(
+        saleId: owed.id,
+        amount: m(10),
+        date: d(2026, 12, 7),
+      );
+      final moved = await r.payments.update(
+        today.id,
+        amount: m(60),
+        date: d(2026, 12, 1),
+      );
+      expect(moved.amount, m(60));
+      await expectLater(
+        r.payments.update(today.id, amount: m(60), date: d(2026, 10, 9)),
+        rejects(WriteRejection.monthLocked),
+      );
+    });
+
     test('delete needs every id to exist', () async {
       final owed = await r.sales.add(
         draft(owed: true, customer: 'A'),

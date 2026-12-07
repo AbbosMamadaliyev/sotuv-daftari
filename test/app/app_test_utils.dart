@@ -6,13 +6,15 @@ import 'package:sotuv_daftari/app/app.dart';
 import 'package:sotuv_daftari/app/di.dart';
 
 import '../data/db_test_utils.dart';
+import 'fake_reminder_scheduler.dart';
 
 /// Today in app tests: 2026-12-07 10:00 (December open; November closed).
 final DateTime appTestNow = DateTime(2026, 12, 7, 10);
 
 /// Registers dependencies over a fresh in-memory database, runs [seed]
 /// (writes through the registered repositories) and pumps the real app with
-/// a clock that ticks 1 ms per read. Everything is torn down after the test.
+/// a clock that ticks 1 ms per read. Notifications go to [reminders] (a
+/// fresh fake by default). Everything is torn down after the test.
 ///
 /// The database lives in the test's fake-async zone, so every database call
 /// must be driven by pumps ([drive]); `runAsync` would deadlock on it.
@@ -21,11 +23,16 @@ Future<TestClock> pumpTestApp(
   List<Locale> deviceLocales = const [Locale('uz', 'UZ')],
   DateTime? now,
   Future<void> Function()? seed,
+  FakeReminderScheduler? reminders,
 }) async {
   tester.platformDispatcher.localesTestValue = deviceLocales;
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   final clock = TestClock(now ?? appTestNow);
-  configureDependencies(database: memoryDatabase(), clock: clock);
+  configureDependencies(
+    database: memoryDatabase(),
+    clock: clock,
+    reminders: reminders ?? FakeReminderScheduler(),
+  );
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
     await drive(tester, () async => getIt.reset());

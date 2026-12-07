@@ -11,6 +11,7 @@ import 'package:sotuv_daftari/domain/entities/book.dart';
 import 'package:sotuv_daftari/domain/entities/currency.dart';
 import 'package:sotuv_daftari/domain/ledger/ledger.dart';
 import 'package:sotuv_daftari/domain/records/record_feed.dart';
+import 'package:sotuv_daftari/domain/reports/debts.dart';
 import 'package:sotuv_daftari/domain/reports/month_summary.dart';
 import 'package:sotuv_daftari/domain/repositories/book_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/settings_repository.dart';
@@ -28,6 +29,7 @@ final class BookData {
       ),
       catalog = CatalogIndex.build(book),
       _records = _Lazy(),
+      _debts = _Lazy(),
       _summaries = {};
 
   BookData._(
@@ -36,6 +38,7 @@ final class BookData {
     this.ledger,
     this.catalog,
     this._records,
+    this._debts,
     this._summaries,
   );
 
@@ -45,11 +48,31 @@ final class BookData {
   final CatalogIndex catalog;
   final _Lazy<RecordFeed> _records;
 
+  /// The debts of the last [debtsOf] day (overdue depends on the day).
+  final _Lazy<(CalendarDate, List<DebtStatus>)> _debts;
+
   /// Summaries of past months, computed on first use (Archive cards, Home).
   final Map<YearMonth, MonthSummary> _summaries;
 
   /// Every dated record, newest first — built on first use (Home, History).
   RecordFeed get records => _records.value ??= RecordFeed.build(book, ledger);
+
+  /// Every owed sale with what is still unpaid, oldest first (spec
+  /// §4.7.6) — computed once per book and day (Owed, Home, reminders).
+  List<DebtStatus> debtsOf(CalendarDate today) {
+    final cached = _debts.value;
+    if (cached != null && cached.$1 == today) return cached.$2;
+    final debts = List<DebtStatus>.unmodifiable(
+      computeDebts(
+        sales: book.sales,
+        today: today,
+        returns: book.returns,
+        payments: book.payments,
+      ),
+    );
+    _debts.value = (today, debts);
+    return debts;
+  }
 
   /// The numbers of [month] (spec §4.3). A past month's summary doesn't
   /// depend on [today], so it is computed once per book; the current month's
@@ -75,7 +98,7 @@ final class BookData {
 
   /// Same book, new settings: the ledger is reused.
   BookData withSettings(AppSettings settings) =>
-      BookData._(book, settings, ledger, catalog, _records, _summaries);
+      BookData._(book, settings, ledger, catalog, _records, _debts, _summaries);
 }
 
 /// A value computed once and shared by the [BookData] copies of one book.

@@ -58,7 +58,8 @@ class ListHeader extends StatelessWidget {
 
 /// One record in a list (sale, purchase, expense…): type icon, title,
 /// detail line, amount on the right; tap to edit. [needsReview] adds a
-/// warning mark with words, not colour only.
+/// warning mark with words, not colour only; [warning] adds one with other
+/// words ("Overdue since 5 December").
 class RecordRow extends StatelessWidget {
   const RecordRow({
     required this.icon,
@@ -68,6 +69,7 @@ class RecordRow extends StatelessWidget {
     this.amountDetail,
     this.amountTone = AmountTone.neutral,
     this.needsReview = false,
+    this.warning,
     this.onTap,
     this.divider = true,
     super.key,
@@ -80,6 +82,7 @@ class RecordRow extends StatelessWidget {
   final String? amountDetail;
   final AmountTone amountTone;
   final bool needsReview;
+  final String? warning;
   final VoidCallback? onTap;
   final bool divider;
 
@@ -152,6 +155,7 @@ class RecordRow extends StatelessWidget {
                     ],
                   ),
                 if (needsReview) const NeedsReviewMark(),
+                if (warning != null) WarningMark(warning!),
               ],
             ),
           ),
@@ -166,6 +170,19 @@ class NeedsReviewMark extends StatelessWidget {
   const NeedsReviewMark({super.key});
 
   @override
+  Widget build(BuildContext context) =>
+      WarningMark(AppLocalizations.of(context).needsReviewMark);
+}
+
+/// A warning icon with words under a row's details ("Check this",
+/// "Overdue since 5 December") — never colour only.
+class WarningMark extends StatelessWidget {
+  const WarningMark(this.label, {this.icon = AppIcons.warning, super.key});
+
+  final String label;
+  final IconData icon;
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
@@ -173,11 +190,11 @@ class NeedsReviewMark extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(AppIcons.warning, size: AppSizes.iconSmall, color: c.warning),
+          Icon(icon, size: AppSizes.iconSmall, color: c.warning),
           const SizedBox(width: AppSpacing.s4),
           Flexible(
             child: Text(
-              AppLocalizations.of(context).needsReviewMark,
+              label,
               style: context.type.calloutStrong.copyWith(color: c.warning),
             ),
           ),

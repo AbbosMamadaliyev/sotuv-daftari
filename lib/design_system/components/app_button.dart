@@ -208,7 +208,10 @@ class AppButtonBar extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final needed = MediaQuery.textScalerOf(context).scale(sideBySideWidth);
-      if (constraints.maxWidth >= needed) {
+      final row = constraints.maxWidth - AppSpacing.s12;
+      if (constraints.maxWidth >= needed &&
+          _naturalWidth(context, secondary) <= row * 2 / 5 &&
+          _naturalWidth(context, primary) <= row * 3 / 5) {
         return Row(
           children: [
             Expanded(flex: 2, child: secondary),
@@ -228,4 +231,18 @@ class AppButtonBar extends StatelessWidget {
       );
     },
   );
+
+  /// The width [button] takes with its label on one line.
+  static double _naturalWidth(BuildContext context, AppButton button) {
+    final painter = TextPainter(
+      text: TextSpan(text: button.label, style: context.type.headline),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    final icon = button.icon == null ? 0.0 : AppSizes.iconSmall + AppSpacing.s8;
+    return width + icon + 2 * AppSpacing.s16 + 2;
+  }
 }

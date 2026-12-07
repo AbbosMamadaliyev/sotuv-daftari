@@ -13,6 +13,7 @@ import 'package:sotuv_daftari/domain/catalog/catalog_index.dart';
 import 'package:sotuv_daftari/domain/entities/product.dart';
 import 'package:sotuv_daftari/domain/records/record_feed.dart';
 import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
+import 'package:sotuv_daftari/features/products/presentation/adjustment_sheet.dart';
 import 'package:sotuv_daftari/features/products/presentation/product_form_sheet.dart';
 import 'package:sotuv_daftari/features/products/presentation/products_cubit.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_list.dart';
@@ -170,6 +171,16 @@ class _Body extends StatelessWidget {
                     ],
                 ],
               ),
+              // Recount, damaged, lost, gift (spec §4.7.4).
+              if (!product.isArchived) ...[
+                const SizedBox(height: AppSpacing.s12),
+                AppButton.secondary(
+                  label: l10n.productCorrectStock,
+                  icon: AppIcons.adjustment,
+                  onPressed: () =>
+                      openAdjustmentSheet(context, productId: product.id),
+                ),
+              ],
             ],
           ),
         ),

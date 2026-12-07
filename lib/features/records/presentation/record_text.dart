@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:sotuv_daftari/app/book/book_cubit.dart';
 import 'package:sotuv_daftari/app/format/app_format.dart';
+import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/entities/expense.dart';
+import 'package:sotuv_daftari/domain/entities/sale.dart';
 import 'package:sotuv_daftari/domain/entities/stock_adjustment.dart';
 import 'package:sotuv_daftari/domain/records/record_feed.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
@@ -156,3 +158,18 @@ IconData recordKindIcon(RecordKind kind) => switch (kind) {
   RecordKind.payment => AppIcons.payment,
   RecordKind.expense => AppIcons.expense,
 };
+
+/// "Daftar" and "2 pcs × 15 000 · 3 December" — a sale as forms and the
+/// Owed pages name it.
+(String title, String details) describeSale(
+  Sale sale,
+  BookData data,
+  AppFormat format,
+  CalendarDate today,
+) => (
+  data.catalog.product(sale.productId)?.name ?? '—',
+  [
+    '${format.pieces(sale.quantity)} × ${format.moneyNumber(sale.unitPrice)}',
+    format.date(sale.date, today),
+  ].join(' · '),
+);
