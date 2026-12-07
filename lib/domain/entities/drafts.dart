@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/core/money/money.dart';
+import 'package:sotuv_daftari/domain/entities/purchase.dart';
 import 'package:sotuv_daftari/domain/entities/sale.dart';
 import 'package:sotuv_daftari/domain/entities/stock_adjustment.dart';
 
@@ -29,6 +30,18 @@ final class PurchaseDraft extends Equatable {
     this.supplier,
     this.isOpeningStock = false,
   });
+
+  /// The fields of an existing purchase (undo of an edit puts them back).
+  PurchaseDraft.of(Purchase purchase)
+    : this(
+        productId: purchase.productId,
+        quantity: purchase.quantity,
+        unitPrice: purchase.unitPrice,
+        date: purchase.date,
+        note: purchase.note,
+        supplier: purchase.supplier,
+        isOpeningStock: purchase.isOpeningStock,
+      );
 
   final int productId;
   final int quantity;
@@ -62,6 +75,20 @@ final class SaleDraft extends Equatable {
     this.dueDate,
     this.note,
   });
+
+  /// The fields of an existing sale (undo of an edit puts them back).
+  SaleDraft.of(Sale sale)
+    : this(
+        productId: sale.productId,
+        quantity: sale.quantity,
+        unitPrice: sale.unitPrice,
+        date: sale.date,
+        paymentStatus: sale.paymentStatus,
+        channel: sale.channel,
+        customerName: sale.customerName,
+        dueDate: sale.dueDate,
+        note: sale.note,
+      );
 
   final int productId;
   final int quantity;

@@ -6,17 +6,21 @@ import 'package:sotuv_daftari/core/money/money.dart';
 /// after the number, and a real minus sign (U+2212) for negatives.
 ///
 /// Decimals: shown when the amount has a fraction, or always when
-/// [alwaysShowDecimals] (USD, EUR). UZS amounts are whole, so they show none.
+/// [alwaysShowDecimals] (USD, EUR). With [wholeUnits] (UZS, which has no
+/// practical decimals) they never show: an amount with a fraction — an
+/// average cost, say — is rounded half away from zero for display only.
 final class MoneyFormatter {
   factory MoneyFormatter({
     required String localeName,
     required String symbol,
     bool alwaysShowDecimals = false,
+    bool wholeUnits = false,
   }) {
     final symbols = NumberFormat.decimalPattern(localeName).symbols;
     return MoneyFormatter._(
       symbol: symbol,
       alwaysShowDecimals: alwaysShowDecimals,
+      wholeUnits: wholeUnits,
       groupSeparator: symbols.GROUP_SEP,
       decimalSeparator: symbols.DECIMAL_SEP,
     );
@@ -25,12 +29,14 @@ final class MoneyFormatter {
   const MoneyFormatter._({
     required this.symbol,
     required this.alwaysShowDecimals,
+    required this.wholeUnits,
     required this.groupSeparator,
     required this.decimalSeparator,
   });
 
   final String symbol;
   final bool alwaysShowDecimals;
+  final bool wholeUnits;
   final String groupSeparator;
   final String decimalSeparator;
 
@@ -44,13 +50,18 @@ final class MoneyFormatter {
 
   /// The number only: "1 500 000", "12,50".
   String formatNumber(Money amount) {
-    final minor = amount.minorUnits.abs();
+    var minor = amount.minorUnits.abs();
+    if (wholeUnits) {
+      minor = (minor + Money.minorPerMajor ~/ 2) ~/ Money.minorPerMajor;
+      minor *= Money.minorPerMajor;
+    }
     final major = minor ~/ Money.minorPerMajor;
     final fraction = minor % Money.minorPerMajor;
     final buffer = StringBuffer();
-    if (amount.isNegative) buffer.write(minusSign);
+    // −0,40 so'm shows as "0", never "−0".
+    if (amount.isNegative && minor != 0) buffer.write(minusSign);
     buffer.write(groupDigits(major.toString(), groupSeparator));
-    if (fraction != 0 || alwaysShowDecimals) {
+    if (fraction != 0 || (alwaysShowDecimals && !wholeUnits)) {
       buffer
         ..write(decimalSeparator)
         ..write(fraction.toString().padLeft(2, '0'));

@@ -466,4 +466,126 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get comingSoonBody =>
       'Этот раздел появится в одном из следующих обновлений.';
+
+  @override
+  String get homeProfitCaption => 'Продажи минус себестоимость проданного';
+
+  @override
+  String homeProfitCaptionCorrections(String amount) {
+    return 'Продажи − себестоимость, с учётом исправлений остатка: $amount';
+  }
+
+  @override
+  String statSalesReturns(String amount) {
+    return 'Возвраты: $amount';
+  }
+
+  @override
+  String get sectionMonthRecords => 'Записи за месяц';
+
+  @override
+  String get actionSeeAll => 'Все';
+
+  @override
+  String get todayEmpty => 'Сегодня записей пока нет';
+
+  @override
+  String get homeEmptyTitle => 'Тетрадь пока пуста';
+
+  @override
+  String get homeEmptyBody =>
+      'Запишите покупку или продажу — прибыль, остаток и долги посчитаются сами.';
+
+  @override
+  String get monthEmpty => 'В этом месяце записей нет';
+
+  @override
+  String get historySearchHint => 'Товар, клиент или заметка';
+
+  @override
+  String get filterType => 'Тип';
+
+  @override
+  String get filterMonth => 'Месяц';
+
+  @override
+  String get filterAllTypes => 'Все типы';
+
+  @override
+  String get filterAllProducts => 'Все товары';
+
+  @override
+  String get filterAllTime => 'За всё время';
+
+  @override
+  String get filterNeedsReview => 'Нужно проверить';
+
+  @override
+  String get recordPayment => 'Оплата';
+
+  @override
+  String recordOwedBy(String name) {
+    return 'В долг: $name';
+  }
+
+  @override
+  String get editSaleTitle => 'Изменить продажу';
+
+  @override
+  String get editPurchaseTitle => 'Изменить покупку';
+
+  @override
+  String get actionDelete => 'Удалить';
+
+  @override
+  String get changesSaved => 'Изменения сохранены';
+
+  @override
+  String get undoFailed => 'Не удалось отменить: запись уже изменилась.';
+
+  @override
+  String get errorSaleBelowReturned =>
+      'Часть товара уже возвращена: количество не может быть меньше.';
+
+  @override
+  String get errorSaleAfterLinked =>
+      'У продажи есть оплаты или возвраты: её дата не может быть позже них.';
+
+  @override
+  String get recordLocked => 'Этот месяц закрыт: его записи нельзя изменить.';
+
+  @override
+  String recordDeleted(String what) {
+    return 'Удалено: $what';
+  }
+
+  @override
+  String recordDeletedWithLinked(String what) {
+    return 'Удалено: $what (вместе с оплатами и возвратами)';
+  }
+
+  @override
+  String get errorDeleteClosed =>
+      'Нельзя удалить: запись или связанная с ней в закрытом месяце.';
+
+  @override
+  String get errorDeleteFailed => 'Не удалось удалить. Попробуйте ещё раз.';
+
+  @override
+  String get categoryDelivery => 'Доставка';
+
+  @override
+  String get categoryPackaging => 'Упаковка';
+
+  @override
+  String get categoryAds => 'Реклама';
+
+  @override
+  String get categoryMarketplaceFee => 'Комиссия маркетплейса';
+
+  @override
+  String get categoryRent => 'Аренда';
+
+  @override
+  String get categoryOther => 'Другое';
 }

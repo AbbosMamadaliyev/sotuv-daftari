@@ -11,5 +11,9 @@ String writeRejectionMessage(AppLocalizations l10n, WriteRejection reason) =>
       WriteRejection.notFound => l10n.errorNotFound,
       WriteRejection.nameTaken => l10n.errorNameTaken,
       WriteRejection.nameEmpty => l10n.errorNameEmpty,
+      WriteRejection.customerRequired => l10n.errorCustomerMissing,
+      WriteRejection.dueBeforeSale => l10n.errorDueBeforeSale,
+      WriteRejection.saleBelowReturned => l10n.errorSaleBelowReturned,
+      WriteRejection.saleAfterLinkedRecord => l10n.errorSaleAfterLinked,
       _ => l10n.errorSaveGeneric,
     };

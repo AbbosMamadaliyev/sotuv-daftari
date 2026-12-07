@@ -462,4 +462,127 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get comingSoonBody =>
       'This section arrives in one of the next updates.';
+
+  @override
+  String get homeProfitCaption => 'Sales minus the cost of the goods sold';
+
+  @override
+  String homeProfitCaptionCorrections(String amount) {
+    return 'Sales − cost of goods sold, with stock corrections: $amount';
+  }
+
+  @override
+  String statSalesReturns(String amount) {
+    return 'Returns: $amount';
+  }
+
+  @override
+  String get sectionMonthRecords => 'Records of the month';
+
+  @override
+  String get actionSeeAll => 'See all';
+
+  @override
+  String get todayEmpty => 'Nothing recorded today yet';
+
+  @override
+  String get homeEmptyTitle => 'Your notebook is empty';
+
+  @override
+  String get homeEmptyBody =>
+      'Record a purchase or a sale — profit, stock and debts are counted for you.';
+
+  @override
+  String get monthEmpty => 'No records in this month';
+
+  @override
+  String get historySearchHint => 'Product, customer or note';
+
+  @override
+  String get filterType => 'Type';
+
+  @override
+  String get filterMonth => 'Month';
+
+  @override
+  String get filterAllTypes => 'All types';
+
+  @override
+  String get filterAllProducts => 'All products';
+
+  @override
+  String get filterAllTime => 'All time';
+
+  @override
+  String get filterNeedsReview => 'Needs checking';
+
+  @override
+  String get recordPayment => 'Payment';
+
+  @override
+  String recordOwedBy(String name) {
+    return 'On credit: $name';
+  }
+
+  @override
+  String get editSaleTitle => 'Edit sale';
+
+  @override
+  String get editPurchaseTitle => 'Edit purchase';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get changesSaved => 'Changes saved';
+
+  @override
+  String get undoFailed => 'Couldn\'t undo: the record has changed since.';
+
+  @override
+  String get errorSaleBelowReturned =>
+      'Some pieces were returned: the quantity can\'t be lower than that.';
+
+  @override
+  String get errorSaleAfterLinked =>
+      'This sale has payments or returns: its date can\'t be later than theirs.';
+
+  @override
+  String get recordLocked =>
+      'This month is closed: its records can\'t be changed.';
+
+  @override
+  String recordDeleted(String what) {
+    return 'Deleted: $what';
+  }
+
+  @override
+  String recordDeletedWithLinked(String what) {
+    return 'Deleted: $what (with its payments and returns)';
+  }
+
+  @override
+  String get errorDeleteClosed =>
+      'Can\'t delete: the record or one linked to it is in a closed month.';
+
+  @override
+  String get errorDeleteFailed => 'Couldn\'t delete. Try again.';
+
+  @override
+  String get categoryDelivery => 'Delivery';
+
+  @override
+  String get categoryPackaging => 'Packaging';
+
+  @override
+  String get categoryAds => 'Ads';
+
+  @override
+  String get categoryMarketplaceFee => 'Marketplace fee';
+
+  @override
+  String get categoryRent => 'Rent';
+
+  @override
+  String get categoryOther => 'Other';
 }

@@ -206,7 +206,9 @@ everywhere in history.
     - Reopening a month while another one is reopened closes the other one (one confirmation covers both).
     - "Paid now" must be > 0 and ≤ the sale total.
     - Money display: the symbol goes after the number with a no-break space; decimals only when the amount has a
-      fraction (USD and EUR always show 2); negatives use "−". UZS is typed in whole so'm. Typed amounts accept
+      fraction (USD and EUR always show 2); negatives use "−". **UZS never shows decimals:** a computed amount with a
+      fraction (average costs, stock value, profit) is rounded half away from zero for display only — stored and
+      calculated values keep both decimals; a rounding to 0 shows "0", never "−0" (#36). UZS is typed in whole so'm. Typed amounts accept
       spaces/NBSP/dots/commas as grouping; a final `,`/`.` with 1–2 digits is the decimal separator; ambiguous input
       ("1,234,5") is rejected inline.
     - Input limits: amounts up to 9 999 999 999.99, quantities up to 999 999 pieces (keeps all math far from 64-bit
@@ -267,6 +269,33 @@ everywhere in history.
     - The quick-add "More" link to Expense / Owed payment / Return appears with those forms (Phase 8) — no dead links
       before that; the Archive and More tabs show a temporary placeholder until their phases.
 
+15. **Home, History, edit and delete (✅ decided 2026-12-07 while building Home and History, #36):**
+    - **Home:** ‹ month › (months before the first record and after the current one can't be reached; a past month
+      shows "Month closed"); hero **Profit** with a caption that says what it is ("Sales − cost of goods sold", plus
+      the stock corrections when the month has any); then Sales (with returns) | Bought · Stock left | Owed to me ·
+      Expenses | Net profit. **"Owed to me" shows on the current month only** (it is an all-time "now" number).
+      "N sales need checking" (all-time) opens History filtered to those sales. The current month lists **today's**
+      records; a past month lists **all its records** under date headers; "See all" opens History filtered to the
+      shown month. An empty notebook shows one action: "Add a record".
+    - **History** (Home → See all, and More → History): every record type, newest first, under date headers. Search
+      matches the product name or SKU, the customer, the supplier, the note and the expense category. Filters: type
+      (only the types that exist), product (with search, archived included), **month** (All time or one month — a
+      free date range is not needed for a monthly notebook), "Needs checking" (shown when any sale is flagged), and
+      Clear (keeps the search). Filter chips **wrap** instead of scrolling sideways, so every active filter stays in
+      sight when History opens already filtered. Filtering runs in memory over the loaded book; rows are built lazily.
+    - **Tap a record → the same quick-add sheet, prefilled** (sales and purchases), titled "Edit sale/purchase"; the
+      type can't change; "Paid now" is hidden (payments are managed in Owed, Phase 8). Save → "Changes saved" + Undo
+      (Undo puts the previous values back; refused with a message if the month closed meanwhile). The sheet's second
+      button is **Delete**. A sale's quantity can't go below its returned pieces, and its date can't move after its
+      earliest return or payment. The oversell warning counts the sale's own pieces as available. A price with a
+      fraction (e.g. after a currency change) stays editable with its decimals.
+    - **Swipe left deletes** (every record type) with a snackbar Undo; a sale goes **together with its payments and
+      returns**, says so in the snackbar, and one Undo restores all of them. Screen readers get a "Delete" action.
+    - **Records of a closed month** can't be swiped; tapping one explains "This month is closed: its records can't
+      change." Returns, adjustments, payments and expenses have no edit form until Phase 8 (not tappable; deletable).
+    - The product detail page uses the same record list (tap to edit, swipe to delete). The More tab lists History
+      (more items arrive with their phases). Expense category names are localized (a user-renamed one shows as typed).
+
 ---
 
 ## 5. Screens & features
@@ -287,7 +316,7 @@ Keep wording plain and short.
    (also Expense, Owed payment, Return via a small "More" link). See section 6.
 3. **Products** — list with stock left, average cost, selling price hint, margin %. Search. Low-stock highlight.
    Tap → product detail (history of purchases/sales, stock adjustments).
-4. **History / Records** — chronological list of all records with filters (type, product, date range), search, swipe actions.
+4. **History / Records** — chronological list of all records with filters (type, product, month — see §4.7.15), search, swipe actions.
 5. **Expenses** — list + add; categories editable.
 6. **Owed (Nasiya)** — who owes how much, since when; optional **due date**; mark paid / partial payment; overdue items are
    highlighted. **Local notification reminders** (✅ owner decision): when a due date is set, the app schedules a local notification
@@ -518,6 +547,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 33 | Data-layer rules | Rules re-checked in the write transaction; lock covers all dated records; undo ignores the lock; payment dating/caps; owed→paid keeps payments; archived products/categories take no new records; text limits; newer DB file refused untouched — see **§4.7.13** (assistant, 2026-12-07) |
 | 34 | Design system | "Tidy ledger": warm paper canvas, ink text, **one accent (ink blue)**, hairlines instead of shadows (shadows only on overlays); green/red only for profit/loss and always with a sign or icon. Palette light/dark, all text ≥ 4.5:1 and input outlines ≥ 3:1 (enforced by a test). Font **Onest** (OFL; static 400/500/600/700, subset to Latin + Cyrillic + punctuation/currency, covers `ʻ`/`ʼ`, `−`, ₽ ₸ ₺ €), tabular figures for money. Icons **Phosphor 2.1** (MIT; regular, fill only for the selected bottom-bar item). Radii: 12 controls/panels, 20 overlays, pill chips, 8 small marks. Spacing 4-pt (2…48), gutter 16. Motion 120/180 ms, off with reduce-motion. Platform behaviour native (Cupertino transitions + alert on iOS, predictive back + ripple on Android). System numeric keyboard (no custom keypad). Quantity + price sit side by side and stack when the screen is too narrow for the text size. App-icon concept: ink-blue square with a notebook page (final assets in Phase 11). Proposal page shared with the owner (non-blocking) (assistant, 2026-12-07) |
 | 35 | Entry form and products | Price prefill from the chronologically last record; recent chips; name/SKU search; inline add/restore is immediate; oversell warning as of the record date; Save → snackbar Undo, "Add another" keeps the sheet open; undo of a save = delete (refused only if the month closed meanwhile); in-memory draft drops stale product/date; calendar date pickers with closed days disabled; products list/detail numbers incl. profit % = (price − cost) ÷ price — see **§4.7.14** (assistant, 2026-12-07) |
+| 36 | Home, History, edit/delete | Home: profit caption, "Owed to me" on the current month only, today's records (past month: all, with dates), all-time "needs checking" banner → filtered History; History: search + type/product/**month**/needs-checking filters (wrapped chips), in-memory filtering; tap → the prefilled quick-add sheet with Delete; swipe → delete with Undo (a sale with its payments/returns); closed months untouchable; **UZS amounts display as whole so'm** (rounded for display only) — see **§4.7.15** (assistant, 2026-12-07) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -621,3 +651,7 @@ and bug fixes — as long as they don't touch the items above.
   price prefill and recent chips, inline add/restore, oversell warning as of the record date, "Add another", undo of a
   save, draft rules, calendar date pickers with closed days disabled, products list/detail numbers and profit %
   formula, archive/delete with Undo.
+- 2026-12-07 — Home, History, edit and delete built (Phase 6). Rules recorded as §4.7.15 (#36): Home layout and
+  numbers, History search and filters (a month instead of a free date range; wrapped filter chips), editing in the
+  quick-add sheet, swipe-to-delete with Undo (a sale with its payments and returns), closed months untouchable. Money
+  display fixed to match §4.6: UZS shows whole so'm (average costs are rounded for display only).

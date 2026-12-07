@@ -42,7 +42,11 @@ Future<void> seedNotebook() async {
 Future<Book> loadBook(WidgetTester tester) =>
     drive(tester, () => getIt<BookRepository>().loadBook());
 
-Finder get addButton => find.bySemanticsLabel('Yozuv qoʻshish');
+/// The centre "+" of the bottom bar (an empty Home has its own button).
+Finder get addButton => find.descendant(
+  of: find.byType(AppBottomBar),
+  matching: find.bySemanticsLabel('Yozuv qoʻshish'),
+);
 
 Finder button(String label) => find.widgetWithText(AppButton, label);
 
@@ -67,7 +71,10 @@ void main() {
     await tap(tester, find.widgetWithText(AppChip, 'Daftar')); // 2
     // Price prefilled from the last sale; quantity 1.
     expect(find.widgetWithText(MoneyField, '15\u00A0000'), findsOneWidget);
-    expect(find.text('15\u00A0000\u00A0soʻm'), findsOneWidget); // total
+    expect(
+      inSheet(find.text('15\u00A0000\u00A0soʻm')),
+      findsOneWidget,
+    ); // total
     await tap(tester, button('Saqlash')); // 3
 
     expect(find.byType(QuickAddSheet), findsNothing);
@@ -146,7 +153,7 @@ void main() {
     // Owed without a customer: "More" opens to show it.
     await tap(tester, find.widgetWithText(AppChip, 'Daftar'));
     await tap(tester, inSheet(find.text('Koʻproq')));
-    await tap(tester, find.text('Nasiya'));
+    await tap(tester, inSheet(find.text('Nasiya')));
     await tap(tester, inSheet(find.text('Koʻproq')));
     await tap(tester, button('Saqlash'));
     expect(find.text('Mijoz ismini kiriting'), findsOneWidget);
@@ -176,7 +183,7 @@ void main() {
       'dismiss', (tester) async {
     await pumpTestApp(tester, seed: seedNotebook);
     await tap(tester, addButton);
-    await tap(tester, find.text('Olindi'));
+    await tap(tester, inSheet(find.text('Olindi')));
     await tap(tester, find.widgetWithText(AppChip, 'Daftar'));
     expect(find.widgetWithText(MoneyField, '10\u00A0000'), findsOneWidget);
 

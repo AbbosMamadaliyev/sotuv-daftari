@@ -8,6 +8,7 @@ import 'package:sotuv_daftari/domain/entities/app_settings.dart';
 import 'package:sotuv_daftari/domain/entities/book.dart';
 import 'package:sotuv_daftari/domain/entities/currency.dart';
 import 'package:sotuv_daftari/domain/ledger/ledger.dart';
+import 'package:sotuv_daftari/domain/records/record_feed.dart';
 import 'package:sotuv_daftari/domain/repositories/book_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/settings_repository.dart';
 
@@ -22,14 +23,25 @@ final class BookData {
         returns: book.returns,
         adjustments: book.adjustments,
       ),
-      catalog = CatalogIndex.build(book);
+      catalog = CatalogIndex.build(book),
+      _records = _Lazy();
 
-  BookData._(this.book, this.settings, this.ledger, this.catalog);
+  BookData._(
+    this.book,
+    this.settings,
+    this.ledger,
+    this.catalog,
+    this._records,
+  );
 
   final Book book;
   final AppSettings settings;
   final Ledger ledger;
   final CatalogIndex catalog;
+  final _Lazy<RecordFeed> _records;
+
+  /// Every dated record, newest first — built on first use (Home, History).
+  RecordFeed get records => _records.value ??= RecordFeed.build(book, ledger);
 
   /// The app currency (falls back to UZS for an unknown stored code).
   AppCurrency get currency =>
@@ -37,7 +49,12 @@ final class BookData {
 
   /// Same book, new settings: the ledger is reused.
   BookData withSettings(AppSettings settings) =>
-      BookData._(book, settings, ledger, catalog);
+      BookData._(book, settings, ledger, catalog, _records);
+}
+
+/// A value computed once and shared by the [BookData] copies of one book.
+final class _Lazy<T> {
+  T? value;
 }
 
 /// `data` is `null` until the first book and settings have been read.

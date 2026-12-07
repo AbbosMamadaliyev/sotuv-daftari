@@ -5,10 +5,10 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 6 — Home + History + edit/delete with Undo** (`PLAN.md` §7): the real Home dashboard (month switcher, hero
-Profit, stat panel, needs-review banner, today's activity) from `BookData` + `summarizeMonth`; History with filters,
-search and swipe delete; tap a record → the quick-add sheet prefilled for editing (a separate, non-app-scoped
-`QuickAddCubit` instance so the add-draft is kept).
+**Phase 7 — Archive + month lock** (`PLAN.md` §7): the Archive tab (past-month cards: Sales, Profit, Net profit,
+Stock left → the read-only month dashboard + its records, reusing Home's month view and `RecordSliverList`), and the
+lock flows per spec §4.7.7: "Month closed" state, reopen with confirmation (later months may change), the "Month open
+— Close" banner, one reopened month at a time. Verify lock boundaries (5th vs 6th) with an injected clock.
 
 ## Status
 
@@ -20,13 +20,76 @@ search and swipe delete; tap a record → the quick-add sheet prefilled for edit
 | 3 | Database (Drift) | ✅ done 2026-12-07 |
 | 4 | Design system | ✅ done 2026-12-07 |
 | 5 | Shell, Products, Quick add | ✅ done 2026-12-07 |
-| 6 | Home + History + edit/undo | ⏭ next |
-| 7 | Archive + month lock | ⏳ |
+| 6 | Home + History + edit/undo | ✅ done 2026-12-07 |
+| 7 | Archive + month lock | ⏭ next |
 | 8 | Expenses, Owed + reminders, Returns, Adjustments | ⏳ |
 | 9 | Backup/restore, CSV | ⏳ |
 | 10 | Onboarding, Settings, empty states | ⏳ |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 6 — Home + History + edit/delete with Undo (2026-12-07)
+
+**Done**
+- Domain (`lib/domain/records/record_feed.dart`, pure + tested): `RecordFeed` — every record of the book (sales,
+  purchases, returns, adjustments, payments, expenses) as one `RecordEntry` list, newest first (date, then entry
+  order), with per-day / per-month views and the months that have records; `RecordFilter` + `filterRecords` (type,
+  product, month, needs-checking, search over product name/SKU, customer, supplier, note, expense category). Built
+  lazily once per book snapshot (`BookData.records`).
+- Home (`features/dashboard`): ‹ month › (no months before the first record, none after today; past month shows
+  "Month closed"), hero Profit with a caption ("Sales − cost of goods sold", plus stock corrections when any), stat
+  panel Sales (+ returns) | Bought · Stock left (value + pieces) | Owed to me (current month only) · Expenses | Net
+  profit, the all-time "N sales need checking" banner → filtered History, today's records (a past month: all of them
+  under date headers), "See all" → History for that month, empty state with one "Add a record" action.
+- History (`features/records`): `/history` (Home tab) and `/more/history` (More tab, which now lists History), query
+  `month=` / `review=1`; search field; filter chips Type (only existing types) · Product (searchable sheet, archived
+  included) · Month · Needs checking · Clear (keeps the search) — **wrapped**, so active filters are always in sight;
+  "Nothing found" / "No records yet" states.
+- Shared record list (`RecordSliverList`): title / type · details / amount per record type, "Check" mark on flagged
+  sales, date headers, tap → edit (sales, purchases), swipe left → delete with snackbar Undo (all six types; a sale
+  goes with its payments and returns and says so; one Undo restores all, original IDs), a screen-reader Delete
+  action; closed-month records don't swipe and explain why on tap. Product detail uses the same list.
+- Editing: `openEditSheet` runs the quick-add sheet with its own `QuickAddCubit(editing: …)` (the add-draft is
+  untouched): "Edit sale / purchase", fixed type, no "Paid now", Delete as the second button, quantity ≥ returned
+  pieces, date ≤ the earliest return/payment, oversell check counting the sale's own pieces, fractional prices kept
+  editable; Save → "Changes saved" + Undo (puts the previous values back; refused with a message if the month closed).
+- Money display: `MoneyFormatter(wholeUnits:)` — UZS shows whole so'm (average costs no longer show ",89"), as spec
+  §4.6 always said; "−0" can't appear.
+- Removed `lib/domain/catalog/product_history.dart` (replaced by the feed). 36 new ARB keys (uz/ru/en), expense
+  category names localized.
+- Decisions #36 (spec §4.7.15, §4.7.12 money display, §13, changelog; `PLAN.md` §1, §3, §7).
+
+**Verified**
+- Quality gate: format clean, analyze 0 issues, **371 tests green** (+1 perf skipped). Coverage: `lib/domain` 98.6 %
+  (`records` 100 %), `lib/data/repositories` 100 %, `lib/features` 88.8 % (`dashboard` 100 %, `records` 90.1 %),
+  `QuickAddCubit` 95 %, `lib/core/money` 100 %.
+- Tests: record feed + filters (10), edit / delete through the cubit with real Drift repositories (15: prefill, save +
+  undo, undo refused after a change or a closed month, min quantity and latest date from linked returns/payments,
+  own-pieces stock, delete + undo with linked records, refused delete, purchase edit/delete, fractional UZS price),
+  record actions for every type (6), **Home numbers equal `summarizeMonth` / `totalOutstanding` for a fixed seed**
+  plus hand-checked round numbers (8 flows: past closed month, edit + Undo, swipe delete with linked records + one
+  Undo, delete from the sheet, banner → filtered History, empty notebook, ru 1.3× dark), History flows (6: all
+  records with date headers, search by product / customer / note / category, every filter + Clear, needs-checking
+  toggle, empty history, ru 1.3× dark with every active chip on screen), UZS whole-so'm formatting.
+- **Bugs found and fixed:** UZS amounts showed average-cost fractions ("44 388,89 soʻm") against spec §4.6; History's
+  filter chips scrolled sideways so a filter that was already on (from the banner or "See all") was off-screen; the
+  History search controller was first created during dispose on an empty book (crash on leaving the screen).
+- **Simulator (iPhone 17 Pro Max, debug, fresh install):** 35 screenshots + recording
+  (`integration_test/home_history_tour_test.dart`) — empty Home / More / History, seeded Home (last month seeded
+  through an adjustable clock), half swipe showing Delete, full swipe → snackbar → Undo, tap → edit sheet → +1 → Save
+  → "Changes saved", last month (closed, dated records, locked-record message), banner → filtered History, all
+  records, search with keyboard, type / product / month sheets and results, product detail history; then Home,
+  History and the edit sheet in uz dark, ru dark 1.3×, ru light 1.3×. Long product names wrap to two lines (ru 1.3×:
+  ellipsis), amounts stay on one line, the edit sheet stacks its buttons at 1.3×.
+
+**Not verified / waiting**
+- Returns, adjustments, payments and expenses aren't tappable yet (their forms come in Phase 8); they can be deleted.
+- After deleting near the end of a long list the list scrolls up (shorter content); after Undo the row is back in
+  its place but may be just below the fold — acceptable, noted.
+- Stale-backup nudge on Home → Phase 9 (the slot is there).
+- Android (Phase 11.1). Owner: please try Home → edit/delete → Undo on a real phone (non-blocking).
 
 ---
 
@@ -88,7 +151,7 @@ search and swipe delete; tap a record → the quick-add sheet prefilled for edit
 - Currency symbol comes from settings (seeded "soʻm") — Russian UI shows "soʻm" until onboarding/settings let the user
   pick "сум" (Phase 10).
 - Archive / More tabs are placeholders; the quick-add "More" link (Expense / Owed payment / Return) comes in Phase 8;
-  history rows aren't tappable until edit (Phase 6).
+  history rows aren't tappable until edit (Phase 6). → Phase 6: History rows edit; More lists History.
 - Reminder scheduling for due dates (Phase 8) — due dates are saved now, no notification yet.
 - Android (Phase 11.1). Owner: please try quick add on a real phone (non-blocking, `PLAN.md` §8).
 

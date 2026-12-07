@@ -14,13 +14,20 @@ import 'package:sotuv_daftari/domain/entities/sale.dart';
 import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/record_repositories.dart';
 import 'package:sotuv_daftari/domain/rules/month_lock.dart';
+import 'package:sotuv_daftari/domain/rules/sale_rules.dart';
 import 'package:sotuv_daftari/domain/rules/write_rules.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_state.dart';
+import 'package:sotuv_daftari/features/records/presentation/record_actions.dart';
 
 /// Quick add (spec §6.2): one form for Sold / Bought. App-scoped, so the
 /// draft survives dismissing the sheet. Reads prices and products from the
 /// live [BookCubit]; writes through the repositories, which re-check every
 /// rule.
+///
+/// With [editing] the same form edits an existing sale or purchase (spec
+/// §6.3): it starts with the record's values, Save updates it, Undo puts the
+/// old values back, and the record can be deleted. Such a cubit lives as
+/// long as its sheet.
 class QuickAddCubit extends Cubit<QuickAddState> {
   QuickAddCubit({
     required this._book,
@@ -28,7 +35,12 @@ class QuickAddCubit extends Cubit<QuickAddState> {
     required this._sales,
     required this._purchases,
     required this._clock,
-  }) : super(const QuickAddState());
+    this.editing,
+    this._decimalSeparator = ',',
+  }) : super(const QuickAddState()) {
+    final target = editing;
+    if (target != null) emit(_editState(target));
+  }
 
   final BookCubit _book;
   final ProductRepository _products;
@@ -36,24 +48,86 @@ class QuickAddCubit extends Cubit<QuickAddState> {
   final PurchaseRepository _purchases;
   final Clock _clock;
 
+  /// The record this form edits; `null` in quick add.
+  final EditTarget? editing;
+
   /// Decimal mark of the app language, for prefilled prices ("12,50").
-  String _decimalSeparator = ',';
+  String _decimalSeparator;
 
   BookData? get _data => _book.state.data;
 
   AppCurrency get _currency => _data?.currency ?? AppCurrency.fallback;
+
+  bool get isEditing => editing != null;
 
   CalendarDate get today => CalendarDate.fromDateTime(_clock.now());
 
   /// The record date: the picked one, or today.
   CalendarDate get date => state.date ?? today;
 
-  /// Whether [day] can be a record date (not future, not a closed month).
-  bool isSelectableDate(CalendarDate day) => isSelectableRecordDate(
-    day,
-    today,
-    reopenedMonth: _data?.settings.reopenedMonth,
-  );
+  /// Whether typed amounts may have decimals: the currency's rule, or an
+  /// edited record whose price already has a fraction (left from a
+  /// symbol-only currency change) — editing it must not lose the fraction.
+  bool get allowsDecimals {
+    if (_currency.allowsDecimals) return true;
+    final price = switch (editing) {
+      EditSale(:final sale) => sale.unitPrice,
+      EditPurchase(:final purchase) => purchase.unitPrice,
+      null => null,
+    };
+    return price != null && price.minorUnits % Money.minorPerMajor != 0;
+  }
+
+  /// The smallest quantity: an edited sale can't go below its returned
+  /// pieces (spec §4.7.5).
+  int get minQuantity => switch (editing) {
+    EditSale(:final sale) => minimumSaleQuantity(
+      sale.id,
+      _data?.book.returns ?? const [],
+    ),
+    _ => 1,
+  };
+
+  /// The latest date the record may have: today, and for an edited sale the
+  /// date of its earliest return or payment (spec §4.7.12–13).
+  CalendarDate get latestDate {
+    var latest = today;
+    final book = _data?.book;
+    if (editing case EditSale(:final sale) when book != null) {
+      for (final r in book.returns) {
+        if (r.saleId == sale.id && r.date.isBefore(latest)) latest = r.date;
+      }
+      for (final p in book.payments) {
+        if (p.saleId == sale.id && p.date.isBefore(latest)) latest = p.date;
+      }
+    }
+    return latest;
+  }
+
+  /// Whether [day] can be the record date (not future, not a closed month,
+  /// not after [latestDate]).
+  bool isSelectableDate(CalendarDate day) =>
+      !day.isAfter(latestDate) &&
+      isSelectableRecordDate(
+        day,
+        today,
+        reopenedMonth: _data?.settings.reopenedMonth,
+      );
+
+  /// Pieces of [productId] in stock on [date] for this record (the
+  /// oversell warning, spec §4.7.14). An edited sale's own pieces count as
+  /// available.
+  int stockFor(int productId, CalendarDate date) {
+    final data = _data;
+    if (data == null) return 0;
+    var left = data.ledger.stockOf(productId, asOf: date).quantity;
+    if (editing case EditSale(
+      :final sale,
+    ) when sale.productId == productId && !sale.date.isAfter(date)) {
+      left += sale.quantity;
+    }
+    return left;
+  }
 
   /// Called when the sheet opens: drops what no longer applies — a date in
   /// a month that closed meanwhile, a product archived or deleted
@@ -84,7 +158,8 @@ class QuickAddCubit extends Cubit<QuickAddState> {
   }
 
   void setKind(EntryKind kind) {
-    if (kind == state.kind) return;
+    // An edit keeps its type: a sale stays a sale.
+    if (kind == state.kind || isEditing) return;
     var next = _edited(state.copyWith(kind: kind, showErrors: false));
     if (!state.priceEdited && state.productId != null) {
       next = _withPrefilledPrice(next);
@@ -139,8 +214,13 @@ class QuickAddCubit extends Cubit<QuickAddState> {
     _edited(state.copyWith(price: text, priceEdited: text.trim().isNotEmpty)),
   );
 
-  void setDate(CalendarDate day) =>
-      emit(_edited(state.copyWith(date: () => day == today ? null : day)));
+  /// A new record keeps "today" unstored (a draft never sticks to
+  /// yesterday); an edited record keeps the date it was given.
+  void setDate(CalendarDate day) => emit(
+    _edited(
+      state.copyWith(date: () => day == today && !isEditing ? null : day),
+    ),
+  );
 
   void toggleMore() => emit(state.copyWith(moreOpen: !state.moreOpen));
 
@@ -223,38 +303,58 @@ class QuickAddCubit extends Cubit<QuickAddState> {
     try {
       final SavedEntry entry;
       final name = s.productName ?? '';
+      final target = editing;
       if (s.isSold) {
         final owed = s.owed;
-        final sale = await _sales.add(
-          SaleDraft(
-            productId: s.productId!,
-            quantity: s.quantity,
-            unitPrice: price,
-            date: date,
-            paymentStatus: owed ? PaymentStatus.owed : PaymentStatus.paid,
-            channel: s.channel,
-            customerName: owed ? s.customer : null,
-            dueDate: owed ? s.dueDate : null,
-            note: s.note,
-          ),
-          paidNow: owed && s.paidNow.trim().isNotEmpty
-              ? _parse(s.paidNow)
-              : null,
+        final draft = SaleDraft(
+          productId: s.productId!,
+          quantity: s.quantity,
+          unitPrice: price,
+          date: date,
+          paymentStatus: owed ? PaymentStatus.owed : PaymentStatus.paid,
+          channel: s.channel,
+          customerName: owed ? s.customer : null,
+          dueDate: owed ? s.dueDate : null,
+          note: s.note,
         );
-        entry = SavedSale(sale, productName: name);
+        if (target is EditSale) {
+          final sale = await _sales.update(target.sale.id, draft);
+          entry = SavedSale(sale, productName: name, previous: target.sale);
+        } else {
+          final sale = await _sales.add(
+            draft,
+            paidNow: owed && s.paidNow.trim().isNotEmpty
+                ? _parse(s.paidNow)
+                : null,
+          );
+          entry = SavedSale(sale, productName: name);
+        }
       } else {
-        final purchase = await _purchases.add(
-          PurchaseDraft(
-            productId: s.productId!,
-            quantity: s.quantity,
-            unitPrice: price,
-            date: date,
-            supplier: s.supplier,
-            isOpeningStock: s.openingStock,
-            note: s.note,
-          ),
+        final draft = PurchaseDraft(
+          productId: s.productId!,
+          quantity: s.quantity,
+          unitPrice: price,
+          date: date,
+          supplier: s.supplier,
+          isOpeningStock: s.openingStock,
+          note: s.note,
         );
-        entry = SavedPurchase(purchase, productName: name);
+        if (target is EditPurchase) {
+          final purchase = await _purchases.update(target.purchase.id, draft);
+          entry = SavedPurchase(
+            purchase,
+            productName: name,
+            previous: target.purchase,
+          );
+        } else {
+          final purchase = await _purchases.add(draft);
+          entry = SavedPurchase(purchase, productName: name);
+        }
+      }
+      if (target != null) {
+        // The edit sheet closes now.
+        emit(state.copyWith(saving: false));
+        return entry;
       }
       emit(
         addAnother
@@ -287,28 +387,114 @@ class QuickAddCubit extends Cubit<QuickAddState> {
     }
   }
 
-  /// Undo of a save: deletes the record again (a sale with its "paid now"
-  /// payment). Returns false when the database refused — e.g. its month
-  /// closed in between; the record then stays and nothing is lost.
-  Future<bool> undo(SavedEntry entry) async {
+  /// Undo of a save: deletes a new record again (a sale with its "paid
+  /// now" payment), or puts an edited record's old values back. When the
+  /// database refuses — e.g. the month closed in between — the record stays
+  /// as it is and nothing is lost. Safe to call after the sheet (and an edit
+  /// cubit) is gone.
+  Future<UndoResult> undo(SavedEntry entry) async {
+    final isEdit = switch (entry) {
+      SavedSale(:final previous) => previous != null,
+      SavedPurchase(:final previous) => previous != null,
+    };
     try {
       switch (entry) {
-        case SavedSale(:final sale):
-          await _sales.delete(sale.id);
-        case SavedPurchase(:final purchase):
-          await _purchases.delete(purchase.id);
+        case SavedSale(:final sale, :final previous):
+          if (previous != null) {
+            await _sales.update(previous.id, SaleDraft.of(previous));
+          } else {
+            await _sales.delete(sale.id);
+          }
+        case SavedPurchase(:final purchase, :final previous):
+          if (previous != null) {
+            await _purchases.update(previous.id, PurchaseDraft.of(previous));
+          } else {
+            await _purchases.delete(purchase.id);
+          }
       }
     } on WriteRejected catch (e) {
-      if (e.reason != WriteRejection.notFound) return false;
+      if (e.reason == WriteRejection.monthLocked) return UndoResult.monthClosed;
+      // Deleting a new record that is already gone is a done undo.
+      if (isEdit || e.reason != WriteRejection.notFound) {
+        return UndoResult.failed;
+      }
+    } on Object catch (error, stack) {
+      debugPrint('[quick add] undo failed: $error\n$stack');
+      return UndoResult.failed;
     }
-    if (state.lastSaved == entry) {
+    if (!isClosed && state.lastSaved == entry) {
       emit(state.copyWith(lastSaved: () => null));
     }
-    return true;
+    return UndoResult.undone;
+  }
+
+  /// Deletes the edited record (a sale with its returns and payments, spec
+  /// §4.7.8). Returns what was removed, for Undo; `null` when refused — the
+  /// reason is shown in the sheet.
+  Future<DeletedRecord?> delete() async {
+    final target = editing;
+    if (target == null || state.deleting || state.saving) return null;
+    emit(
+      state.copyWith(deleting: true, rejection: () => null, saveFailed: false),
+    );
+    try {
+      final DeletedRecord deleted = switch (target) {
+        EditSale(:final sale) => DeletedSaleRecord(
+          await _sales.delete(sale.id),
+        ),
+        EditPurchase(:final purchase) => DeletedPurchaseRecord(
+          await _purchases.delete(purchase.id),
+        ),
+      };
+      emit(state.copyWith(deleting: false));
+      return deleted;
+    } on WriteRejected catch (e) {
+      emit(state.copyWith(deleting: false, rejection: () => e.reason));
+    } on Object catch (error, stack) {
+      debugPrint('[quick add] delete failed: $error\n$stack');
+      emit(state.copyWith(deleting: false, saveFailed: true));
+    }
+    return null;
   }
 
   Money? _parse(String text) =>
-      parseMoneyInput(text, allowDecimals: _currency.allowsDecimals);
+      parseMoneyInput(text, allowDecimals: allowsDecimals);
+
+  /// The form as an edit starts: the record's values; its price counts as
+  /// typed (never replaced by a prefill); "More" is open when it has
+  /// anything in it.
+  QuickAddState _editState(EditTarget target) => switch (target) {
+    EditSale(:final sale) => QuickAddState(
+      productId: sale.productId,
+      productName: _data?.catalog.product(sale.productId)?.name,
+      quantity: sale.quantity,
+      price: _inputText(sale.unitPrice),
+      priceEdited: true,
+      date: sale.date,
+      moreOpen: sale.isOwed || sale.channel != null || sale.note != null,
+      note: sale.note ?? '',
+      channel: sale.channel ?? '',
+      owed: sale.isOwed,
+      customer: sale.customerName ?? '',
+      dueDate: sale.dueDate,
+    ),
+    EditPurchase(:final purchase) => QuickAddState(
+      kind: EntryKind.bought,
+      productId: purchase.productId,
+      productName: _data?.catalog.product(purchase.productId)?.name,
+      quantity: purchase.quantity,
+      price: _inputText(purchase.unitPrice),
+      priceEdited: true,
+      date: purchase.date,
+      moreOpen:
+          purchase.isOpeningStock ||
+          purchase.supplier != null ||
+          purchase.note != null,
+      note: purchase.note ?? '',
+      supplier: purchase.supplier ?? '',
+      openingStock: purchase.isOpeningStock,
+    ),
+  };
 
   /// Any edit clears the database's last refusal (it may no longer apply).
   QuickAddState _edited(QuickAddState s) =>
@@ -338,7 +524,7 @@ class QuickAddCubit extends Cubit<QuickAddState> {
   String _inputText(Money amount) {
     final minor = amount.minorUnits.abs();
     final fraction = minor % Money.minorPerMajor;
-    if (fraction != 0 && !_currency.allowsDecimals) return '';
+    if (fraction != 0 && !allowsDecimals) return '';
     // Same grouping as the money field types (no-break space).
     final whole = groupDigits('${minor ~/ Money.minorPerMajor}', '\u00A0');
     if (fraction == 0) return whole;

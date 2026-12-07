@@ -458,4 +458,128 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get comingSoonBody =>
       'Bu boʻlim keyingi yangilanishlardan birida qoʻshiladi.';
+
+  @override
+  String get homeProfitCaption => 'Sotuvdan sotilgan tovar tannarxi ayirilgan';
+
+  @override
+  String homeProfitCaptionCorrections(String amount) {
+    return 'Sotuv − tannarx, qoldiq tuzatishlari bilan: $amount';
+  }
+
+  @override
+  String statSalesReturns(String amount) {
+    return 'Qaytarilgan: $amount';
+  }
+
+  @override
+  String get sectionMonthRecords => 'Oy yozuvlari';
+
+  @override
+  String get actionSeeAll => 'Hammasi';
+
+  @override
+  String get todayEmpty => 'Bugun hali yozuv yoʻq';
+
+  @override
+  String get homeEmptyTitle => 'Daftaringiz boʻsh';
+
+  @override
+  String get homeEmptyBody =>
+      'Xarid yoki sotuvni yozing — foyda, qoldiq va nasiyalar oʻzi hisoblanadi.';
+
+  @override
+  String get monthEmpty => 'Bu oyda yozuv yoʻq';
+
+  @override
+  String get historySearchHint => 'Mahsulot, mijoz yoki izoh';
+
+  @override
+  String get filterType => 'Turi';
+
+  @override
+  String get filterMonth => 'Oy';
+
+  @override
+  String get filterAllTypes => 'Barcha turlar';
+
+  @override
+  String get filterAllProducts => 'Barcha mahsulotlar';
+
+  @override
+  String get filterAllTime => 'Butun davr';
+
+  @override
+  String get filterNeedsReview => 'Tekshirish kerak';
+
+  @override
+  String get recordPayment => 'Toʻlov';
+
+  @override
+  String recordOwedBy(String name) {
+    return 'Nasiya: $name';
+  }
+
+  @override
+  String get editSaleTitle => 'Sotuvni tahrirlash';
+
+  @override
+  String get editPurchaseTitle => 'Xaridni tahrirlash';
+
+  @override
+  String get actionDelete => 'Oʻchirish';
+
+  @override
+  String get changesSaved => 'Oʻzgarishlar saqlandi';
+
+  @override
+  String get undoFailed =>
+      'Bekor qilib boʻlmadi: yozuv oʻshandan beri oʻzgargan.';
+
+  @override
+  String get errorSaleBelowReturned =>
+      'Bu sotuvdan qaytarilgan dona bor: miqdor undan kam boʻlolmaydi.';
+
+  @override
+  String get errorSaleAfterLinked =>
+      'Bu sotuvga toʻlov yoki qaytarish bogʻlangan: sanasi ulardan keyin boʻlolmaydi.';
+
+  @override
+  String get recordLocked =>
+      'Bu oy yopilgan: yozuvlarini oʻzgartirib boʻlmaydi.';
+
+  @override
+  String recordDeleted(String what) {
+    return 'Oʻchirildi: $what';
+  }
+
+  @override
+  String recordDeletedWithLinked(String what) {
+    return 'Oʻchirildi: $what (toʻlov va qaytarishlari bilan)';
+  }
+
+  @override
+  String get errorDeleteClosed =>
+      'Oʻchirib boʻlmaydi: yozuv yoki unga bogʻliq yozuv yopilgan oyda.';
+
+  @override
+  String get errorDeleteFailed => 'Oʻchirib boʻlmadi. Qaytadan urinib koʻring.';
+
+  @override
+  String get categoryDelivery => 'Yetkazib berish';
+
+  @override
+  String get categoryPackaging => 'Qadoqlash';
+
+  @override
+  String get categoryAds => 'Reklama';
+
+  @override
+  String get categoryMarketplaceFee => 'Marketpleys komissiyasi';
+
+  @override
+  String get categoryRent => 'Ijara';
+
+  @override
+  String get categoryOther => 'Boshqa';
 }

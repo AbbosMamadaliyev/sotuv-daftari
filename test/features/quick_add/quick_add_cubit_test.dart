@@ -297,12 +297,12 @@ void main() {
         ..typeCustomer('Ali')
         ..typePaidNow('5');
       final entry = (await cubit.save())!;
-      expect(await cubit.undo(entry), isTrue);
+      expect(await cubit.undo(entry), UndoResult.undone);
       final data = await repos.books.loadBook();
       expect(data.sales, isEmpty);
       expect(data.payments, isEmpty);
       // Twice is harmless.
-      expect(await cubit.undo(entry), isTrue);
+      expect(await cubit.undo(entry), UndoResult.undone);
     });
 
     test('undo is refused once the month closed; the record stays', () async {
@@ -319,7 +319,7 @@ void main() {
       repos.clock.time = DateTime(2026, 12, 5, 23, 59);
       final entry = (await cubit.save())!;
       repos.clock.time = DateTime(2026, 12, 6, 0, 1);
-      expect(await cubit.undo(entry), isFalse);
+      expect(await cubit.undo(entry), UndoResult.monthClosed);
       expect((await repos.books.loadBook()).sales, hasLength(1));
     });
   });

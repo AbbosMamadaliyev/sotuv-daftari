@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-07) → target |
 |---|---|
-| Flutter project | Phases 1–5 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–6 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS deployment target | `13.0` → **15.0** |
@@ -99,6 +99,7 @@ All resolved. Details live in the spec; this is the index.
 | Data-layer rules | rules re-checked in the write transaction; month lock on every dated record; undo ignores the lock; payments dated ≥ sale, ≤ outstanding; lump sum over sales dated ≤ payment; owed→paid keeps payments; archived products/categories take no new records; text limits 100/1000; newer DB file refused untouched | #33, §4.7.13 |
 | Design system | "tidy ledger": paper canvas, ink text, one ink-blue accent, hairlines; Onest (OFL) + Phosphor (MIT) bundled; radii 12/20/pill/8; 4-pt spacing; 120/180 ms motion; native platform behaviour; system numeric keyboard; proposal page shown (non-blocking) | #34, §7.4 |
 | Entry form & products | price prefill = chronologically last record; recent chips; name/SKU search; inline add/restore immediate; oversell warning as of the record date; Save → snackbar Undo, "Add another" keeps the sheet; undo of a save = delete; in-memory draft drops stale product/date; calendar date pickers with closed days disabled; profit % = (price − cost) ÷ price | #35, §4.7.14 |
+| Home, History, edit/delete | Home: profit caption, "Owed to me" on the current month only, today's records (past month: all, dated), all-time needs-checking banner → filtered History; History: search + type/product/**month**/needs-checking filters (wrapped chips), in-memory; tap → prefilled quick-add sheet with Delete; swipe → delete + Undo (a sale with its payments/returns); closed months untouchable; **UZS shown as whole so'm** (display-only rounding) | #36, **§4.7.15** |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -333,16 +334,30 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   Archive / More tabs are placeholders until Phases 7–10; the quick-add "More" link comes with Phase 8.
   Tour: `integration_test/quick_add_tour_test.dart` (fresh install; see §10 for the software keyboard).
 
-### Phase 6 — Home + History + edit/delete with Undo ← **next**
+### Phase 6 — Home + History + edit/delete with Undo ✅
 - 6.1 Home: month switcher; hero **Profit**; Sales, Bought, Expenses, Net profit, Stock left (qty + value), Owed to
   me; "Bought" + "Stock left" beside Profit so the difference is obvious; needs-review banner; stale-backup nudge
   (Phase 9 hook); today's activity with tap-to-edit.
-- 6.2 History: chronological, filters (type, product, date range), search, swipe actions, lazy paging.
+- 6.2 History: chronological, filters (type, product, ~~date range~~ month), search, swipe actions, ~~lazy paging~~
+  in-memory filtering with lazily built rows.
 - 6.3 Tap a record → same sheet prefilled → Save; swipe delete → Undo (sale deletes its payments/returns too; undo
   restores all with original IDs). Locked-month records are read-only.
 - **Verify:** on-screen numbers equal domain results for a fixed seed; recordings; empty states.
+- *Done as:* pure `lib/domain/records/record_feed.dart` (`RecordFeed` = every record as a `RecordEntry`, newest
+  first, built lazily once per snapshot via `BookData.records`; `RecordFilter` + `filterRecords`). Shared UI in
+  `lib/features/records/presentation/`: `RecordSliverList` (date headers, swipe-to-delete, hidden-until-next-snapshot
+  rows, screen-reader Delete action), `describeRecord` (title/subtitle/amount per type), `RecordActions` (delete + undo
+  for all six types, app-scoped), `HistoryScreen` + `HistoryCubit` (routes `/history` and `/more/history`, query
+  `month=yyyymm` / `review=1`). Home = `features/dashboard` (`HomeCubit` keeps only a picked past month). Editing =
+  `QuickAddCubit(editing: EditSale/EditPurchase)` in a sheet-scoped cubit (`openEditSheet`), with min quantity,
+  latest date, own-pieces stock and `undo` → `UndoResult`. Product detail reuses `RecordSliverList`
+  (`product_history.dart` removed). `MoneyFormatter(wholeUnits:)` for UZS. Rules: spec §4.7.15 (#36).
+  Tests: `test/features/dashboard/home_flow_test.dart`, `test/features/records/history_flow_test.dart`,
+  `test/features/quick_add/quick_add_edit_test.dart`, `test/features/records/record_actions_test.dart`,
+  `test/domain/records/record_feed_test.dart` (shared seed: `test/features/record_flow_utils.dart`).
+  Tour: `integration_test/home_history_tour_test.dart` (fresh install; seeds last month through an adjustable clock).
 
-### Phase 7 — Archive + month lock
+### Phase 7 — Archive + month lock ← **next**
 - 7.1 Archive: past-month cards (Sales, Profit, Net profit, Stock left) → read-only month dashboard + record list.
 - 7.2 Lock per §4.7.7: "Month closed" state; reopen with confirmation (warns later months may change); banner
   "Month open — Close" on the reopened month; only one reopened month.
@@ -450,6 +465,7 @@ xcrun simctl io $SIM recordVideo flow.mov           # Ctrl+C to stop
 # Put it back the same way afterwards.
 xcrun simctl uninstall $SIM com.altzet.sotuvdaftari # fresh data for a tour
 tool/sim_tour.sh integration_test/quick_add_tour_test.dart OUT   # shell, products, quick add (uz/ru, light/dark, 1.3×)
+tool/sim_tour.sh integration_test/home_history_tour_test.dart OUT  # Home, History, edit/delete + Undo (seeds last month)
 
 # Android — only in the pre-release pass (Phase 11.1)
 flutter emulators --launch Pixel_7a

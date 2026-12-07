@@ -19,6 +19,7 @@ final class AppFormat {
         localeName: l10n.localeName,
         symbol: data.settings.currencySymbol,
         alwaysShowDecimals: data.currency.alwaysShowDecimals,
+        wholeUnits: !data.currency.allowsDecimals,
       ),
     );
   }

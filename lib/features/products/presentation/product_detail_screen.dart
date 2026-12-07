@@ -7,17 +7,15 @@ import 'package:sotuv_daftari/app/book/book_cubit.dart';
 import 'package:sotuv_daftari/app/format/app_format.dart';
 import 'package:sotuv_daftari/app/format/messages.dart';
 import 'package:sotuv_daftari/app/routes.dart';
-import 'package:sotuv_daftari/core/clock.dart';
-import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/core/money/money.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/catalog/catalog_index.dart';
-import 'package:sotuv_daftari/domain/catalog/product_history.dart';
 import 'package:sotuv_daftari/domain/entities/product.dart';
-import 'package:sotuv_daftari/domain/entities/stock_adjustment.dart';
+import 'package:sotuv_daftari/domain/records/record_feed.dart';
 import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
 import 'package:sotuv_daftari/features/products/presentation/product_form_sheet.dart';
 import 'package:sotuv_daftari/features/products/presentation/products_cubit.dart';
+import 'package:sotuv_daftari/features/records/presentation/record_list.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 
 /// One product: stock and prices, its history (purchases, sales, returns,
@@ -76,13 +74,16 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final format = AppFormat.of(context, data);
-    final today = CalendarDate.fromDateTime(context.read<Clock>().now());
     final c = context.colors;
     final stock = data.ledger.stockOf(product.id);
     final cost = stock.averageCost;
     final price = data.catalog.lastSalePrice(product.id);
     final margin = marginPercent(price: price, cost: cost);
-    final history = productHistory(data.book, data.ledger, product.id);
+    // Stock events only: payments belong to Owed, not to the product.
+    final history = [
+      for (final e in data.records.entries)
+        if (e.productId == product.id && e.kind != RecordKind.payment) e,
+    ];
     final hasHistory = data.catalog.hasHistory(product.id);
     final actions = context.watch<ProductDetailCubit>().state;
     final problem = actions.failed
@@ -172,7 +173,20 @@ class _Body extends StatelessWidget {
             ],
           ),
         ),
-        SliverToBoxAdapter(child: ListHeader(l10n.sectionHistory)),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.gutter,
+            AppSpacing.s24,
+            AppSpacing.gutter,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Semantics(
+              header: true,
+              child: Text(l10n.sectionHistory, style: context.type.title2),
+            ),
+          ),
+        ),
         if (history.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
@@ -187,14 +201,11 @@ class _Body extends StatelessWidget {
             ),
           )
         else
-          SliverList.builder(
-            itemCount: history.length,
-            itemBuilder: (context, i) => _HistoryRow(
-              entry: history[i],
-              format: format,
-              today: today,
-              divider: i < history.length - 1,
-            ),
+          RecordSliverList(
+            entries: history,
+            data: data,
+            dateHeaders: true,
+            forProduct: true,
           ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
@@ -314,65 +325,3 @@ class _Body extends StatelessWidget {
       );
   }
 }
-
-class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({
-    required this.entry,
-    required this.format,
-    required this.today,
-    required this.divider,
-  });
-
-  final HistoryEntry entry;
-  final AppFormat format;
-  final CalendarDate today;
-  final bool divider;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = format.l10n;
-    final (icon, title) = switch (entry.kind) {
-      HistoryKind.purchase => (
-        AppIcons.bought,
-        entry.isOpeningStock ? l10n.fieldOpeningStock : l10n.recordBought,
-      ),
-      HistoryKind.sale => (AppIcons.sold, l10n.recordSold),
-      HistoryKind.saleReturn => (AppIcons.saleReturn, l10n.historyReturn),
-      HistoryKind.adjustment => (
-        AppIcons.adjustment,
-        '${l10n.historyAdjustment}: ${adjustmentReasonLabel(l10n, entry.reason!)}',
-      ),
-    };
-    final quantity = entry.kind == HistoryKind.adjustment
-        ? format.piecesDelta(entry.quantity)
-        : format.pieces(entry.quantity.abs());
-    final unit = entry.unitPrice;
-    final details = [
-      format.date(entry.date, today),
-      if (unit != null) '$quantity × ${format.moneyNumber(unit)}' else quantity,
-      if (entry.isOwed) l10n.fieldOwed,
-    ];
-    return RecordRow(
-      icon: icon,
-      title: title,
-      subtitle: details.join(' · '),
-      amount: format.money(entry.amount),
-      amountTone:
-          entry.kind == HistoryKind.adjustment && entry.amount.isNegative
-          ? AmountTone.negative
-          : AmountTone.neutral,
-      needsReview: entry.needsReview,
-      divider: divider,
-    );
-  }
-}
-
-/// Plain words for an adjustment reason.
-String adjustmentReasonLabel(AppLocalizations l10n, AdjustmentReason reason) =>
-    switch (reason) {
-      AdjustmentReason.countCorrection => l10n.reasonCountCorrection,
-      AdjustmentReason.damaged => l10n.reasonDamaged,
-      AdjustmentReason.lost => l10n.reasonLost,
-      AdjustmentReason.gift => l10n.reasonGift,
-      AdjustmentReason.other => l10n.reasonOther,
-    };

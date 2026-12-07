@@ -26,10 +26,12 @@ final class Fx {
     CalendarDate date, {
     bool opening = false,
     String? supplier,
+    String? note,
     int? id,
   }) {
     final created = _created();
     return Purchase(
+      note: note,
       id: id ?? _nextId++,
       productId: productId,
       quantity: quantity,
@@ -51,10 +53,12 @@ final class Fx {
     String? customer,
     CalendarDate? due,
     String? channel,
+    String? note,
     int? id,
   }) {
     final created = _created();
     return Sale(
+      note: note,
       channel: channel,
       id: id ?? _nextId++,
       productId: productId,
@@ -99,9 +103,15 @@ final class Fx {
     createdAt: _created(),
   );
 
-  Expense expense(Money amount, CalendarDate date, {int categoryId = 1}) {
+  Expense expense(
+    Money amount,
+    CalendarDate date, {
+    int categoryId = 1,
+    String? note,
+  }) {
     final created = _created();
     return Expense(
+      note: note,
       id: _nextId++,
       amount: amount,
       categoryId: categoryId,

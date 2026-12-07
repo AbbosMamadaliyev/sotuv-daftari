@@ -35,24 +35,69 @@ sealed class SavedEntry extends Equatable {
 }
 
 final class SavedSale extends SavedEntry {
-  const SavedSale(this.sale, {required super.productName});
+  const SavedSale(this.sale, {required super.productName, this.previous});
 
   final Sale sale;
+
+  /// The sale before an edit (Undo puts it back); `null` for a new sale.
+  final Sale? previous;
 
   @override
   int get quantity => sale.quantity;
 
   @override
-  List<Object?> get props => [sale];
+  List<Object?> get props => [sale, previous];
 }
 
 final class SavedPurchase extends SavedEntry {
-  const SavedPurchase(this.purchase, {required super.productName});
+  const SavedPurchase(
+    this.purchase, {
+    required super.productName,
+    this.previous,
+  });
 
   final Purchase purchase;
 
+  /// The purchase before an edit; `null` for a new purchase.
+  final Purchase? previous;
+
   @override
   int get quantity => purchase.quantity;
+
+  @override
+  List<Object?> get props => [purchase, previous];
+}
+
+/// How an Undo ended.
+enum UndoResult {
+  undone,
+
+  /// The record's month closed in between: it stays as it is.
+  monthClosed,
+
+  /// The record changed or disappeared in between; nothing was written.
+  failed,
+}
+
+/// The existing record an edit sheet changes (spec §6.3: tap a record → the
+/// same sheet, prefilled).
+sealed class EditTarget extends Equatable {
+  const EditTarget();
+}
+
+final class EditSale extends EditTarget {
+  const EditSale(this.sale);
+
+  final Sale sale;
+
+  @override
+  List<Object?> get props => [sale];
+}
+
+final class EditPurchase extends EditTarget {
+  const EditPurchase(this.purchase);
+
+  final Purchase purchase;
 
   @override
   List<Object?> get props => [purchase];
@@ -85,6 +130,7 @@ final class QuickAddState extends Equatable {
     this.saveFailed = false,
     this.lastSaved,
     this.formRevision = 0,
+    this.deleting = false,
   });
 
   final EntryKind kind;
@@ -139,6 +185,9 @@ final class QuickAddState extends Equatable {
   /// prefilled price, a reset form — so the sheet refreshes its inputs.
   final int formRevision;
 
+  /// An edit sheet is deleting its record.
+  final bool deleting;
+
   bool get isSold => kind == EntryKind.sold;
 
   QuickAddState copyWith({
@@ -164,6 +213,7 @@ final class QuickAddState extends Equatable {
     bool? saveFailed,
     SavedEntry? Function()? lastSaved,
     int? formRevision,
+    bool? deleting,
   }) => QuickAddState(
     kind: kind ?? this.kind,
     productId: productId == null ? this.productId : productId(),
@@ -187,6 +237,7 @@ final class QuickAddState extends Equatable {
     saveFailed: saveFailed ?? this.saveFailed,
     lastSaved: lastSaved == null ? this.lastSaved : lastSaved(),
     formRevision: formRevision ?? this.formRevision,
+    deleting: deleting ?? this.deleting,
   );
 
   @override
@@ -213,5 +264,6 @@ final class QuickAddState extends Equatable {
     saveFailed,
     lastSaved,
     formRevision,
+    deleting,
   ];
 }

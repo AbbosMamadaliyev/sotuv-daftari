@@ -1,3 +1,5 @@
+import 'package:sotuv_daftari/core/date/year_month.dart';
+
 /// Route paths. Tabs are branches of one shell (per-tab back stacks).
 abstract final class AppRoutes {
   static const String home = '/';
@@ -6,6 +8,32 @@ abstract final class AppRoutes {
   static const String more = '/more';
 
   static String product(int id) => '$products/$id';
+
+  /// History opened from Home (stays in the Home tab's stack), optionally
+  /// filtered to a [month] or to sales that need checking.
+  static String history({YearMonth? month, bool needsReview = false}) =>
+      _withFilter('/history', month: month, needsReview: needsReview);
+
+  /// History opened from the More tab.
+  static const String moreHistory = '$more/history';
+
+  /// Query parameters of a History route.
+  static const String monthParam = 'month';
+  static const String needsReviewParam = 'review';
+
+  static String _withFilter(
+    String path, {
+    YearMonth? month,
+    bool needsReview = false,
+  }) {
+    final query = {
+      if (month != null) monthParam: '${month.key}',
+      if (needsReview) needsReviewParam: '1',
+    };
+    return query.isEmpty
+        ? path
+        : Uri(path: path, queryParameters: query).toString();
+  }
 
   /// Debug builds only.
   static const String catalog = '/dev/catalog';

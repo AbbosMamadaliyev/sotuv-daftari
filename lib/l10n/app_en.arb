@@ -628,5 +628,174 @@
   "comingSoonBody": "This section arrives in one of the next updates.",
   "@comingSoonBody": {
     "description": "Temporary tab placeholder (development builds)."
+  },
+  "homeProfitCaption": "Sales minus the cost of the goods sold",
+  "@homeProfitCaption": {
+    "description": "Under the hero Profit on Home: why profit is not sales − purchases (spec §4.3)."
+  },
+  "homeProfitCaptionCorrections": "Sales − cost of goods sold, with stock corrections: {amount}",
+  "@homeProfitCaptionCorrections": {
+    "description": "Under the hero Profit when the month has stock corrections; amount is signed (losses negative).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statSalesReturns": "Returns: {amount}",
+  "@statSalesReturns": {
+    "description": "Detail under Sales: revenue given back by returns this month (already subtracted).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionMonthRecords": "Records of the month",
+  "@sectionMonthRecords": {
+    "description": "List header on the dashboard of a past month."
+  },
+  "actionSeeAll": "See all",
+  "@actionSeeAll": {
+    "description": "Link from the dashboard list to History."
+  },
+  "todayEmpty": "Nothing recorded today yet",
+  "@todayEmpty": {
+    "description": "Home, under 'Today', when today has no records."
+  },
+  "homeEmptyTitle": "Your notebook is empty",
+  "@homeEmptyTitle": {
+    "description": "Home when there are no records at all."
+  },
+  "homeEmptyBody": "Record a purchase or a sale — profit, stock and debts are counted for you.",
+  "@homeEmptyBody": {
+    "description": "Home empty state body."
+  },
+  "monthEmpty": "No records in this month",
+  "@monthEmpty": {
+    "description": "Dashboard of a past month without records."
+  },
+  "historySearchHint": "Product, customer or note",
+  "@historySearchHint": {
+    "description": "Search field hint in History."
+  },
+  "filterType": "Type",
+  "@filterType": {
+    "description": "History filter: record type (sheet title)."
+  },
+  "filterMonth": "Month",
+  "@filterMonth": {
+    "description": "History filter: month (sheet title)."
+  },
+  "filterAllTypes": "All types",
+  "@filterAllTypes": {
+    "description": "History filter chip / option: no type filter."
+  },
+  "filterAllProducts": "All products",
+  "@filterAllProducts": {
+    "description": "History filter chip / option: no product filter."
+  },
+  "filterAllTime": "All time",
+  "@filterAllTime": {
+    "description": "History filter chip / option: no month filter."
+  },
+  "filterNeedsReview": "Needs checking",
+  "@filterNeedsReview": {
+    "description": "History filter: only sales marked 'Check this'."
+  },
+  "recordPayment": "Payment",
+  "@recordPayment": {
+    "description": "Record type: a payment towards an owed sale."
+  },
+  "recordOwedBy": "On credit: {name}",
+  "@recordOwedBy": {
+    "description": "Detail of an owed sale in lists; name is the customer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editSaleTitle": "Edit sale",
+  "@editSaleTitle": {
+    "description": "Title of the sheet that edits a sale."
+  },
+  "editPurchaseTitle": "Edit purchase",
+  "@editPurchaseTitle": {
+    "description": "Title of the sheet that edits a purchase."
+  },
+  "actionDelete": "Delete",
+  "@actionDelete": {
+    "description": "Deletes a record (Undo follows)."
+  },
+  "changesSaved": "Changes saved",
+  "@changesSaved": {
+    "description": "Snackbar after editing a record (with Undo)."
+  },
+  "undoFailed": "Couldn't undo: the record has changed since.",
+  "@undoFailed": {
+    "description": "Undo of an edit was refused; nothing was written."
+  },
+  "errorSaleBelowReturned": "Some pieces were returned: the quantity can't be lower than that.",
+  "@errorSaleBelowReturned": {
+    "description": "Editing a sale below its returned quantity."
+  },
+  "errorSaleAfterLinked": "This sale has payments or returns: its date can't be later than theirs.",
+  "@errorSaleAfterLinked": {
+    "description": "Moving a sale's date after its returns or payments."
+  },
+  "recordLocked": "This month is closed: its records can't be changed.",
+  "@recordLocked": {
+    "description": "Tapping a record of a closed month."
+  },
+  "recordDeleted": "Deleted: {what}",
+  "@recordDeleted": {
+    "description": "Snackbar after deleting a record (with Undo); what is e.g. 'Cup × 2'.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "recordDeletedWithLinked": "Deleted: {what} (with its payments and returns)",
+  "@recordDeletedWithLinked": {
+    "description": "Snackbar after deleting a sale that had payments or returns.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeleteClosed": "Can't delete: the record or one linked to it is in a closed month.",
+  "@errorDeleteClosed": {
+    "description": "A delete was refused by the month lock."
+  },
+  "errorDeleteFailed": "Couldn't delete. Try again.",
+  "@errorDeleteFailed": {
+    "description": "A delete failed for a reason other than a rule; nothing changed."
+  },
+  "categoryDelivery": "Delivery",
+  "@categoryDelivery": {
+    "description": "Default expense category."
+  },
+  "categoryPackaging": "Packaging",
+  "@categoryPackaging": {
+    "description": "Default expense category."
+  },
+  "categoryAds": "Ads",
+  "@categoryAds": {
+    "description": "Default expense category."
+  },
+  "categoryMarketplaceFee": "Marketplace fee",
+  "@categoryMarketplaceFee": {
+    "description": "Default expense category."
+  },
+  "categoryRent": "Rent",
+  "@categoryRent": {
+    "description": "Default expense category."
+  },
+  "categoryOther": "Other",
+  "@categoryOther": {
+    "description": "Default expense category."
   }
 }

@@ -903,6 +903,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This section arrives in one of the next updates.'**
   String get comingSoonBody;
+
+  /// Under the hero Profit on Home: why profit is not sales − purchases (spec §4.3).
+  ///
+  /// In en, this message translates to:
+  /// **'Sales minus the cost of the goods sold'**
+  String get homeProfitCaption;
+
+  /// Under the hero Profit when the month has stock corrections; amount is signed (losses negative).
+  ///
+  /// In en, this message translates to:
+  /// **'Sales − cost of goods sold, with stock corrections: {amount}'**
+  String homeProfitCaptionCorrections(String amount);
+
+  /// Detail under Sales: revenue given back by returns this month (already subtracted).
+  ///
+  /// In en, this message translates to:
+  /// **'Returns: {amount}'**
+  String statSalesReturns(String amount);
+
+  /// List header on the dashboard of a past month.
+  ///
+  /// In en, this message translates to:
+  /// **'Records of the month'**
+  String get sectionMonthRecords;
+
+  /// Link from the dashboard list to History.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get actionSeeAll;
+
+  /// Home, under 'Today', when today has no records.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded today yet'**
+  String get todayEmpty;
+
+  /// Home when there are no records at all.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notebook is empty'**
+  String get homeEmptyTitle;
+
+  /// Home empty state body.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a purchase or a sale — profit, stock and debts are counted for you.'**
+  String get homeEmptyBody;
+
+  /// Dashboard of a past month without records.
+  ///
+  /// In en, this message translates to:
+  /// **'No records in this month'**
+  String get monthEmpty;
+
+  /// Search field hint in History.
+  ///
+  /// In en, this message translates to:
+  /// **'Product, customer or note'**
+  String get historySearchHint;
+
+  /// History filter: record type (sheet title).
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterType;
+
+  /// History filter: month (sheet title).
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get filterMonth;
+
+  /// History filter chip / option: no type filter.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get filterAllTypes;
+
+  /// History filter chip / option: no product filter.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get filterAllProducts;
+
+  /// History filter chip / option: no month filter.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get filterAllTime;
+
+  /// History filter: only sales marked 'Check this'.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs checking'**
+  String get filterNeedsReview;
+
+  /// Record type: a payment towards an owed sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get recordPayment;
+
+  /// Detail of an owed sale in lists; name is the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit: {name}'**
+  String recordOwedBy(String name);
+
+  /// Title of the sheet that edits a sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sale'**
+  String get editSaleTitle;
+
+  /// Title of the sheet that edits a purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit purchase'**
+  String get editPurchaseTitle;
+
+  /// Deletes a record (Undo follows).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get actionDelete;
+
+  /// Snackbar after editing a record (with Undo).
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get changesSaved;
+
+  /// Undo of an edit was refused; nothing was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo: the record has changed since.'**
+  String get undoFailed;
+
+  /// Editing a sale below its returned quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Some pieces were returned: the quantity can\'t be lower than that.'**
+  String get errorSaleBelowReturned;
+
+  /// Moving a sale's date after its returns or payments.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale has payments or returns: its date can\'t be later than theirs.'**
+  String get errorSaleAfterLinked;
+
+  /// Tapping a record of a closed month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month is closed: its records can\'t be changed.'**
+  String get recordLocked;
+
+  /// Snackbar after deleting a record (with Undo); what is e.g. 'Cup × 2'.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted: {what}'**
+  String recordDeleted(String what);
+
+  /// Snackbar after deleting a sale that had payments or returns.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted: {what} (with its payments and returns)'**
+  String recordDeletedWithLinked(String what);
+
+  /// A delete was refused by the month lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t delete: the record or one linked to it is in a closed month.'**
+  String get errorDeleteClosed;
+
+  /// A delete failed for a reason other than a rule; nothing changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete. Try again.'**
+  String get errorDeleteFailed;
+
+  /// Default expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get categoryDelivery;
+
+  /// Default expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging'**
+  String get categoryPackaging;
+
+  /// Default expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads'**
+  String get categoryAds;
+
+  /// Default expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace fee'**
+  String get categoryMarketplaceFee;
+
+  /// Default expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get categoryRent;
+
+  /// Default expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
 }
 
 class _AppLocalizationsDelegate

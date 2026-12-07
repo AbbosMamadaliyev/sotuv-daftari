@@ -11,6 +11,7 @@ import 'package:sotuv_daftari/design_system/theme/app_theme.dart';
 import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/record_repositories.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_cubit.dart';
+import 'package:sotuv_daftari/features/records/presentation/record_actions.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 
 /// The app root: reads the registered dependencies once (`configureDependencies`
@@ -37,6 +38,16 @@ class _AppState extends State<App> {
     clock: widget.clock,
   );
 
+  /// Delete / undo of any record (History, Home, product history).
+  late final RecordActions _recordActions = RecordActions(
+    sales: getIt(),
+    purchases: getIt(),
+    returns: getIt(),
+    adjustments: getIt(),
+    payments: getIt(),
+    expenses: getIt(),
+  );
+
   @override
   void dispose() {
     _router.dispose();
@@ -53,6 +64,7 @@ class _AppState extends State<App> {
         RepositoryProvider<ProductRepository>.value(value: getIt()),
         RepositoryProvider<SaleRepository>.value(value: getIt()),
         RepositoryProvider<PurchaseRepository>.value(value: getIt()),
+        RepositoryProvider<RecordActions>.value(value: _recordActions),
       ],
       child: MultiBlocProvider(
         providers: [

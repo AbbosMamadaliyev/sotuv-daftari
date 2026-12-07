@@ -173,9 +173,23 @@ void showUndoSnackBar(
   BuildContext context, {
   required String message,
   required VoidCallback onUndo,
+}) => showUndoSnackBarOn(
+  ScaffoldMessenger.of(context),
+  message: message,
+  undoLabel: AppLocalizations.of(context).actionUndo,
+  onUndo: onUndo,
+);
+
+/// [showUndoSnackBar] for callers whose screen may be gone by now (a sheet
+/// that closed, a list row that was deleted): pass the messenger captured
+/// while it was still there.
+void showUndoSnackBarOn(
+  ScaffoldMessengerState messenger, {
+  required String message,
+  required String undoLabel,
+  required VoidCallback onUndo,
 }) {
-  final l10n = AppLocalizations.of(context);
-  ScaffoldMessenger.of(context)
+  messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
@@ -183,7 +197,7 @@ void showUndoSnackBar(
         persist: false,
         duration: const Duration(seconds: 5),
         action: SnackBarAction(
-          label: l10n.actionUndo,
+          label: undoLabel,
           onPressed: () {
             AppHaptics.success();
             onUndo();
@@ -191,6 +205,13 @@ void showUndoSnackBar(
         ),
       ),
     );
+}
+
+/// A plain message snackbar (a refused action, a closed month).
+void showMessageSnackBarOn(ScaffoldMessengerState messenger, String message) {
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
 }
 
 /// Platform confirmation dialog (Cupertino alert on iOS, Material on

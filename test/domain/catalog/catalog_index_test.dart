@@ -1,14 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sotuv_daftari/core/money/money.dart';
 import 'package:sotuv_daftari/domain/catalog/catalog_index.dart';
-import 'package:sotuv_daftari/domain/catalog/product_history.dart';
 import 'package:sotuv_daftari/domain/entities/book.dart';
 import 'package:sotuv_daftari/domain/entities/product.dart';
 import 'package:sotuv_daftari/domain/entities/purchase.dart';
 import 'package:sotuv_daftari/domain/entities/sale.dart';
 import 'package:sotuv_daftari/domain/entities/sale_return.dart';
 import 'package:sotuv_daftari/domain/entities/stock_adjustment.dart';
-import 'package:sotuv_daftari/domain/ledger/ledger.dart';
 
 import '../fixtures.dart';
 
@@ -276,69 +274,5 @@ void main() {
     expect(isLowStock(product(1, 'A', minStock: 0), 0), isTrue);
     expect(isLowStock(product(1, 'A', minStock: 0), -2), isTrue);
     expect(isLowStock(product(1, 'A'), 0), isFalse);
-  });
-
-  group('product history', () {
-    test('every event of the product, newest first, with amounts', () {
-      final fx = Fx();
-      final buy = fx.buy(1, 10, m(100), d(2026, 12, 1), opening: true);
-      final sale = fx.sell(
-        1,
-        4,
-        m(150),
-        d(2026, 12, 3),
-        owed: true,
-        customer: 'A',
-      );
-      final other = fx.sell(2, 1, m(1), d(2026, 12, 3));
-      final oversell = fx.sell(1, 9, m(150), d(2026, 12, 4));
-      final ret = fx.ret(sale, 1, d(2026, 12, 4));
-      final damaged = fx.adj(
-        1,
-        -1,
-        d(2026, 12, 2),
-        reason: AdjustmentReason.damaged,
-      );
-      final data = book(
-        products: [product(1, 'A'), product(2, 'B')],
-        purchases: [buy],
-        sales: [sale, other, oversell],
-        returns: [ret],
-        adjustments: [damaged],
-      );
-      final ledger = Ledger.compute(
-        purchases: data.purchases,
-        sales: data.sales,
-        returns: data.returns,
-        adjustments: data.adjustments,
-      );
-      final history = productHistory(data, ledger, 1);
-
-      expect(history.map((e) => (e.kind, e.id)), [
-        (HistoryKind.saleReturn, ret.id),
-        (HistoryKind.sale, oversell.id),
-        (HistoryKind.sale, sale.id),
-        (HistoryKind.adjustment, damaged.id),
-        (HistoryKind.purchase, buy.id),
-      ]);
-      final byKind = {for (final e in history) (e.kind, e.id): e};
-      final purchase = byKind[(HistoryKind.purchase, buy.id)]!;
-      expect(purchase.quantity, 10);
-      expect(purchase.amount, m(1000));
-      expect(purchase.isOpeningStock, isTrue);
-      final sold = byKind[(HistoryKind.sale, sale.id)]!;
-      expect(sold.quantity, -4);
-      expect(sold.amount, m(600));
-      expect(sold.isOwed, isTrue);
-      expect(sold.needsReview, isFalse);
-      expect(byKind[(HistoryKind.sale, oversell.id)]!.needsReview, isTrue);
-      final returned = byKind[(HistoryKind.saleReturn, ret.id)]!;
-      expect(returned.quantity, 1);
-      expect(returned.amount, m(150));
-      final adjustment = byKind[(HistoryKind.adjustment, damaged.id)]!;
-      expect(adjustment.quantity, -1);
-      expect(adjustment.amount, m(-100));
-      expect(adjustment.reason, AdjustmentReason.damaged);
-    });
   });
 }

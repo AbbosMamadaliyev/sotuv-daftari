@@ -6,16 +6,20 @@ import 'package:intl/intl.dart';
 import 'package:sotuv_daftari/app/book/book_cubit.dart';
 import 'package:sotuv_daftari/app/format/app_format.dart';
 import 'package:sotuv_daftari/app/format/messages.dart';
+import 'package:sotuv_daftari/core/clock.dart';
 import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/core/money/money_formatter.dart';
 import 'package:sotuv_daftari/core/money/money_input.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/catalog/catalog_index.dart';
 import 'package:sotuv_daftari/domain/entities/product.dart';
+import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
+import 'package:sotuv_daftari/domain/repositories/record_repositories.dart';
 import 'package:sotuv_daftari/domain/rules/month_lock.dart';
 import 'package:sotuv_daftari/domain/rules/write_rules.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_cubit.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_state.dart';
+import 'package:sotuv_daftari/features/records/presentation/record_actions.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 
 /// Opens quick add over the current screen (spec §6.2). After Save the sheet
@@ -23,36 +27,83 @@ import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 Future<void> openQuickAdd(BuildContext context) async {
   final cubit = context.read<QuickAddCubit>();
   final l10n = AppLocalizations.of(context);
-  cubit.open(
-    decimalSeparator: NumberFormat.decimalPattern(
-      l10n.localeName,
-    ).symbols.DECIMAL_SEP,
-  );
+  final messenger = ScaffoldMessenger.of(context);
+  cubit.open(decimalSeparator: _decimalSeparator(l10n));
   final saved = await showAppSheet<SavedEntry>(
     context,
     builder: (_) => const QuickAddSheet(),
   );
-  if (saved == null || !context.mounted) return;
-  showUndoSnackBar(
-    context,
+  if (saved == null) return;
+  showUndoSnackBarOn(
+    messenger,
     message: savedEntryMessage(l10n, saved),
-    onUndo: () => undoQuickAdd(context, cubit, saved),
+    undoLabel: l10n.actionUndo,
+    onUndo: () => undoSaved(messenger, l10n, cubit, saved),
   );
 }
 
-/// Undoes a quick-add save; says so when the database refused (the record
-/// then stays).
-Future<void> undoQuickAdd(
+/// Opens the quick-add form on an existing sale or purchase (spec §6.3: tap
+/// a record → the same sheet, prefilled → Save). Save and Delete both end
+/// with a snackbar that offers Undo. [summary] names the record in "Deleted:
+/// …" (taken before the sheet opens: the row may be gone afterwards).
+Future<void> openEditSheet(
   BuildContext context,
+  EditTarget target, {
+  required String summary,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final actions = context.read<RecordActions>();
+  final cubit = QuickAddCubit(
+    book: context.read<BookCubit>(),
+    products: context.read<ProductRepository>(),
+    sales: context.read<SaleRepository>(),
+    purchases: context.read<PurchaseRepository>(),
+    clock: context.read<Clock>(),
+    editing: target,
+    decimalSeparator: _decimalSeparator(l10n),
+  );
+  final Object? result;
+  try {
+    result = await showAppSheet<Object>(
+      context,
+      builder: (_) =>
+          BlocProvider.value(value: cubit, child: const QuickAddSheet()),
+    );
+  } finally {
+    // Undo below only uses the repositories; it works on a closed cubit.
+    await cubit.close();
+  }
+  switch (result) {
+    case final SavedEntry saved:
+      showUndoSnackBarOn(
+        messenger,
+        message: l10n.changesSaved,
+        undoLabel: l10n.actionUndo,
+        onUndo: () => undoSaved(messenger, l10n, cubit, saved),
+      );
+    case final DeletedRecord deleted:
+      showDeletedSnackBar(messenger, l10n, actions, deleted, summary);
+  }
+}
+
+String _decimalSeparator(AppLocalizations l10n) =>
+    NumberFormat.decimalPattern(l10n.localeName).symbols.DECIMAL_SEP;
+
+/// Undoes a save (a new record is deleted again, an edit is put back); says
+/// so when the database refused — the record then stays as it is.
+Future<void> undoSaved(
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
   QuickAddCubit cubit,
   SavedEntry entry,
 ) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = AppLocalizations.of(context);
-  if (await cubit.undo(entry)) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(l10n.undoFailedMonthClosed)));
+  final message = switch (await cubit.undo(entry)) {
+    UndoResult.undone => null,
+    UndoResult.monthClosed => l10n.undoFailedMonthClosed,
+    UndoResult.failed => l10n.undoFailed,
+  };
+  if (message != null) showMessageSnackBarOn(messenger, message);
 }
 
 /// "Sold: Cup × 2".
@@ -169,6 +220,14 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
     if (mounted) Navigator.of(context).pop(entry);
   }
 
+  /// Edit sheets only: deletes the record and closes (Undo follows).
+  Future<void> _delete() async {
+    final deleted = await _cubit.delete();
+    if (deleted == null || !mounted) return;
+    unawaited(AppHaptics.success());
+    if (mounted) Navigator.of(context).pop(deleted);
+  }
+
   /// Saves and starts the next entry: the search gets the keyboard (the
   /// picker comes back after this frame).
   Future<void> _saveAndAddAnother() async {
@@ -191,11 +250,12 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
     if (reopened != null && reopened.firstDay.isBefore(first)) {
       first = reopened.firstDay;
     }
+    final last = _cubit.latestDate;
     final picked = await showAppDatePicker(
       context,
-      initial: _cubit.date.toLocalDateTime(),
+      initial: CalendarDate.min(_cubit.date, last).toLocalDateTime(),
       first: first.toLocalDateTime(),
-      last: today.toLocalDateTime(),
+      last: last.toLocalDateTime(),
       selectable: (day) =>
           _cubit.isSelectableDate(CalendarDate.fromDateTime(day)),
       hint: l10n.datePickerHint,
@@ -268,26 +328,35 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
         : data.ledger.stockOf(productId).quantity;
     final price = parseMoneyInput(
       s.price,
-      allowDecimals: data.currency.allowsDecimals,
+      allowDecimals: _cubit.allowsDecimals,
     );
+    final editing = _cubit.isEditing;
 
     return AppSheet(
-      header: AppSegmentedControl<EntryKind>(
-        segments: [
-          AppSegment(
-            value: EntryKind.sold,
-            label: l10n.recordSold,
-            icon: AppIcons.sold,
-          ),
-          AppSegment(
-            value: EntryKind.bought,
-            label: l10n.recordBought,
-            icon: AppIcons.bought,
-          ),
-        ],
-        selected: s.kind,
-        onChanged: _cubit.setKind,
-      ),
+      header: editing
+          ? Semantics(
+              header: true,
+              child: Text(
+                s.isSold ? l10n.editSaleTitle : l10n.editPurchaseTitle,
+                style: context.type.title2,
+              ),
+            )
+          : AppSegmentedControl<EntryKind>(
+              segments: [
+                AppSegment(
+                  value: EntryKind.sold,
+                  label: l10n.recordSold,
+                  icon: AppIcons.sold,
+                ),
+                AppSegment(
+                  value: EntryKind.bought,
+                  label: l10n.recordBought,
+                  icon: AppIcons.bought,
+                ),
+              ],
+              selected: s.kind,
+              onChanged: _cubit.setKind,
+            ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -296,7 +365,12 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
               message: savedEntryMessage(l10n, lastSaved),
               icon: AppIcons.check,
               actionLabel: l10n.actionUndo,
-              onTap: () => undoQuickAdd(context, _cubit, lastSaved),
+              onTap: () => undoSaved(
+                ScaffoldMessenger.of(context),
+                l10n,
+                _cubit,
+                lastSaved,
+              ),
             ),
             const SizedBox(height: AppSpacing.s16),
           ],
@@ -323,6 +397,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
                 FieldLabel(l10n.fieldQuantity),
                 QuantityStepper(
                   value: s.quantity,
+                  min: _cubit.minQuantity,
                   onChanged: _cubit.setQuantity,
                 ),
               ],
@@ -331,7 +406,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
               controller: _price,
               focusNode: _priceFocus,
               symbol: format.currencySymbol,
-              allowDecimals: data.currency.allowsDecimals,
+              allowDecimals: _cubit.allowsDecimals,
               label: l10n.fieldPrice,
               hint: '0',
               errorText: issueText(const [
@@ -344,7 +419,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           ),
           if (price != null) _TotalLine(format.money(price * s.quantity)),
           if (s.isSold && productId != null) ...[
-            if (_oversell(data, productId, date, s.quantity) case final left?)
+            if (_oversell(productId, date, s.quantity) case final left?)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.s12),
                 child: AppBanner(
@@ -382,20 +457,27 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
         primary: AppButton(
           label: l10n.actionSave,
           loading: s.saving,
-          onPressed: _save,
+          onPressed: s.deleting ? null : _save,
         ),
-        secondary: AppButton.secondary(
-          label: l10n.actionAddAnother,
-          onPressed: s.saving ? null : _saveAndAddAnother,
-        ),
+        secondary: editing
+            ? AppButton.destructive(
+                label: l10n.actionDelete,
+                icon: AppIcons.delete,
+                loading: s.deleting,
+                onPressed: s.saving ? null : _delete,
+              )
+            : AppButton.secondary(
+                label: l10n.actionAddAnother,
+                onPressed: s.saving ? null : _saveAndAddAnother,
+              ),
       ),
     );
   }
 
   /// Pieces left at [date] when the sale takes more than that (spec §4.5:
   /// warn, never block); `null` when there is enough stock.
-  int? _oversell(BookData data, int productId, CalendarDate date, int qty) {
-    final left = data.ledger.stockOf(productId, asOf: date).quantity;
+  int? _oversell(int productId, CalendarDate date, int qty) {
+    final left = _cubit.stockFor(productId, date);
     return qty > left ? (left > 0 ? left : 0) : null;
   }
 
@@ -496,19 +578,23 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
                 onPressed: () => _cubit.setDueDate(null),
               ),
             ),
-          const SizedBox(height: AppSpacing.s12),
-          MoneyField(
-            controller: _paidNow,
-            symbol: format.currencySymbol,
-            allowDecimals: data.currency.allowsDecimals,
-            label: l10n.fieldPaidNow,
-            hint: '0',
-            errorText: issueText(const [
-              QuickAddIssue.paidNowInvalid,
-              QuickAddIssue.paidNowTooLarge,
-            ]),
-            onChanged: _cubit.typePaidNow,
-          ),
+          // Payments of an existing sale are managed under Owed (Phase 8);
+          // "Paid now" is for new sales only.
+          if (!_cubit.isEditing) ...[
+            const SizedBox(height: AppSpacing.s12),
+            MoneyField(
+              controller: _paidNow,
+              symbol: format.currencySymbol,
+              allowDecimals: data.currency.allowsDecimals,
+              label: l10n.fieldPaidNow,
+              hint: '0',
+              errorText: issueText(const [
+                QuickAddIssue.paidNowInvalid,
+                QuickAddIssue.paidNowTooLarge,
+              ]),
+              onChanged: _cubit.typePaidNow,
+            ),
+          ],
           const SizedBox(height: AppSpacing.s16),
         ],
         AppTextField(

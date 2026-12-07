@@ -37,6 +37,27 @@ void main() {
       expect(f.format(const Money.major(-2500)), '\u22122\u00A0500');
       expect(f.formatNumber(const Money(-5)), '\u22120,05');
     });
+
+    test('UZS: whole so\u02bbm only, rounded half away from zero', () {
+      final f = MoneyFormatter(
+        localeName: 'uz',
+        symbol: 'so\u02bbm',
+        wholeUnits: true,
+      );
+      // An average cost: 44 388,89 \u2192 44 389.
+      expect(f.format(const Money(4438889)), '44\u00a0389\u00a0so\u02bbm');
+      expect(f.formatNumber(const Money(4438849)), '44\u00a0388');
+      expect(f.formatNumber(const Money(50)), '1');
+      expect(f.formatNumber(const Money(-1218519)), '\u221212\u00a0185');
+      expect(f.formatNumber(const Money(-150)), '\u22122');
+      expect(
+        f.formatNumber(const Money(99999999950)),
+        '1\u00a0000\u00a0000\u00a0000',
+      );
+      // Rounding to zero never leaves a minus behind.
+      expect(f.formatNumber(const Money(-40)), '0');
+      expect(f.formatNumber(Money.zero), '0');
+    });
   });
 
   test('groupDigits', () {
