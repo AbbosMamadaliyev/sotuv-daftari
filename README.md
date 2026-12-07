@@ -23,7 +23,7 @@ Generated code (Drift, localizations) is committed, so a fresh clone builds with
 changing tables or ARB files:
 
 ```bash
-dart run build_runner build -d   # Drift
+dart run build_runner build      # Drift
 flutter gen-l10n                 # lib/l10n/*.arb -> lib/l10n/gen/
 ```
 

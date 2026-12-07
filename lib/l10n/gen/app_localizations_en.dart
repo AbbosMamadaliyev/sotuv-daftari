@@ -10,4 +10,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'Sotuv daftari';
+
+  @override
+  String get startupErrorTitle => 'Couldn\'t open your data';
+
+  @override
+  String get startupErrorTooNew =>
+      'Your data was saved by a newer version of the app. Update the app — your data is safe and was not changed.';
+
+  @override
+  String get startupErrorGeneric =>
+      'Something went wrong while opening your data. Nothing was changed. Restart the app; if this happens again, update it.';
 }

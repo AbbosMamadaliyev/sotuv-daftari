@@ -35,7 +35,7 @@ month-end math (profit, stock, debts). No backend, no account, no analytics.
 
 ## Commands
 ```bash
-dart run build_runner build -d      # Drift codegen
+dart run build_runner build         # Drift codegen
 flutter gen-l10n
 dart format --set-exit-if-changed . && flutter analyze && flutter test
 ```

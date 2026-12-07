@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-07) → target |
 |---|---|
-| Flutter project | Phase 1 done (skeleton, l10n, IDs, placeholder Home). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–3 done (skeleton, domain core, Drift database + repositories). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS deployment target | `13.0` → **15.0** |
@@ -61,7 +61,7 @@
    - `dart format --set-exit-if-changed .`
    - `flutter analyze` → 0 issues
    - `flutter test` → all green (domain coverage ≥ 95 %)
-   - generated code up to date (`dart run build_runner build -d`, `flutter gen-l10n`)
+   - generated code up to date (`dart run build_runner build`, `flutter gen-l10n`)
 4. **UI phases additionally** (skill rules translated to Flutter):
    - run on the **iPhone 17 Pro Max** simulator only. **No Android emulator runs during phases** (owner,
      2026-12-07) — Android is run and checked once, before release (Phase 11.1);
@@ -96,6 +96,7 @@ All resolved. Details live in the spec; this is the index.
 | Privacy policy | in-app text screen + same text hosted (GitHub Pages) for store URL | §5 |
 | Design approval | proposal page shown to owner, **non-blocking** | §7.1 |
 | Android checks | no emulator runs during phases; one full Android pass before release (Phase 11.1) — owner, 2026-12-07 | — |
+| Data-layer rules | rules re-checked in the write transaction; month lock on every dated record; undo ignores the lock; payments dated ≥ sale, ≤ outstanding; lump sum over sales dated ≤ payment; owed→paid keeps payments; archived products/categories take no new records; text limits 100/1000; newer DB file refused untouched | #33, §4.7.13 |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -116,8 +117,8 @@ lib/
     reports/                # month summary, debt status, month lock rules
     repositories/           # abstract repository interfaces
   data/
-    db/                     # Drift database, tables, DAOs, migrations
-    repositories/           # implementations of domain/repositories
+    db/                     # Drift database, tables, converters, row↔entity mappers, dev/ seeder
+    repositories/           # Drift implementations of domain/repositories (they are the DAOs)
     backup/                 # backup format v1 (JSON export/import), CSV builder
     platform/               # notifications, file share/pick adapters
   design_system/
@@ -137,13 +138,17 @@ tool/                       # dev scripts (seed data generator, checks)
 
 ### 4.2 Layers and data flow
 
-`Widget → Cubit → Repository (interface in domain/, impl in data/) → Drift DAO → SQLite`
+`Widget → Cubit → Repository (interface in domain/, Drift impl in data/) → SQLite`
 
 - **Cubits** one per screen/feature (`Bloc` only where events help). Immutable `Equatable` states. `bloc_test` + `mocktail`.
-- **Repositories** expose `Stream`s (Drift `watch()`), so every open screen updates after any write.
-- **LedgerService** (domain) recomputes derived values (stock, avg cost, cost per sale, losses, needs-review) from raw
-  stock events whenever they change; pure function + in-memory cache invalidated on change; isolate only if the
-  50k-record benchmark needs it.
+- **Read model:** `BookRepository.watchBook()` emits a `Book` — every table read in one transaction (a consistent
+  snapshot) — on listen and after every committed write (bursts coalesce into one reload). Screens derive everything
+  (ledger, month summary, debts, product stock) from the latest `Book` with the pure domain functions; one app-scoped
+  cubit holds the `Book` + its `Ledger` so the ledger is computed once per change, not per screen.
+- **Writes:** one repository per aggregate (products, purchases, sales, returns, adjustments, payments, expenses,
+  settings). Each method is one transaction that re-checks the rules (`domain/rules/write_rules.dart`) against the
+  data inside that transaction and throws `WriteRejected(reason)`; forms run the same rules first for inline messages.
+  `delete` returns what it removed; `undoDelete` re-inserts it with the original ids.
 - **DI:** `get_it` in `app/di.dart`; widgets get cubits via `BlocProvider`, never `getIt` deep in the tree.
 - **Clock** injected wherever "today" matters (month lock, overdue, dashboard, reminders) → deterministic tests.
 
@@ -165,6 +170,9 @@ tool/                       # dev scripts (seed data generator, checks)
 | Localization | `flutter gen-l10n`; template `app_en.arb`; shipped locales **uz, ru** (en not exposed in 1.0); device language if uz/ru, else uz | Spec §11 |
 | App display name | Platform localized resources (`InfoPlist.strings`, `strings.xml`) + ARB | Never hard-coded in widgets |
 | Lint | `flutter_lints` + stricter rules in `analysis_options.yaml` (strict-casts/inference/raw-types, `unawaited_futures`, `avoid_dynamic_calls`, `prefer_const_*`, …) | No extra package |
+| Timestamps | `createdAt`/`updatedAt` stored as UTC epoch **milliseconds** (Drift's own `DateTime` keeps whole seconds) | Keeps entry order of records saved in the same second (same-date ties) |
+| Foreign keys | Enforced, **no cascades**: a sale's returns/payments are deleted explicitly in the same transaction | A bug can't silently delete children |
+| DB open | Lazy file DB on a background isolate, opened at startup (`ensureOpen`); default rollback journal (no WAL); newer schema → `DatabaseTooNewException` → error screen, file untouched | Spec §10, §4.7.13 |
 | Backup file | `sotuv-daftari-backup-YYYY-MM-DD.json`: `{format: "sotuv_daftari_backup", schemaVersion, appVersion, exportedAt, moneyScale: 2, currency, tables{…}}` | Versioned, forward-compatible (spec §10) |
 
 ---
@@ -179,7 +187,7 @@ group in the phase that first needs it.
 | 1.0 · Ph 1 | `flutter_bloc` · `equatable` · `get_it` | 9.1.2 · 3.0.0 · 9.3.0 |
 | 1.0 · Ph 1 | `go_router` | 18.1.5 |
 | 1.0 · Ph 1 | `intl` (SDK-pinned) · `flutter_localizations` (sdk) | 0.20.2 |
-| 1.0 · Ph 1 | `drift` · `path_provider` · `path` | 2.34.4 (2.35 conflicts with `drift_dev` 2.34's SDK-pinned test deps) · 2.1.6 · 1.9.1 |
+| 1.0 · Ph 1 | `drift` · `path_provider` · `path` | **2.34.0 pinned** (`drift_dev` 2.34.0 — the only one compatible with the SDK's test pins — can't build its schema tools against `drift` ≥ 2.34.1) · 2.1.6 · 1.9.1 |
 | 1.0 · Ph 1 (dev) | `drift_dev` · `build_runner` · `bloc_test` · `mocktail` | 2.34.0 · 2.15.x · 10.0.1 · 1.0.5 |
 | 1.0 · Ph 4 | app font (bundled `.ttf`, OFL) + one icon family (chosen in Phase 4) | — |
 | 1.0 · Ph 8 | `flutter_local_notifications` · `timezone` · `flutter_timezone` | 23.0.4 · 0.11.2 · 5.1.1 |
@@ -239,20 +247,34 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   lock with grace day 5/6 and reopen; zero-price purchases; large numbers.
 - **Verify:** `flutter test --coverage`, domain ≥ 95 % lines; grep shows no `double` in `lib/domain`, `lib/core`.
 
-### Phase 3 — Database (Drift) ← **next**
+### Phase 3 — Database (Drift) ✅
 - 3.1 Tables: `products`, `purchases` (+ `is_opening_stock`), `sales`, `debt_payments`, `expenses`,
   `expense_categories` (seeded defaults, localized at display via a `systemKey`, user-renamable), `sale_returns`,
   `stock_adjustments`, `app_settings` (single row, incl. `reopened_month`). `PRAGMA foreign_keys = ON`; CHECKs
   (qty > 0, price ≥ 0, amounts ≥ 0); indexes on `date`, `product_id`, `sale_id`; UNIQUE `name_key`.
+  *Done as:* `lib/data/db/tables.dart` + converters (money, `yyyymmdd`, `yyyymm`, UTC ms); extra CHECKs: enum values,
+  `quantity_delta ≠ 0`, one settings row, category needs a key or a name; FKs without cascades.
 - 3.2 Schema v1 snapshot in `drift_schemas/`, `dart run drift_dev make-migrations`, migration test scaffold.
+  *Done as:* `drift_schemas/app_database/drift_schema_v1.json`; helpers in `test/drift/app_database/generated/`;
+  `migration_test.dart` checks a new database equals the snapshot. `make-migrations` writes the steps file and
+  generated migration tests once v2 exists. Newer file → `DatabaseTooNewException`, untouched.
 - 3.3 DAOs + repository impls with `watch()` streams; multi-row writes in transactions (sale + paid-now payment;
   lump-sum allocation; delete sale + payments + returns; undo re-insert with original IDs).
+  *Done as:* the Drift repositories are the DAOs (`lib/data/repositories/`); read side = shared live `Book`
+  snapshot (§4.2) that re-reads only the tables a commit touched.
 - 3.4 Repository rules: product with history → archive only; archived name → "restore" path; lock checks on writes.
+  *Done as:* `domain/rules/write_rules.dart`, re-checked inside each transaction (spec §4.7.13).
 - 3.5 `tool/seed.dart` (debug): 50k synthetic records → measure ledger recompute + month queries.
+  *Done as:* `lib/data/db/dev/synthetic_data.dart` + `lib/app/dev/book_benchmark.dart` (debug,
+  `--dart-define=SOTUV_BENCH=50000`, throw-away DB file) — `tool/` scripts can't run on the simulator; host version:
+  `flutter test --run-skipped --tags perf`.
 - 3.6 Tests on `NativeDatabase.memory()`: DAOs, repositories, constraints, migrations.
 - **Verify:** quality gate; full recompute of 50k events < 100 ms on simulator (else isolate + incremental cache).
+  *Result (simulator, debug build, 49 992 mixed records):* ledger **41–82 ms** ✓, month summary 2–4 ms, debts 2–5 ms;
+  full read 237–590 ms; save → new snapshot **186 ms** (only `sales` re-read). Re-measure in release in 11.3; if
+  save → refreshed Home is slow at realistic sizes, move read + ledger to a worker isolate.
 
-### Phase 4 — Design system
+### Phase 4 — Design system ← **next**
 - 4.1 **Research** via Mobbin MCP: quick-entry sheets, money keypads, finance/ledger dashboards, product lists, month
   switchers, empty states. Extract patterns, not pixels.
 - 4.2 **Decide & show** (proposal Artifact page, non-blocking): "tidy ledger" direction (spec §7.4) — palette light/dark
@@ -340,7 +362,8 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   device, app name/label, portrait lock, predictive back, notifications (`POST_NOTIFICATIONS`), auto-backup rules,
   light/dark, uz/ru, font scale 1.3. Small screens via widget tests; owner's real devices.
 - 11.2 Accessibility: semantics labels, ≥ 48 dp, AA contrast, text scale ≥ 1.3, VoiceOver/TalkBack pass.
-- 11.3 Performance: profile/release builds, cold start, 50k records, 60 fps scrolling.
+- 11.3 Performance: profile/release builds, cold start, 50k records (`SOTUV_BENCH`), save → refreshed Home, 60 fps
+  scrolling.
 - 11.4 Store assets: app icon (iOS + Android adaptive/monochrome), screenshots uz/ru, descriptions, Russian store
   name/subtitle (propose), privacy policy page on GitHub Pages, Data safety / App Privacy answers.
 - 11.5 Release: Android signing via git-ignored `keystore.properties` (+ `.example`), iOS signing, version, changelog.
@@ -370,6 +393,7 @@ Ask only for these (short, when needed):
 
 | Risk | Mitigation |
 |---|---|
+| `drift` pinned to 2.34.0 (tooling compatibility) | Revisit when the Flutter SDK's `test` pins allow `drift_dev` ≥ 2.34.6 / 2.35; then upgrade both together and re-run `make-migrations` |
 | `sqlite3` 3.x build hooks on iOS/Android | iOS smoke-tested in Phase 1.5 (OK); Android first run in 11.1 (no emulator runs before); fallback: `sqflite` (record the change in spec) |
 | Profit trust depends on edge-case rules | Spec §4.7 fixed; exhaustive domain tests (Phase 2.8) |
 | Cyrillic case-insensitive uniqueness, Uzbek apostrophe variants | `name_key` normalization |
@@ -402,8 +426,11 @@ adb shell settings put system font_scale 1.3
 adb shell "cmd uimode night yes"                    # dark mode
 
 # Code
-dart run build_runner build -d                       # Drift codegen
-dart run drift_dev make-migrations                   # schema snapshot + migration tests
+dart run build_runner build                          # Drift codegen (-d is gone in build_runner 2.15)
+dart run drift_dev make-migrations                   # schema snapshot (+ steps/tests from v2 on)
+dart run drift_dev schema generate drift_schemas/app_database/ test/drift/app_database/generated/
+flutter test --run-skipped --tags perf               # host benchmark, 50k records
+flutter run -d $SIM --dart-define=SOTUV_BENCH=50000  # simulator benchmark, logs [bench]
 flutter gen-l10n
 dart format --set-exit-if-changed .
 flutter analyze

@@ -105,6 +105,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sotuv daftari'**
   String get appTitle;
+
+  /// Shown instead of the app when the database can't be opened. The data file is never changed in this case.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open your data'**
+  String get startupErrorTitle;
+
+  /// The database file comes from a newer app version (e.g. a phone backup restored onto an older install).
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was saved by a newer version of the app. Update the app — your data is safe and was not changed.'**
+  String get startupErrorTooNew;
+
+  /// No description provided for @startupErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while opening your data. Nothing was changed. Restart the app; if this happens again, update it.'**
+  String get startupErrorGeneric;
 }
 
 class _AppLocalizationsDelegate

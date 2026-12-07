@@ -1,4 +1,7 @@
 {
   "@@locale": "uz",
-  "appTitle": "Sotuv daftari"
+  "appTitle": "Sotuv daftari",
+  "startupErrorTitle": "Maʼlumotlarni ochib boʻlmadi",
+  "startupErrorTooNew": "Maʼlumotlaringiz ilovaning yangiroq versiyasida saqlangan. Ilovani yangilang — maʼlumotlaringiz joyida, hech narsa oʻzgarmadi.",
+  "startupErrorGeneric": "Maʼlumotlarni ochishda xatolik yuz berdi. Hech narsa oʻzgarmadi. Ilovani qayta ishga tushiring; yana takrorlansa, ilovani yangilang."
 }

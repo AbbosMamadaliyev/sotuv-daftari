@@ -5,8 +5,8 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 3 — Database (Drift)**, starting at task 3.1 tables (`PLAN.md` §7). Remove `db_smoke_check.dart` when the
-real database opens at startup.
+**Phase 4 — Design system**, starting at 4.1 research (Mobbin) and 4.2 the proposal page (`PLAN.md` §7). Screens
+built later read data through one app-scoped cubit holding the live `Book` + its `Ledger` (`PLAN.md` §4.2).
 
 ## Status
 
@@ -15,8 +15,8 @@ real database opens at startup.
 | 0 | Preparation (spec, plan, decisions) | ✅ done 2026-12-07 |
 | 1 | Project setup & foundations | ✅ done 2026-12-07 (Android run → Phase 11.1) |
 | 2 | Domain core | ✅ done 2026-12-07 |
-| 3 | Database (Drift) | ⏭ next |
-| 4 | Design system | ⏳ |
+| 3 | Database (Drift) | ✅ done 2026-12-07 |
+| 4 | Design system | ⏭ next |
 | 5 | Shell, Products, Quick add | ⏳ |
 | 6 | Home + History + edit/undo | ⏳ |
 | 7 | Archive + month lock | ⏳ |
@@ -25,6 +25,61 @@ real database opens at startup.
 | 10 | Onboarding, Settings, empty states | ⏳ |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 3 — Database (Drift) (2026-12-07)
+
+**Done**
+- Schema v1 (`lib/data/db/tables.dart`): products, purchases, sales, debt_payments, sale_returns, stock_adjustments,
+  expense_categories (6 seeded defaults by `systemKey`), expenses, app_settings (one row, seeded UZS / soʻm).
+  Money = int minor units, dates = `yyyymmdd`, months = `yyyymm`, timestamps = UTC epoch **ms**, enums by name.
+  CHECKs: qty > 0, prices ≥ 0, amounts > 0, delta ≠ 0, enum values, min_stock ≥ 0, one settings row, category key or
+  name; UNIQUE `name_key`; indexes on dates / product_id / sale_id; FKs on, **no cascades**.
+- `AppDatabase`: lazy file DB on a background isolate, opened at startup (`ensureOpen`), rollback journal (no WAL).
+  A file from a newer app version throws `DatabaseTooNewException` before anything is written → `StartupErrorApp`
+  (uz/ru/en strings) says "update the app"; any other open failure shows a generic screen. The file is never deleted.
+- Schema snapshot `drift_schemas/app_database/drift_schema_v1.json` + generated test helpers; `build.yaml` config.
+- Domain: `Book` (whole-shop snapshot, `copyWith` shares unchanged lists), drafts for every record, repository
+  interfaces, `write_rules.dart` (`WriteRejection` enum + validators + text cleaning + `WriteContext` lock checks).
+- Drift repositories (they are the DAOs): products, purchases, sales (+ paid now), returns, adjustments, debt payments
+  (single + lump sum), expenses + categories, settings (incl. reopen/close month), book. Each write = one
+  transaction that re-checks the rules; delete → returns what was removed; undo → original ids, idempotent.
+- `DriftBookRepository.watchBook()`: one shared pipeline for all listeners, late listeners get the latest snapshot,
+  re-reads only tables a commit touched, publishes only when no commit arrived mid-read (never splits a commit).
+- DI registers the database and all repositories; `db_smoke_check.dart` removed.
+- Dev tools: synthetic seeder (300 products, 40 customers, documented mix) + simulator benchmark
+  (`--dart-define=SOTUV_BENCH=50000`) + host perf test (`--tags perf`, skipped by default via `dart_test.yaml`).
+- Decisions #33 recorded in spec §4.7.13 + §13 + changelog and `PLAN.md` §3–§6, §9, §10. `drift` pinned to 2.34.0
+  (only `drift_dev` 2.34.0 resolves with the SDK's test pins, and its schema tools don't compile against 2.34.1+).
+  `build_runner build -d` → `build_runner build` (the flag is gone) in CLAUDE.md / README / PLAN.
+
+**Verified**
+- Quality gate: format clean, analyze 0 issues, **171 tests green** (+1 perf test skipped by default).
+- Coverage: `lib/domain` **98.0 %**, `lib/core` 98.4 %, `lib/data/repositories` **99.9 %** lines.
+- Tests cover: new DB equals the v1 snapshot; seeds; FKs on; every CHECK; parent-with-children delete refused; newer
+  file refused and left intact (also through the background isolate); name uniqueness (case, ʻʼ'`, spaces, ё);
+  archive/restore; delete only without history + undo; month lock incl. grace day 5/6, reopen/close, move in/out of a
+  closed month, undo across midnight; paid now bounds; owed needs customer; due date rules; sale qty ≥ returned;
+  sale date ≤ earliest return/payment; owed→paid keeps payments; sale delete takes returns + payments, undo restores
+  all with ids; delete refused when a linked record is in a closed month; return limits; payment rules; lump sum
+  oldest-first, capped, apostrophe-insensitive customer, ignores later sales; expenses + categories incl. last-active
+  rule; settings stream; watchBook (shared, partial re-read, late listener, restart, burst, never splits a commit,
+  dispose); end-to-end records → ledger → month summary → debts with exact numbers.
+- **Simulator (iPhone 17 Pro Max, debug build, 49 992 mixed records):** ledger 41–82 ms ✓ (< 100 ms target), month
+  summary 2–4 ms, debts 2–5 ms, full read 237–590 ms, save → new snapshot 186 ms. DB file 3.5 MB.
+- **Simulator, real app:** DB created in `Library/Application Support/sotuv_daftari.sqlite` at startup
+  (`user_version` 1, journal `delete`, 6 categories, settings row); Home shows as before. With `user_version` set
+  to 99: "update the app" screen (uz), log `DatabaseTooNewException`, file hash and version unchanged; restored to 1 →
+  normal start. Ru texts of the error screen checked by widget test.
+- Found and fixed while verifying: the seeder first produced purchases only (benchmark re-run on real mixed data);
+  `FlutterError.reportError` crashed on drift's async stack before the error screen showed; the isolate wraps the
+  too-new error (now unwrapped); closing a listener could deadlock (fixed, tested).
+
+**Not verified / waiting**
+- Release-mode timings (simulator runs debug only) → Phase 11.3; Android (Drift via build hooks) → Phase 11.1.
+- Migration step tests start with schema v2 (nothing to migrate yet).
+- Error screen dark mode / text scale not checked (temporary theme; restyled in Phase 4).
 
 ---
 

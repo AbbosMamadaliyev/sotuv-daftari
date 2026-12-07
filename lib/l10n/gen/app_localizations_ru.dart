@@ -10,4 +10,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appTitle => 'Sotuv daftari';
+
+  @override
+  String get startupErrorTitle => 'Не удалось открыть данные';
+
+  @override
+  String get startupErrorTooNew =>
+      'Данные сохранены более новой версией приложения. Обновите приложение — данные в сохранности и не изменены.';
+
+  @override
+  String get startupErrorGeneric =>
+      'При открытии данных произошла ошибка. Ничего не изменено. Перезапустите приложение; если ошибка повторится, обновите его.';
 }

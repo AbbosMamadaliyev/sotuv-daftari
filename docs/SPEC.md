@@ -212,6 +212,28 @@ everywhere in history.
     - Input limits: amounts up to 9 999 999 999.99, quantities up to 999 999 pieces (keeps all math far from 64-bit
       overflow).
     - Name matching (products, customers) also folds Russian "ё" to "е".
+13. **Data-layer rules (✅ decided 2026-12-07 while building the database, #33):**
+    - Every write is re-checked inside its database transaction with the same pure rules the forms use; a broken rule
+      refuses the whole write (nothing is half-saved).
+    - The month lock covers every dated record — purchases, sales, returns, adjustments, debt payments, expenses.
+      A sale can be deleted only if its returns and payments are all in open months too.
+    - **Undo of a delete ignores the month lock** (it restores the state from moments ago; refusing it at midnight of
+      the 6th could lose data). Every other rule still applies; undoing twice changes nothing.
+    - Debt payments are dated on or after their sale; a sale's date can't move past its earliest payment (like
+      returns). A single payment can't exceed what is still owed. A lump sum is spread only over the customer's sales
+      dated on or before the payment date.
+    - Switching an owed sale to "paid" keeps its payments (ignored while paid, counted again if it becomes owed).
+    - A due date is only for owed sales and can't be before the sale date.
+    - No new record can point at an archived product or expense category; existing records stay editable. Product
+      names are unique across active and archived products (typing an archived name offers "Restore").
+    - Expense categories are archived, never deleted; the last active one can't be archived. Category names are not
+      forced unique (default names are localized).
+    - Text: single-line fields (names, SKU, channel, supplier, customer, category) up to 100 characters, trimmed with
+      inner spaces collapsed; notes up to 1 000 characters, trimmed, line breaks kept; empty text is stored as nothing.
+      Currency symbol up to 8 characters.
+    - A database file written by a newer app version (e.g. a phone backup restored onto an older install) is never
+      opened or changed: the app shows "update the app" instead. Any other open failure shows a plain error screen;
+      the file is never deleted or recreated automatically.
 
 ---
 
@@ -460,6 +482,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 30 | Edge-case rules | Same-date order, overselling, opening stock, adjustments, returns, owed/partial/lump-sum payments, month lock with 5-day grace, deleting, reminders, CSV, currency list — see **§4.7** |
 | 31 | Decision-making | Owner **delegated** decisions to the assistant (2026-12-07): choose the optimal option, record it here + changelog, report briefly. See §14 |
 | 32 | Domain-core clarifications | Inflow into ≤ 0 stock sets the average; no future record dates; stock totals over positive stock; same-day return order; all-time needs-review count; one reopened month; paid-now bounds; money display/input rules; input limits; `ё`→`е` — see **§4.7.12** (assistant, 2026-12-07) |
+| 33 | Data-layer rules | Rules re-checked in the write transaction; lock covers all dated records; undo ignores the lock; payment dating/caps; owed→paid keeps payments; archived products/categories take no new records; text limits; newer DB file refused untouched — see **§4.7.13** (assistant, 2026-12-07) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -550,3 +573,8 @@ and bug fixes — as long as they don't touch the items above.
   average cost; positive adjustment without known cost = cost 0; no future record dates; stock totals over positive
   stock; return ordering/dating; all-time needs-review count; reopening a month closes the other; paid-now bounds; money
   display and input rules; input limits; `ё`→`е` in name keys.
+- 2026-12-07 — Database built (Phase 3). Data-layer rules recorded as §4.7.13 (#33): transactional re-checks; month lock
+  on every dated record; undo of a delete ignores the lock; payment dating and caps; owed→paid keeps payments; archived
+  products/categories take no new records; text limits; a newer database file is refused untouched. Tooling: `drift`
+  pinned to 2.34.0 (the only `drift_dev` that resolves with the Flutter SDK's test pins, 2.34.0, can't build its schema
+  tools against `drift` ≥ 2.34.1).

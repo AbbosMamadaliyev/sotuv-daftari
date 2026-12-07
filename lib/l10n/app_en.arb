@@ -3,5 +3,14 @@
   "appTitle": "Sotuv daftari",
   "@appTitle": {
     "description": "App display name. Same in every language for now (spec §13 open #2)."
-  }
+  },
+  "startupErrorTitle": "Couldn't open your data",
+  "@startupErrorTitle": {
+    "description": "Shown instead of the app when the database can't be opened. The data file is never changed in this case."
+  },
+  "startupErrorTooNew": "Your data was saved by a newer version of the app. Update the app — your data is safe and was not changed.",
+  "@startupErrorTooNew": {
+    "description": "The database file comes from a newer app version (e.g. a phone backup restored onto an older install)."
+  },
+  "startupErrorGeneric": "Something went wrong while opening your data. Nothing was changed. Restart the app; if this happens again, update it."
 }

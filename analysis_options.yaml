@@ -13,6 +13,7 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - lib/l10n/gen/**
+    - test/drift/*/generated/**
     - build/**
 
 linter:
