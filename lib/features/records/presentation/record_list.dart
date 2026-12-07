@@ -5,12 +5,13 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sotuv_daftari/app/book/book_cubit.dart';
 import 'package:sotuv_daftari/app/format/app_format.dart';
-import 'package:sotuv_daftari/core/clock.dart';
+import 'package:sotuv_daftari/app/today/today_cubit.dart';
 import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/records/record_feed.dart';
 import 'package:sotuv_daftari/domain/rules/month_lock.dart';
 import 'package:sotuv_daftari/domain/rules/write_rules.dart';
+import 'package:sotuv_daftari/features/dashboard/presentation/month_lock_actions.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_state.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_actions.dart';
@@ -23,14 +24,22 @@ bool isRecordLocked(RecordEntry entry, BookData data, CalendarDate today) =>
 
 /// Tap on a record (spec §6.3): a sale or purchase opens the same sheet as
 /// quick add, prefilled. A record of a closed month says why it can't be
-/// changed. Other types get their forms in Phase 8.
+/// changed and offers to open the month. Other types get their forms in
+/// Phase 8.
 Future<void> openRecord(BuildContext context, RecordEntry entry) async {
   final data = context.read<BookCubit>().state.data;
   if (data == null) return;
-  final today = CalendarDate.fromDateTime(context.read<Clock>().now());
+  final today = context.read<TodayCubit>().refresh();
   final l10n = AppLocalizations.of(context);
   if (isRecordLocked(entry, data, today)) {
-    showMessageSnackBarOn(ScaffoldMessenger.of(context), l10n.recordLocked);
+    showMessageSnackBarOn(
+      ScaffoldMessenger.of(context),
+      l10n.recordLocked,
+      actionLabel: l10n.reopenMonthConfirm,
+      onAction: () {
+        if (context.mounted) reopenMonth(context, entry.date.yearMonth);
+      },
+    );
     return;
   }
   final target = switch (entry) {
@@ -137,7 +146,7 @@ class _RecordSliverListState extends State<RecordSliverList> {
       items.add(entry);
     }
     final format = AppFormat.of(context, widget.data);
-    final today = CalendarDate.fromDateTime(context.read<Clock>().now());
+    final today = context.watch<TodayCubit>().state;
     return SliverList.builder(
       itemCount: items.length,
       itemBuilder: (context, i) {

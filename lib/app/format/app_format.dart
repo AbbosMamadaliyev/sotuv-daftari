@@ -51,6 +51,10 @@ final class AppFormat {
   /// "33%" / "−5 %" as the language writes it.
   String percent(int value) => l10n.percentValue(count(value));
 
+  /// "5 dekabr" — a day of this year, never "Today".
+  String dayMonth(CalendarDate date) =>
+      DateFormat('d MMMM', l10n.localeName).format(date.toLocalDateTime());
+
   /// "Today", "Yesterday", "5 dekabr", or "5 dekabr 2025" in another year.
   String date(CalendarDate date, CalendarDate today) {
     if (date == today) return l10n.dateToday;

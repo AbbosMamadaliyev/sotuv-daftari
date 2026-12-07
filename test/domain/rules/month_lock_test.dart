@@ -48,4 +48,54 @@ void main() {
     );
     expect(isDateLocked(d(2026, 11, 30), today), isTrue);
   });
+
+  test('last open day is the 5th of the next month, across the year', () {
+    expect(lastOpenDay(nov), d(2026, 12, 5));
+    expect(lastOpenDay(dec), d(2027, 1, 5));
+  });
+
+  group('month lock status', () {
+    test('current, then grace through the 5th, closed from the 6th', () {
+      expect(monthLockStatus(dec, d(2026, 12, 1)), MonthLockStatus.current);
+      expect(monthLockStatus(dec, d(2026, 12, 31)), MonthLockStatus.current);
+      expect(monthLockStatus(nov, d(2026, 12, 1)), MonthLockStatus.grace);
+      expect(monthLockStatus(nov, d(2026, 12, 5)), MonthLockStatus.grace);
+      expect(monthLockStatus(nov, d(2026, 12, 6)), MonthLockStatus.closed);
+      expect(monthLockStatus(dec, d(2027, 1, 5)), MonthLockStatus.grace);
+      expect(monthLockStatus(dec, d(2027, 1, 6)), MonthLockStatus.closed);
+      // Two months back is closed even on the 1st.
+      expect(
+        monthLockStatus(YearMonth(2026, 10), d(2026, 12, 1)),
+        MonthLockStatus.closed,
+      );
+    });
+
+    test('the reopened month shows as reopened only while it is past', () {
+      final today = d(2027, 2, 1);
+      expect(
+        monthLockStatus(nov, today, reopenedMonth: nov),
+        MonthLockStatus.reopened,
+      );
+      expect(
+        monthLockStatus(dec, today, reopenedMonth: nov),
+        MonthLockStatus.closed,
+      );
+      // Clock went back: a "reopened" grace or current month is just that.
+      expect(
+        monthLockStatus(nov, d(2026, 12, 3), reopenedMonth: nov),
+        MonthLockStatus.grace,
+      );
+      expect(
+        monthLockStatus(dec, d(2026, 12, 3), reopenedMonth: dec),
+        MonthLockStatus.current,
+      );
+    });
+
+    test('a later month (clock went back) counts as current', () {
+      expect(
+        monthLockStatus(YearMonth(2027, 1), d(2026, 12, 7)),
+        MonthLockStatus.current,
+      );
+    });
+  });
 }

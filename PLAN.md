@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-07) → target |
 |---|---|
-| Flutter project | Phases 1–6 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–7 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS deployment target | `13.0` → **15.0** |
@@ -100,6 +100,7 @@ All resolved. Details live in the spec; this is the index.
 | Design system | "tidy ledger": paper canvas, ink text, one ink-blue accent, hairlines; Onest (OFL) + Phosphor (MIT) bundled; radii 12/20/pill/8; 4-pt spacing; 120/180 ms motion; native platform behaviour; system numeric keyboard; proposal page shown (non-blocking) | #34, §7.4 |
 | Entry form & products | price prefill = chronologically last record; recent chips; name/SKU search; inline add/restore immediate; oversell warning as of the record date; Save → snackbar Undo, "Add another" keeps the sheet; undo of a save = delete; in-memory draft drops stale product/date; calendar date pickers with closed days disabled; profit % = (price − cost) ÷ price | #35, §4.7.14 |
 | Home, History, edit/delete | Home: profit caption, "Owed to me" on the current month only, today's records (past month: all, dated), all-time needs-checking banner → filtered History; History: search + type/product/**month**/needs-checking filters (wrapped chips), in-memory; tap → prefilled quick-add sheet with Delete; swipe → delete + Undo (a sale with its payments/returns); closed months untouchable; **UZS shown as whole so'm** (display-only rounding) | #36, **§4.7.15** |
+| Archive, month lock | Archive = every past month from the first record (or an earlier reopened month), newest first, cards (status + Profit, Net profit, Sales, Stock left) → Home's dashboard for that month; status line closed / "open until the 5th" / reopened; "Open month" (button + closed-record snackbar) → confirmation naming the month it closes; "Close month" banner, no confirmation; `TodayCubit` refreshes "today" at midnight and on resume | #37, **§4.7.16** |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -357,13 +358,25 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   `test/domain/records/record_feed_test.dart` (shared seed: `test/features/record_flow_utils.dart`).
   Tour: `integration_test/home_history_tour_test.dart` (fresh install; seeds last month through an adjustable clock).
 
-### Phase 7 — Archive + month lock ← **next**
+### Phase 7 — Archive + month lock ✅
 - 7.1 Archive: past-month cards (Sales, Profit, Net profit, Stock left) → read-only month dashboard + record list.
 - 7.2 Lock per §4.7.7: "Month closed" state; reopen with confirmation (warns later months may change); banner
   "Month open — Close" on the reopened month; only one reopened month.
 - **Verify:** lock boundaries via injected clock (5th vs 6th), reopen/close flows recorded.
+- *Done as:* pure `monthLockStatus` / `lastOpenDay` (`domain/rules/month_lock.dart`) and `archiveMonths` /
+  `earliestMonth` (`domain/reports/archive.dart`); `BookData.summaryOf` caches past-month summaries per snapshot.
+  Home's dashboard moved into `features/dashboard/presentation/month_dashboard.dart` (`MonthDashboard`: lock
+  control, banners, hero, panel, records; `home:` switches today's records + all-time "needs checking") and is reused
+  by `features/archive` (`ArchiveScreen` = `MonthCard` list, `ArchiveMonthScreen` at `/archive/:yyyymm`, History at
+  `/archive/history`). Lock actions in `month_lock_actions.dart` (status line, `reopenMonth` with confirmation,
+  `closeReopenedMonth`); the closed-record snackbar offers "Open month". New DS pieces: `MonthCard`, `MonthTitle`,
+  `MonthStatusLine`, `MonthSwitcher.status`, snackbar action. App-scoped `TodayCubit` (`lib/app/today/`): midnight
+  timer + `AppLifecycleListener.onResume`; Home, the Archive and record lists watch it. `PlaceholderScreen` removed.
+  Rules: spec §4.7.16 (#37). Tests: `test/features/archive/archive_flow_test.dart`, `test/app/today_cubit_test.dart`,
+  `test/app/book_data_test.dart`, `test/domain/reports/archive_test.dart`, lock status in
+  `test/domain/rules/month_lock_test.dart`. Tour: `integration_test/archive_tour_test.dart`.
 
-### Phase 8 — Expenses, Owed + reminders, Returns, Adjustments
+### Phase 8 — Expenses, Owed + reminders, Returns, Adjustments ← **next**
 - 8.1 Expenses list + add/edit/delete (Undo); categories editable (defaults: delivery, packaging, ads, marketplace
   fee, rent, other).
 - 8.2 Owed: grouped by customer (`name_key`-style normalization), amount, since when, due date, overdue highlight;
@@ -446,6 +459,9 @@ Ask only for these (short, when needed):
 | iOS launch screen is the template's white one → white flash before the first frame in dark mode | Replace with a token-coloured light/dark launch screen with the app icon in 11.4 |
 | Widget tests with the real Drift database run in the fake-async zone | Drive DB work with pumps (`test/app/app_test_utils.dart` `drive`), never `runAsync` (deadlocks on close) |
 | Uzbek `intl` data quirks | Verify in Phase 1.8; helper for capitalization |
+| The day changes while the app is open / suspended (month lock on the 6th, a new month) | `TodayCubit`: timer at local midnight + refresh on resume; writes re-check the lock with the clock anyway |
+| Widget tests: `await cubit.close()` can hang in the fake-async zone after a test listened to the cubit's stream | Assert on `cubit.state` instead of subscribing (see `test/app/today_cubit_test.dart`) |
+| `tester.pageBack()` looks for an English "Back" tooltip | Tap `find.byType(BackButton)` in uz/ru tests |
 
 ---
 
@@ -466,6 +482,7 @@ xcrun simctl io $SIM recordVideo flow.mov           # Ctrl+C to stop
 xcrun simctl uninstall $SIM com.altzet.sotuvdaftari # fresh data for a tour
 tool/sim_tour.sh integration_test/quick_add_tour_test.dart OUT   # shell, products, quick add (uz/ru, light/dark, 1.3×)
 tool/sim_tour.sh integration_test/home_history_tour_test.dart OUT  # Home, History, edit/delete + Undo (seeds last month)
+tool/sim_tour.sh integration_test/archive_tour_test.dart OUT  # Archive, reopen/close, lock boundary 5th/6th (seeds 2 past months)
 
 # Android — only in the pre-release pass (Phase 11.1)
 flutter emulators --launch Pixel_7a

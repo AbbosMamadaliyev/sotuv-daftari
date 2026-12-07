@@ -461,13 +461,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reasonOther => 'другое';
 
   @override
-  String get comingSoonTitle => 'Скоро';
-
-  @override
-  String get comingSoonBody =>
-      'Этот раздел появится в одном из следующих обновлений.';
-
-  @override
   String get homeProfitCaption => 'Продажи минус себестоимость проданного';
 
   @override
@@ -588,4 +581,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get categoryOther => 'Другое';
+
+  @override
+  String monthOpenUntil(String date) {
+    return 'Открыт до $date';
+  }
+
+  @override
+  String get monthReopenedStatus => 'Открыт для изменений';
+
+  @override
+  String get monthReopenedBanner =>
+      'Месяц открыт для изменений. Закройте его, когда закончите.';
+
+  @override
+  String get closeMonthAction => 'Закрыть месяц';
+
+  @override
+  String reopenMonthClosesOther(String month) {
+    return '$month снова закроется.';
+  }
+
+  @override
+  String get archiveEmptyTitle => 'Прошлых месяцев пока нет';
+
+  @override
+  String get archiveEmptyBody =>
+      'Когда месяц закончится, его итоги останутся здесь.';
 }

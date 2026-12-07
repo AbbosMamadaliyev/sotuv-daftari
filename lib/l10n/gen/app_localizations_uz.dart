@@ -453,13 +453,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get reasonOther => 'boshqa';
 
   @override
-  String get comingSoonTitle => 'Tez orada';
-
-  @override
-  String get comingSoonBody =>
-      'Bu boʻlim keyingi yangilanishlardan birida qoʻshiladi.';
-
-  @override
   String get homeProfitCaption => 'Sotuvdan sotilgan tovar tannarxi ayirilgan';
 
   @override
@@ -582,4 +575,31 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get categoryOther => 'Boshqa';
+
+  @override
+  String monthOpenUntil(String date) {
+    return '${date}gacha ochiq';
+  }
+
+  @override
+  String get monthReopenedStatus => 'Oʻzgartirish uchun ochiq';
+
+  @override
+  String get monthReopenedBanner =>
+      'Bu oy oʻzgartirish uchun ochilgan. Ishingiz tugagach, yoping.';
+
+  @override
+  String get closeMonthAction => 'Oyni yopish';
+
+  @override
+  String reopenMonthClosesOther(String month) {
+    return '$month yana yopiladi.';
+  }
+
+  @override
+  String get archiveEmptyTitle => 'Oʻtgan oylar hali yoʻq';
+
+  @override
+  String get archiveEmptyBody =>
+      'Oy tugagach, uning hisobi shu yerda saqlanadi.';
 }

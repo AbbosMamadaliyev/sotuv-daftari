@@ -621,14 +621,6 @@
   "@reasonOther": {
     "description": "Adjustment reason."
   },
-  "comingSoonTitle": "Coming soon",
-  "@comingSoonTitle": {
-    "description": "Temporary tab placeholder (development builds)."
-  },
-  "comingSoonBody": "This section arrives in one of the next updates.",
-  "@comingSoonBody": {
-    "description": "Temporary tab placeholder (development builds)."
-  },
   "homeProfitCaption": "Sales minus the cost of the goods sold",
   "@homeProfitCaption": {
     "description": "Under the hero Profit on Home: why profit is not sales − purchases (spec §4.3)."
@@ -797,5 +789,43 @@
   "categoryOther": "Other",
   "@categoryOther": {
     "description": "Default expense category."
+  },
+  "monthOpenUntil": "Open until {date}",
+  "@monthOpenUntil": {
+    "description": "Status of a past month still in its grace days (late entries allowed); date is a day like \"5 dekabr\" (uz) / \"5 декабря\" (ru).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReopenedStatus": "Open for changes",
+  "@monthReopenedStatus": {
+    "description": "Status of a past month the user reopened."
+  },
+  "monthReopenedBanner": "You opened this month for changes. Close it when you're done.",
+  "@monthReopenedBanner": {
+    "description": "Banner on the dashboard of a reopened month."
+  },
+  "closeMonthAction": "Close month",
+  "@closeMonthAction": {
+    "description": "Banner action: lock the reopened month again."
+  },
+  "reopenMonthClosesOther": "{month} will be closed again.",
+  "@reopenMonthClosesOther": {
+    "description": "Added to the reopen confirmation when another month is open; month is the capitalized month title.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveEmptyTitle": "No past months yet",
+  "@archiveEmptyTitle": {
+    "description": "Archive tab without past months."
+  },
+  "archiveEmptyBody": "When a month ends, its numbers stay here.",
+  "@archiveEmptyBody": {
+    "description": "Archive tab without past months."
   }
 }

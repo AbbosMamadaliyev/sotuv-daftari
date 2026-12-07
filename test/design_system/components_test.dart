@@ -236,6 +236,81 @@ void main() {
       expect(back, 1);
       expect(find.text('Oy yopilgan'), findsOneWidget);
     });
+
+    testWidgets('an open month shows its status; closed wins', (tester) async {
+      await pumpDs(
+        tester,
+        const MonthSwitcher(
+          title: 'Noyabr 2026',
+          onPrevious: null,
+          onNext: null,
+          status: '5 dekabrgacha ochiq',
+          statusIcon: AppIcons.unlocked,
+        ),
+      );
+      expect(find.text('5 dekabrgacha ochiq'), findsOneWidget);
+      expect(find.byIcon(AppIcons.unlocked), findsOneWidget);
+
+      await pumpDs(
+        tester,
+        const MonthSwitcher(
+          title: 'Noyabr 2026',
+          onPrevious: null,
+          onNext: null,
+          closed: true,
+          status: '5 dekabrgacha ochiq',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Oy yopilgan'), findsOneWidget);
+      expect(find.text('5 dekabrgacha ochiq'), findsNothing);
+      expect(find.byIcon(AppIcons.locked), findsOneWidget);
+    });
+  });
+
+  group('MonthCard', () {
+    testWidgets('one button with its title, status and figures', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      var taps = 0;
+      await pumpDs(
+        tester,
+        MonthCard(
+          title: 'Noyabr 2026',
+          status: 'Oy yopilgan',
+          statusIcon: AppIcons.locked,
+          onTap: () => taps++,
+          rows: const [
+            [
+              StatTile(label: 'Foyda', value: '10 000'),
+              StatTile(label: 'Sof foyda', value: '−2 000'),
+            ],
+            [StatTile(label: 'Sotuv', value: '30 000')],
+          ],
+        ),
+      );
+      expect(find.byIcon(AppIcons.forward), findsOneWidget);
+      await tester.tap(find.text('Sotuv'));
+      expect(taps, 1);
+
+      final node = tester.getSemantics(find.text('Noyabr 2026'));
+      expect(node, isSemantics(isButton: true, hasTapAction: true));
+      final label = node.getSemanticsData().label;
+      for (final part in [
+        'Noyabr 2026',
+        'Oy yopilgan',
+        'Foyda',
+        '10 000',
+        'Sof foyda',
+        '−2 000',
+        'Sotuv',
+        '30 000',
+      ]) {
+        expect(label, contains(part));
+      }
+      semantics.dispose();
+    });
   });
 
   group('HeroNumber', () {

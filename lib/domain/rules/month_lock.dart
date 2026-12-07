@@ -5,6 +5,13 @@ import 'package:sotuv_daftari/core/date/year_month.dart';
 /// (spec §4.7.7).
 const int lockGraceDays = 5;
 
+/// The last day [month] takes records without being reopened: the
+/// [lockGraceDays]th of the next month. It locks the day after.
+CalendarDate lastOpenDay(YearMonth month) {
+  final next = month.next;
+  return CalendarDate(next.year, next.month, lockGraceDays);
+}
+
 /// A month locks automatically after the [lockGraceDays]th day of the next
 /// month, unless it is the one [reopenedMonth].
 bool isMonthLocked(
@@ -13,9 +20,7 @@ bool isMonthLocked(
   YearMonth? reopenedMonth,
 }) {
   if (month == reopenedMonth) return false;
-  final next = month.next;
-  final graceEnd = CalendarDate(next.year, next.month, lockGraceDays);
-  return today.isAfter(graceEnd);
+  return today.isAfter(lastOpenDay(month));
 }
 
 /// Records dated [date] are read-only.
@@ -42,3 +47,30 @@ bool canReopen(
   CalendarDate today, {
   YearMonth? reopenedMonth,
 }) => isMonthLocked(month, today, reopenedMonth: reopenedMonth);
+
+/// How a month's lock looks to the user (spec §4.7.7).
+enum MonthLockStatus {
+  /// Today's month (or a later one, if the device clock went back).
+  current,
+
+  /// A past month inside its grace days: open until [lastOpenDay].
+  grace,
+
+  /// Locked automatically; it can be reopened with a confirmation.
+  closed,
+
+  /// A locked month the user reopened; open until they close it again.
+  reopened,
+}
+
+MonthLockStatus monthLockStatus(
+  YearMonth month,
+  CalendarDate today, {
+  YearMonth? reopenedMonth,
+}) {
+  if (!month.isBefore(today.yearMonth)) return MonthLockStatus.current;
+  if (!isMonthLocked(month, today)) return MonthLockStatus.grace;
+  return month == reopenedMonth
+      ? MonthLockStatus.reopened
+      : MonthLockStatus.closed;
+}

@@ -14,6 +14,13 @@ abstract final class AppRoutes {
   static String history({YearMonth? month, bool needsReview = false}) =>
       _withFilter('/history', month: month, needsReview: needsReview);
 
+  /// A past month's dashboard in the Archive tab (`/archive/202611`).
+  static String archiveMonth(YearMonth month) => '$archive/${month.key}';
+
+  /// History opened from an Archive month (stays in the Archive tab).
+  static String archiveHistory({YearMonth? month, bool needsReview = false}) =>
+      _withFilter('$archive/history', month: month, needsReview: needsReview);
+
   /// History opened from the More tab.
   static const String moreHistory = '$more/history';
 

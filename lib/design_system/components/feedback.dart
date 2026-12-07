@@ -207,11 +207,25 @@ void showUndoSnackBarOn(
     );
 }
 
-/// A plain message snackbar (a refused action, a closed month).
-void showMessageSnackBarOn(ScaffoldMessengerState messenger, String message) {
+/// A plain message snackbar (a refused action, a closed month), with an
+/// optional action ("Open month").
+void showMessageSnackBarOn(
+  ScaffoldMessengerState messenger,
+  String message, {
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
   messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        persist: false,
+        action: actionLabel == null || onAction == null
+            ? null
+            : SnackBarAction(label: actionLabel, onPressed: onAction),
+      ),
+    );
 }
 
 /// Platform confirmation dialog (Cupertino alert on iOS, Material on

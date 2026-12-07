@@ -5,6 +5,7 @@ import 'package:sotuv_daftari/app/di.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/entities/drafts.dart';
 import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
+import 'package:sotuv_daftari/features/archive/presentation/archive_screen.dart';
 import 'package:sotuv_daftari/features/products/presentation/product_detail_screen.dart';
 import 'package:sotuv_daftari/features/records/presentation/history_screen.dart';
 
@@ -56,10 +57,11 @@ void main() {
     await settleApp(tester);
     expect(find.byType(ProductDetailScreen), findsOneWidget);
 
-    // Archive is a placeholder until Phase 7; More opens History.
+    // Archive: no past months yet; More opens History.
     await tester.tap(find.text('Arxiv'));
     await settleApp(tester);
-    expect(find.text('Tez orada'), findsOneWidget);
+    expect(find.byType(ArchiveScreen), findsOneWidget);
+    expect(find.text('Oʻtgan oylar hali yoʻq'), findsOneWidget);
     await tester.tap(find.text('Boshqa'));
     await settleApp(tester);
     await tester.tap(find.widgetWithText(AppListRow, 'Tarix'));

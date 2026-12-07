@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:sotuv_daftari/core/date/year_month.dart';
 import 'package:sotuv_daftari/core/format/month_title.dart';
 import 'package:sotuv_daftari/core/money/money.dart';
@@ -208,6 +209,44 @@ List<Widget> _data(BuildContext context) {
         onPrevious: () {},
         onNext: () {},
         closed: true,
+      ),
+    ),
+    _Pad(
+      MonthSwitcher(
+        title: november,
+        onPrevious: () {},
+        onNext: () {},
+        status: l10n.monthOpenUntil(
+          DateFormat('d MMMM', l10n.localeName).format(DateTime(2026, 12, 5)),
+        ),
+        statusIcon: AppIcons.date,
+      ),
+    ),
+    const CatalogTitle('Month card'),
+    _Pad(
+      MonthCard(
+        title: november,
+        status: l10n.monthClosed,
+        statusIcon: AppIcons.locked,
+        onTap: () {},
+        rows: [
+          [
+            StatTile(label: l10n.statProfit, value: _n(context, 12450000)),
+            StatTile(
+              label: l10n.statNetProfit,
+              value: _n(context, -320000),
+              tone: AmountTone.negative,
+            ),
+          ],
+          [
+            StatTile(label: l10n.statSales, value: _n(context, 38200000)),
+            StatTile(
+              label: l10n.statStockLeft,
+              value: _n(context, 19800000),
+              detail: l10n.piecesCount('214'),
+            ),
+          ],
+        ],
       ),
     ),
     const CatalogTitle('Hero number'),

@@ -892,18 +892,6 @@ abstract class AppLocalizations {
   /// **'other'**
   String get reasonOther;
 
-  /// Temporary tab placeholder (development builds).
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoonTitle;
-
-  /// Temporary tab placeholder (development builds).
-  ///
-  /// In en, this message translates to:
-  /// **'This section arrives in one of the next updates.'**
-  String get comingSoonBody;
-
   /// Under the hero Profit on Home: why profit is not sales − purchases (spec §4.3).
   ///
   /// In en, this message translates to:
@@ -1119,6 +1107,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get categoryOther;
+
+  /// Status of a past month still in its grace days (late entries allowed); date is a day like "5 dekabr" (uz) / "5 декабря" (ru).
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {date}'**
+  String monthOpenUntil(String date);
+
+  /// Status of a past month the user reopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Open for changes'**
+  String get monthReopenedStatus;
+
+  /// Banner on the dashboard of a reopened month.
+  ///
+  /// In en, this message translates to:
+  /// **'You opened this month for changes. Close it when you\'re done.'**
+  String get monthReopenedBanner;
+
+  /// Banner action: lock the reopened month again.
+  ///
+  /// In en, this message translates to:
+  /// **'Close month'**
+  String get closeMonthAction;
+
+  /// Added to the reopen confirmation when another month is open; month is the capitalized month title.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} will be closed again.'**
+  String reopenMonthClosesOther(String month);
+
+  /// Archive tab without past months.
+  ///
+  /// In en, this message translates to:
+  /// **'No past months yet'**
+  String get archiveEmptyTitle;
+
+  /// Archive tab without past months.
+  ///
+  /// In en, this message translates to:
+  /// **'When a month ends, its numbers stay here.'**
+  String get archiveEmptyBody;
 }
 
 class _AppLocalizationsDelegate

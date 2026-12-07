@@ -5,10 +5,11 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 7 — Archive + month lock** (`PLAN.md` §7): the Archive tab (past-month cards: Sales, Profit, Net profit,
-Stock left → the read-only month dashboard + its records, reusing Home's month view and `RecordSliverList`), and the
-lock flows per spec §4.7.7: "Month closed" state, reopen with confirmation (later months may change), the "Month open
-— Close" banner, one reopened month at a time. Verify lock boundaries (5th vs 6th) with an injected clock.
+**Phase 8 — Expenses, Owed + reminders, Returns, Adjustments** (`PLAN.md` §7): expenses list + add/edit/delete with
+Undo and editable categories; Owed grouped by customer with per-sale and lump-sum payments; due-date reminders
+(`flutter_local_notifications` + `timezone` + `flutter_timezone`, permission asked on the first due date); returns from
+a sale; stock adjustments from product detail; the quick-add "More" link (Expense / Owed payment / Return); edit forms
+for the record types that aren't tappable yet.
 
 ## Status
 
@@ -21,12 +22,70 @@ lock flows per spec §4.7.7: "Month closed" state, reopen with confirmation (lat
 | 4 | Design system | ✅ done 2026-12-07 |
 | 5 | Shell, Products, Quick add | ✅ done 2026-12-07 |
 | 6 | Home + History + edit/undo | ✅ done 2026-12-07 |
-| 7 | Archive + month lock | ⏭ next |
-| 8 | Expenses, Owed + reminders, Returns, Adjustments | ⏳ |
+| 7 | Archive + month lock | ✅ done 2026-12-07 |
+| 8 | Expenses, Owed + reminders, Returns, Adjustments | ⏭ next |
 | 9 | Backup/restore, CSV | ⏳ |
 | 10 | Onboarding, Settings, empty states | ⏳ |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 7 — Archive + month lock (2026-12-07)
+
+**Done**
+- Domain (pure, tested): `monthLockStatus` (current / grace / closed / reopened) and `lastOpenDay` in
+  `domain/rules/month_lock.dart`; `archiveMonths` / `earliestMonth` in `domain/reports/archive.dart` (first record
+  month or an earlier reopened month → last month, newest first, empty months included).
+- `BookData.summaryOf(month, today)`: past-month summaries computed once per snapshot (Archive cards build lazily).
+- Home's dashboard extracted into `MonthDashboard` (lock control, banners, hero, panel, records) and reused by the
+  Archive. Home's ‹ › now also reaches an earlier reopened month.
+- Archive tab (`features/archive`): `MonthCard` list (title + lock status, Profit | Net profit, Sales | Stock left
+  with pieces) → `ArchiveMonthScreen` (`/archive/:yyyymm`) = the same dashboard with all of the month's records;
+  "See all" → History inside the Archive tab (`/archive/history`); empty state; broken link → "not found".
+- Month lock UI: status line under the month title — "Month closed" (lock), "Open until 5 December" (calendar, grace
+  days), "Open for changes" (reopened). Closed month: "Open month" text button; the closed-record snackbar has the
+  same action. Confirmation names the month that closes when another one is open. Reopened month: banner "You opened
+  this month for changes…" + "Close month" (no confirmation). The slot eases between states (`AnimatedSize`, 180 ms,
+  off with reduce-motion).
+- `TodayCubit` (app-scoped): re-reads the date at local midnight and on app resume (`AppLifecycleListener`); Home,
+  the Archive and record lists watch it, so a month that locks on the 6th shows as closed without a restart.
+- DS: `MonthCard`, `MonthTitle`, `MonthStatusLine`, `MonthSwitcher.status/statusIcon`, `StatPanel` grid shared,
+  `showMessageSnackBarOn(actionLabel:, onAction:)`; catalog + `data` goldens updated (reviewed). `AppFormat.dayMonth`.
+- `SettingsRepository` provided to the tree; placeholder tab screen and its two ARB keys removed; 7 new ARB keys.
+- Decisions #37 (spec §4.7.16, §13, changelog; `PLAN.md` §1, §3, §7, §9, §10).
+
+**Verified**
+- Quality gate: format clean, analyze 0 issues, **397 tests green** (+1 perf skipped). Coverage: `lib/domain`
+  98.6 % (`rules` 100 %), `lib/data/repositories` 100 %, `lib/features` 89.3 % (`archive` 100 %, `dashboard`
+  97.4 %), `lib/app/today` 100 %, `lib/design_system` 90.5 %.
+- Tests: lock status at the boundaries (5th grace / 6th closed, year change, reopened, clock went back); archive
+  months (gaps, reopened month before the first record, future records); `summaryOf` = `summarizeMonth`, cached per
+  book and kept by `withSettings`; `TodayCubit` midnight timer + refresh on resume; `MonthCard` is one button node
+  with every figure; MonthSwitcher status. Flows through the real app (9): Archive numbers = `summarizeMonth` + by
+  hand → month page (read-only, "See all" → filtered History in the Archive tab); reopen (Cancel keeps it closed →
+  confirm → banner → edit a November sale → Archive card says "open" → Close → read-only); reopening November
+  closes October and the dialog says so (October, without records, leaves the Archive); closed-record snackbar →
+  "Open month"; **lock boundary with an injected clock: 23:59 on the 5th open, the midnight timer → closed on the
+  6th**; resume after two days → closed; ru 1.3× dark; broken link.
+- **Bugs found and fixed:** the "open until" calendar vs lock icons looked alike at 16 px (grace now uses a calendar);
+  the content under the lock control jumped when "Open month" became the banner (now eased); a reopened month
+  whose records were all deleted would have dropped out of the Archive and could never be closed (always listed now).
+- **Simulator (iPhone 17 Pro Max, debug, fresh install):** 26 screenshots + recording
+  (`integration_test/archive_tour_test.dart`) — empty Archive, two past months, closed month page + records, closed-
+  record snackbar with "Open month", Cupertino confirmation, reopened banner, edit sheet on a reopened month's sale,
+  Archive card "open", reopening the other month (dialog names the one that closes), close again, Home last month;
+  clock set to the 5th (Home + Archive "5 dekabrgacha ochiq") and the 6th ("Oy yopilgan") via app resume; then
+  uz dark, ru dark 1.3×, ru light 1.3×. Frame-by-frame: card push/pop and the dialogs animate; long names wrap,
+  ru 1.3× fits. The lock slot's height change is eased (widget test: 12 in-between frames over 180 ms), but in the
+  debug build the frame right after "Open month" is confirmed arrives ~100 ms late (dialog close + new snapshot), so
+  the recording shows most of the move in one frame — re-measure in release (11.3).
+
+**Not verified / waiting**
+- The midnight timer on a real device left open overnight (covered by widget tests with an injected clock and by
+  resume on the simulator).
+- Android (Phase 11.1). Owner: a look at the Uzbek wording "5 dekabrgacha ochiq", "Oyni ochish / Oyni yopish"
+  (non-blocking, 11.6).
 
 ---
 

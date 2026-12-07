@@ -457,13 +457,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonOther => 'other';
 
   @override
-  String get comingSoonTitle => 'Coming soon';
-
-  @override
-  String get comingSoonBody =>
-      'This section arrives in one of the next updates.';
-
-  @override
   String get homeProfitCaption => 'Sales minus the cost of the goods sold';
 
   @override
@@ -585,4 +578,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryOther => 'Other';
+
+  @override
+  String monthOpenUntil(String date) {
+    return 'Open until $date';
+  }
+
+  @override
+  String get monthReopenedStatus => 'Open for changes';
+
+  @override
+  String get monthReopenedBanner =>
+      'You opened this month for changes. Close it when you\'re done.';
+
+  @override
+  String get closeMonthAction => 'Close month';
+
+  @override
+  String reopenMonthClosesOther(String month) {
+    return '$month will be closed again.';
+  }
+
+  @override
+  String get archiveEmptyTitle => 'No past months yet';
+
+  @override
+  String get archiveEmptyBody => 'When a month ends, its numbers stay here.';
 }

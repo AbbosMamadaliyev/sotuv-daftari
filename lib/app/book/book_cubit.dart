@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sotuv_daftari/core/date/calendar_date.dart';
+import 'package:sotuv_daftari/core/date/year_month.dart';
 import 'package:sotuv_daftari/domain/catalog/catalog_index.dart';
 import 'package:sotuv_daftari/domain/entities/app_settings.dart';
 import 'package:sotuv_daftari/domain/entities/book.dart';
 import 'package:sotuv_daftari/domain/entities/currency.dart';
 import 'package:sotuv_daftari/domain/ledger/ledger.dart';
 import 'package:sotuv_daftari/domain/records/record_feed.dart';
+import 'package:sotuv_daftari/domain/reports/month_summary.dart';
 import 'package:sotuv_daftari/domain/repositories/book_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/settings_repository.dart';
 
@@ -24,7 +27,8 @@ final class BookData {
         adjustments: book.adjustments,
       ),
       catalog = CatalogIndex.build(book),
-      _records = _Lazy();
+      _records = _Lazy(),
+      _summaries = {};
 
   BookData._(
     this.book,
@@ -32,6 +36,7 @@ final class BookData {
     this.ledger,
     this.catalog,
     this._records,
+    this._summaries,
   );
 
   final Book book;
@@ -40,8 +45,29 @@ final class BookData {
   final CatalogIndex catalog;
   final _Lazy<RecordFeed> _records;
 
+  /// Summaries of past months, computed on first use (Archive cards, Home).
+  final Map<YearMonth, MonthSummary> _summaries;
+
   /// Every dated record, newest first — built on first use (Home, History).
   RecordFeed get records => _records.value ??= RecordFeed.build(book, ledger);
+
+  /// The numbers of [month] (spec §4.3). A past month's summary doesn't
+  /// depend on [today], so it is computed once per book; the current month's
+  /// stock is "as of today" and is computed each time.
+  MonthSummary summaryOf(YearMonth month, CalendarDate today) {
+    MonthSummary compute() => summarizeMonth(
+      month: month,
+      today: today,
+      ledger: ledger,
+      sales: book.sales,
+      purchases: book.purchases,
+      returns: book.returns,
+      adjustments: book.adjustments,
+      expenses: book.expenses,
+    );
+    if (!month.isBefore(today.yearMonth)) return compute();
+    return _summaries[month] ??= compute();
+  }
 
   /// The app currency (falls back to UZS for an unknown stored code).
   AppCurrency get currency =>
@@ -49,7 +75,7 @@ final class BookData {
 
   /// Same book, new settings: the ledger is reused.
   BookData withSettings(AppSettings settings) =>
-      BookData._(book, settings, ledger, catalog, _records);
+      BookData._(book, settings, ledger, catalog, _records, _summaries);
 }
 
 /// A value computed once and shared by the [BookData] copies of one book.

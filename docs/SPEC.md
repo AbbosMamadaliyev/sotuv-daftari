@@ -267,7 +267,7 @@ everywhere in history.
       "Delete product" (Undo). Edit: name, code (SKU), low-stock threshold (empty = no alert, 0 allowed). Duplicate names
       are explained while typing; an archived name offers "Restore".
     - The quick-add "More" link to Expense / Owed payment / Return appears with those forms (Phase 8) — no dead links
-      before that; the Archive and More tabs show a temporary placeholder until their phases.
+      before that; the Archive tab was a temporary placeholder until Phase 7 (§4.7.16), More lists what exists so far.
 
 15. **Home, History, edit and delete (✅ decided 2026-12-07 while building Home and History, #36):**
     - **Home:** ‹ month › (months before the first record and after the current one can't be reached; a past month
@@ -295,6 +295,31 @@ everywhere in history.
       change." Returns, adjustments, payments and expenses have no edit form until Phase 8 (not tappable; deletable).
     - The product detail page uses the same record list (tap to edit, swipe to delete). The More tab lists History
       (more items arrive with their phases). Expense category names are localized (a user-renamed one shows as typed).
+
+16. **Archive and the month lock (✅ decided 2026-12-07 while building the Archive, #37):**
+    - **Archive** lists every past month, newest first: from the month of the first record (or the reopened month, if
+      that is earlier) to last month. Months without records in between are listed too (their stock carried over);
+      the current month lives on Home only. No past months yet → "No past months yet. When a month ends, its numbers
+      stay here."
+    - **A month card** shows the month's title and lock status, then Profit | Net profit and Sales | Stock left (value
+      and pieces); negative amounts in the loss colour with "−". The whole card is one button (one screen-reader
+      node) and opens the **month dashboard** — the same layout as Home: lock state, hero Profit, numbers (no
+      "Owed to me": it is an all-time "now" number), the month's own "N sales need checking", and all of its records
+      under date headers; "See all" opens History filtered to the month inside the Archive tab.
+    - **Status line** under the month title (Home's ‹ month ›, the Archive card and the month page): "Month closed"
+      (lock icon), "Open until 5 December" while the month is inside its grace days, "Open for changes" when
+      reopened; nothing for the current month.
+    - **Reopening:** a closed month shows a small "Open month" button under its title; tapping a closed record says
+      "This month is closed…" with the same "Open month" action. Both ask for confirmation: "Open November 2026 for
+      changes?" — "Numbers of the months after it may change." and, when another month is open, "October 2026 will be
+      closed again." (one confirmation covers both, §4.7.12).
+    - **Closing:** the reopened month shows a banner "You opened this month for changes. Close it when you're done."
+      with "Close month", which closes it at once — no confirmation (nothing is lost and it can be reopened any time).
+    - A reopened month stays in the Archive even if all of its records were deleted since, so it can always be
+      closed; a month without records before the first record leaves the Archive once it is closed again.
+    - **The date moves on by itself:** screens refresh "today" at local midnight and whenever the app comes back to
+      the foreground, so a new month starts on Home and a month that just locked (the 6th) shows as closed without a
+      restart. Writes never rely on this — the database re-checks the lock with the clock (§4.7.13).
 
 ---
 
@@ -548,6 +573,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 34 | Design system | "Tidy ledger": warm paper canvas, ink text, **one accent (ink blue)**, hairlines instead of shadows (shadows only on overlays); green/red only for profit/loss and always with a sign or icon. Palette light/dark, all text ≥ 4.5:1 and input outlines ≥ 3:1 (enforced by a test). Font **Onest** (OFL; static 400/500/600/700, subset to Latin + Cyrillic + punctuation/currency, covers `ʻ`/`ʼ`, `−`, ₽ ₸ ₺ €), tabular figures for money. Icons **Phosphor 2.1** (MIT; regular, fill only for the selected bottom-bar item). Radii: 12 controls/panels, 20 overlays, pill chips, 8 small marks. Spacing 4-pt (2…48), gutter 16. Motion 120/180 ms, off with reduce-motion. Platform behaviour native (Cupertino transitions + alert on iOS, predictive back + ripple on Android). System numeric keyboard (no custom keypad). Quantity + price sit side by side and stack when the screen is too narrow for the text size. App-icon concept: ink-blue square with a notebook page (final assets in Phase 11). Proposal page shared with the owner (non-blocking) (assistant, 2026-12-07) |
 | 35 | Entry form and products | Price prefill from the chronologically last record; recent chips; name/SKU search; inline add/restore is immediate; oversell warning as of the record date; Save → snackbar Undo, "Add another" keeps the sheet open; undo of a save = delete (refused only if the month closed meanwhile); in-memory draft drops stale product/date; calendar date pickers with closed days disabled; products list/detail numbers incl. profit % = (price − cost) ÷ price — see **§4.7.14** (assistant, 2026-12-07) |
 | 36 | Home, History, edit/delete | Home: profit caption, "Owed to me" on the current month only, today's records (past month: all, with dates), all-time "needs checking" banner → filtered History; History: search + type/product/**month**/needs-checking filters (wrapped chips), in-memory filtering; tap → the prefilled quick-add sheet with Delete; swipe → delete with Undo (a sale with its payments/returns); closed months untouchable; **UZS amounts display as whole so'm** (rounded for display only) — see **§4.7.15** (assistant, 2026-12-07) |
+| 37 | Archive and month lock | Archive lists every past month from the first record (or an earlier reopened month) to last month, newest first, empty months included; card = title + lock status + Profit, Net profit, Sales, Stock left → the same dashboard as Home with the month's records; status line "Month closed" / "Open until 5 December" (grace days) / "Open for changes"; "Open month" button on a closed month and on the closed-record message → confirmation (names the other open month that closes); reopened month → banner with "Close month", no confirmation; "today" refreshes at midnight and on app resume — see **§4.7.16** (assistant, 2026-12-07) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -655,3 +681,7 @@ and bug fixes — as long as they don't touch the items above.
   numbers, History search and filters (a month instead of a free date range; wrapped filter chips), editing in the
   quick-add sheet, swipe-to-delete with Undo (a sale with its payments and returns), closed months untouchable. Money
   display fixed to match §4.6: UZS shows whole so'm (average costs are rounded for display only).
+- 2026-12-07 — Archive and month lock built (Phase 7). Rules recorded as §4.7.16 (#37): Archive month list and cards,
+  the month dashboard reused from Home, status lines (closed / open until the 5th / reopened), "Open month" with a
+  confirmation that names the other month it closes, "Close month" without confirmation, and screens that move on to
+  a new day at midnight and on app resume.

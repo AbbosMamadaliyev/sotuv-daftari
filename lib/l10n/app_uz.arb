@@ -132,8 +132,6 @@
   "reasonLost": "yoʻqolgan",
   "reasonGift": "sovgʻa",
   "reasonOther": "boshqa",
-  "comingSoonTitle": "Tez orada",
-  "comingSoonBody": "Bu boʻlim keyingi yangilanishlardan birida qoʻshiladi.",
   "homeProfitCaption": "Sotuvdan sotilgan tovar tannarxi ayirilgan",
   "homeProfitCaptionCorrections": "Sotuv − tannarx, qoldiq tuzatishlari bilan: {amount}",
   "statSalesReturns": "Qaytarilgan: {amount}",
@@ -169,5 +167,12 @@
   "categoryAds": "Reklama",
   "categoryMarketplaceFee": "Marketpleys komissiyasi",
   "categoryRent": "Ijara",
-  "categoryOther": "Boshqa"
+  "categoryOther": "Boshqa",
+  "monthOpenUntil": "{date}gacha ochiq",
+  "monthReopenedStatus": "Oʻzgartirish uchun ochiq",
+  "monthReopenedBanner": "Bu oy oʻzgartirish uchun ochilgan. Ishingiz tugagach, yoping.",
+  "closeMonthAction": "Oyni yopish",
+  "reopenMonthClosesOther": "{month} yana yopiladi.",
+  "archiveEmptyTitle": "Oʻtgan oylar hali yoʻq",
+  "archiveEmptyBody": "Oy tugagach, uning hisobi shu yerda saqlanadi."
 }

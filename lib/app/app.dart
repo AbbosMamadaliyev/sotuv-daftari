@@ -6,10 +6,12 @@ import 'package:sotuv_daftari/app/dev/dev_appearance.dart';
 import 'package:sotuv_daftari/app/di.dart';
 import 'package:sotuv_daftari/app/locale_resolution.dart';
 import 'package:sotuv_daftari/app/router.dart';
+import 'package:sotuv_daftari/app/today/today_cubit.dart';
 import 'package:sotuv_daftari/core/clock.dart';
 import 'package:sotuv_daftari/design_system/theme/app_theme.dart';
 import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/record_repositories.dart';
+import 'package:sotuv_daftari/domain/repositories/settings_repository.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_cubit.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_actions.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
@@ -28,6 +30,10 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late final GoRouter _router = createRouter();
   late final BookCubit _book = BookCubit(books: getIt(), settings: getIt());
+
+  /// Today's date for screens; catches up when the app comes back.
+  late final TodayCubit _today = TodayCubit(widget.clock);
+  late final AppLifecycleListener _lifecycle;
 
   /// App-scoped so the quick-add draft survives dismissing the sheet.
   late final QuickAddCubit _quickAdd = QuickAddCubit(
@@ -49,10 +55,18 @@ class _AppState extends State<App> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _today.refresh);
+  }
+
+  @override
   void dispose() {
+    _lifecycle.dispose();
     _router.dispose();
     _quickAdd.close();
     _book.close();
+    _today.close();
     super.dispose();
   }
 
@@ -64,11 +78,13 @@ class _AppState extends State<App> {
         RepositoryProvider<ProductRepository>.value(value: getIt()),
         RepositoryProvider<SaleRepository>.value(value: getIt()),
         RepositoryProvider<PurchaseRepository>.value(value: getIt()),
+        RepositoryProvider<SettingsRepository>.value(value: getIt()),
         RepositoryProvider<RecordActions>.value(value: _recordActions),
       ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider.value(value: _book),
+          BlocProvider.value(value: _today),
           BlocProvider.value(value: _quickAdd),
         ],
         child: ValueListenableBuilder<DevAppearance>(

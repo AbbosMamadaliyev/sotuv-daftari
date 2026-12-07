@@ -200,42 +200,173 @@ class StatPanel extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: AppRadii.controlBorder,
-        child: Column(
-          children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) const Divider(),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var j = 0; j < rows[i].length; j++) ...[
-                      if (j > 0)
-                        VerticalDivider(
-                          width: AppSizes.hairline,
-                          thickness: AppSizes.hairline,
-                          color: c.border,
+        child: _TileGrid(rows: rows),
+      ),
+    );
+  }
+}
+
+/// Rows of one or two [StatTile]s with hairlines between them.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid({required this.rows});
+
+  final List<List<StatTile>> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) const Divider(),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var j = 0; j < rows[i].length; j++) ...[
+                  if (j > 0)
+                    VerticalDivider(
+                      width: AppSizes.hairline,
+                      thickness: AppSizes.hairline,
+                      color: c.border,
+                    ),
+                  Expanded(child: rows[i][j]),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A past month in the Archive: its title and lock status, then its figures
+/// as in a [StatPanel]. The whole card is one button that opens the month.
+class MonthCard extends StatelessWidget {
+  const MonthCard({
+    required this.title,
+    required this.rows,
+    required this.onTap,
+    this.status,
+    this.statusIcon,
+    super.key,
+  });
+
+  final String title;
+
+  /// "Month closed", "Open until 5 December", …
+  final String? status;
+  final IconData? statusIcon;
+
+  /// Rows of one or two tiles (not tappable themselves).
+  final List<List<StatTile>> rows;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    // One node for screen readers: "Noyabr 2026, Month closed, Profit …",
+    // a button with the tap action.
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: c.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadii.controlBorder,
+            side: BorderSide(color: c.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s16,
+                    AppSpacing.s12,
+                    AppSpacing.s12,
+                    AppSpacing.s12,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: context.type.headline),
+                            if (status != null)
+                              MonthStatusLine(label: status!, icon: statusIcon),
+                          ],
                         ),
-                      Expanded(child: rows[i][j]),
+                      ),
+                      const SizedBox(width: AppSpacing.s8),
+                      Icon(
+                        AppIcons.forward,
+                        size: AppSizes.iconSmall,
+                        color: c.textSecondary,
+                      ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          ],
+                const Divider(),
+                _TileGrid(rows: rows),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// ‹ December 2026 › with a "Month closed" state. [onNext] null disables the
-/// forward arrow (no future months).
+/// A month's lock status: a small icon and a short label ("Month closed").
+class MonthStatusLine extends StatelessWidget {
+  const MonthStatusLine({
+    required this.label,
+    this.icon,
+    this.center = false,
+    super.key,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool center;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      mainAxisSize: center ? MainAxisSize.min : MainAxisSize.max,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: AppSizes.iconSmall, color: c.textSecondary),
+          const SizedBox(width: AppSpacing.s4),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            textAlign: center ? TextAlign.center : TextAlign.start,
+            style: context.type.calloutStrong.copyWith(color: c.textSecondary),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// ‹ December 2026 › with the month's status under the title: "Month
+/// closed" when [closed], else an optional [status] ("Open until 5
+/// December"). [onNext] null disables the forward arrow (no future months).
 class MonthSwitcher extends StatelessWidget {
   const MonthSwitcher({
     required this.title,
     required this.onPrevious,
     required this.onNext,
     this.closed = false,
+    this.status,
+    this.statusIcon,
     super.key,
   });
 
@@ -243,6 +374,10 @@ class MonthSwitcher extends StatelessWidget {
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
   final bool closed;
+
+  /// Shown when the month isn't [closed].
+  final String? status;
+  final IconData? statusIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -266,46 +401,50 @@ class MonthSwitcher extends StatelessWidget {
       children: [
         arrow(AppIcons.back, l10n.monthPrevious, onPrevious),
         Expanded(
-          child: AnimatedSwitcher(
-            duration: AppMotion.of(context, AppMotion.base),
-            child: Column(
-              key: ValueKey('$title$closed'),
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: context.type.title2,
-                  ),
-                ),
-                if (closed)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        AppIcons.locked,
-                        size: AppSizes.iconSmall,
-                        color: c.textSecondary,
-                      ),
-                      const SizedBox(width: AppSpacing.s4),
-                      Flexible(
-                        child: Text(
-                          l10n.monthClosed,
-                          style: context.type.calloutStrong.copyWith(
-                            color: c.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+          child: MonthTitle(
+            title: title,
+            status: closed ? l10n.monthClosed : status,
+            statusIcon: closed ? AppIcons.locked : statusIcon,
           ),
         ),
         arrow(AppIcons.forward, l10n.monthNext, onNext),
       ],
     );
   }
+}
+
+/// A month's title with its status line under it, centred; the change of
+/// month or status cross-fades.
+class MonthTitle extends StatelessWidget {
+  const MonthTitle({
+    required this.title,
+    this.status,
+    this.statusIcon,
+    super.key,
+  });
+
+  final String title;
+  final String? status;
+  final IconData? statusIcon;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: AppMotion.of(context, AppMotion.base),
+    child: Column(
+      key: ValueKey('$title|$status'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: context.type.title2,
+          ),
+        ),
+        if (status != null)
+          MonthStatusLine(label: status!, icon: statusIcon, center: true),
+      ],
+    ),
+  );
 }
