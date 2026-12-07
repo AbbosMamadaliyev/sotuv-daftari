@@ -359,6 +359,7 @@ The owner requires **its own design system** and explicitly does **not** want ge
 The owner currently uses a **paper notebook / ledger**. A calm, confident, "tidy ledger" feel fits well: restrained palette with
 one strong accent, generous whitespace, strong typographic hierarchy, numbers as the visual hero, subtle borders over heavy shadows,
 friendly, professional, and **industry-neutral** (it must feel right for a pharmacy stall, a clothes shop, and a bookshop alike). This is only a starting idea — propose alternatives if better.
+**✅ Chosen 2026-12-07 (#34):** this direction, built as tokens + components; details in §13 #34.
 
 ---
 
@@ -483,6 +484,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 31 | Decision-making | Owner **delegated** decisions to the assistant (2026-12-07): choose the optimal option, record it here + changelog, report briefly. See §14 |
 | 32 | Domain-core clarifications | Inflow into ≤ 0 stock sets the average; no future record dates; stock totals over positive stock; same-day return order; all-time needs-review count; one reopened month; paid-now bounds; money display/input rules; input limits; `ё`→`е` — see **§4.7.12** (assistant, 2026-12-07) |
 | 33 | Data-layer rules | Rules re-checked in the write transaction; lock covers all dated records; undo ignores the lock; payment dating/caps; owed→paid keeps payments; archived products/categories take no new records; text limits; newer DB file refused untouched — see **§4.7.13** (assistant, 2026-12-07) |
+| 34 | Design system | "Tidy ledger": warm paper canvas, ink text, **one accent (ink blue)**, hairlines instead of shadows (shadows only on overlays); green/red only for profit/loss and always with a sign or icon. Palette light/dark, all text ≥ 4.5:1 and input outlines ≥ 3:1 (enforced by a test). Font **Onest** (OFL; static 400/500/600/700, subset to Latin + Cyrillic + punctuation/currency, covers `ʻ`/`ʼ`, `−`, ₽ ₸ ₺ €), tabular figures for money. Icons **Phosphor 2.1** (MIT; regular, fill only for the selected bottom-bar item). Radii: 12 controls/panels, 20 overlays, pill chips, 8 small marks. Spacing 4-pt (2…48), gutter 16. Motion 120/180 ms, off with reduce-motion. Platform behaviour native (Cupertino transitions + alert on iOS, predictive back + ripple on Android). System numeric keyboard (no custom keypad). Quantity + price sit side by side and stack when the screen is too narrow for the text size. App-icon concept: ink-blue square with a notebook page (final assets in Phase 11). Proposal page shared with the owner (non-blocking) (assistant, 2026-12-07) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -490,8 +492,8 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
    keep the icon and store listing clearly distinct from them.
 2. **Store listing details (at release time):** the Russian-language store name (keep "Sotuv daftari" or translate), the short subtitle/keywords
    (e.g. "savdo va ombor hisobi" — a proposal). (Bundle ID is decided — see #22.)
-3. **App icon and brand colors** — chosen by the assistant in the design-system phase (section 7) and shown to the owner
-   as a proposal page (non-blocking, owner may veto). Must be industry-neutral.
+3. ~~**App icon and brand colors**~~ — chosen in the design-system phase (#34) and shown to the owner as a proposal page
+   (non-blocking, owner may veto). Final app-icon files are made in Phase 11.4.
 4. Anything new that appears during development — follow section 14.
 
 ---
@@ -578,3 +580,7 @@ and bug fixes — as long as they don't touch the items above.
   products/categories take no new records; text limits; a newer database file is refused untouched. Tooling: `drift`
   pinned to 2.34.0 (the only `drift_dev` that resolves with the Flutter SDK's test pins, 2.34.0, can't build its schema
   tools against `drift` ≥ 2.34.1).
+- 2026-12-07 — Design system built (Phase 4, #34): "tidy ledger" direction confirmed (§7.4); palette with AA contrast
+  numbers, Onest font, Phosphor icons, radius/spacing/motion rules, native platform behaviour, system numeric keyboard,
+  stacking quantity/price on narrow screens. Proposal page shown to the owner (non-blocking). Dev-only additions: the
+  Flutter SDK's `integration_test` (simulator tours), a debug-only component catalog route.

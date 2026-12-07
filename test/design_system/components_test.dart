@@ -1,0 +1,404 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sotuv_daftari/design_system/design_system.dart';
+
+import 'ds_test_utils.dart';
+
+void main() {
+  group('AppButton', () {
+    testWidgets('calls onPressed when enabled', (tester) async {
+      var taps = 0;
+      await pumpDs(
+        tester,
+        AppButton(label: 'Saqlash', onPressed: () => taps++),
+      );
+      await tester.tap(find.text('Saqlash'));
+      expect(taps, 1);
+    });
+
+    testWidgets('disabled and loading buttons ignore taps', (tester) async {
+      var taps = 0;
+      await pumpDs(
+        tester,
+        Column(
+          children: [
+            const AppButton(label: 'A', onPressed: null),
+            AppButton(label: 'B', onPressed: () => taps++, loading: true),
+          ],
+        ),
+      );
+      await tester.tap(find.text('A'), warnIfMissed: false);
+      await tester.tap(find.text('B'), warnIfMissed: false);
+      expect(taps, 0);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.bySemanticsLabel('Yuklanmoqda…'), findsOneWidget);
+    });
+
+    testWidgets('is at least 48 high even with one short word', (tester) async {
+      await pumpDs(tester, AppButton.text(label: 'OK', onPressed: () {}));
+      expect(
+        tester.getSize(find.byType(AppButton)).height,
+        greaterThanOrEqualTo(AppSizes.minTouch),
+      );
+    });
+  });
+
+  group('QuantityStepper', () {
+    Future<List<int>> pumpStepper(WidgetTester tester, int value) async {
+      final changes = <int>[];
+      await pumpDs(
+        tester,
+        QuantityStepper(value: value, onChanged: changes.add, max: 999),
+      );
+      return changes;
+    }
+
+    testWidgets('+ and − step by one; − is disabled at the minimum', (
+      tester,
+    ) async {
+      final changes = await pumpStepper(tester, 1);
+      await tester.tap(find.byTooltip('Kamaytirish'));
+      await tester.tap(find.byTooltip('Koʻpaytirish'));
+      expect(changes, [2]);
+    });
+
+    testWidgets('accepts a typed quantity within bounds only', (tester) async {
+      final changes = await pumpStepper(tester, 3);
+      await tester.enterText(find.byType(TextField), '120');
+      await tester.enterText(find.byType(TextField), '0');
+      expect(changes, [120]);
+    });
+
+    testWidgets('an emptied field shows the value again when focus leaves', (
+      tester,
+    ) async {
+      await pumpStepper(tester, 7);
+      await tester.enterText(find.byType(TextField), '');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      expect(find.text('7'), findsOneWidget);
+    });
+
+    testWidgets('+ is disabled at the maximum', (tester) async {
+      final changes = await pumpStepper(tester, 999);
+      await tester.tap(find.byTooltip('Koʻpaytirish'));
+      expect(changes, isEmpty);
+    });
+  });
+
+  testWidgets('segmented control reports the other segment and marks the '
+      'selected one for screen readers', (tester) async {
+    final picked = <int>[];
+    await pumpDs(
+      tester,
+      AppSegmentedControl<int>(
+        segments: const [
+          AppSegment(value: 1, label: 'Sotildi', icon: AppIcons.sold),
+          AppSegment(value: 2, label: 'Olindi', icon: AppIcons.bought),
+        ],
+        selected: 1,
+        onChanged: picked.add,
+      ),
+    );
+    await tester.tap(find.text('Sotildi'));
+    await tester.tap(find.text('Olindi'));
+    expect(picked, [2]);
+    expect(
+      tester.getSemantics(find.text('Sotildi')),
+      isSemantics(
+        isButton: true,
+        isSelected: true,
+        isInMutuallyExclusiveGroup: true,
+        label: 'Sotildi',
+        hasTapAction: true,
+      ),
+    );
+  });
+
+  testWidgets('bottom bar: tabs select, centre + adds', (tester) async {
+    final tabs = <AppTab>[];
+    var adds = 0;
+    await pumpDs(
+      tester,
+      AppBottomBar(
+        current: AppTab.home,
+        onSelect: tabs.add,
+        onAdd: () => adds++,
+      ),
+    );
+    await tester.tap(find.text('Mahsulotlar'));
+    await tester.tap(find.text('Arxiv'));
+    await tester.tap(find.bySemanticsLabel('Yozuv qoʻshish'));
+    expect(tabs, [AppTab.products, AppTab.archive]);
+    expect(adds, 1);
+  });
+
+  group('ProductPicker', () {
+    Widget picker(
+      TextEditingController controller, {
+      PickerCreateOption? create,
+    }) => ProductPicker(
+      controller: controller,
+      autofocus: false,
+      recent: [PickerItem(title: 'Futbolka', onTap: () {})],
+      results: [PickerItem(title: 'Sumka, charm', onTap: () {})],
+      createOption: create,
+    );
+
+    testWidgets('shows recent chips while the search is empty', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await pumpDs(tester, picker(controller));
+      expect(find.text('Oxirgilar'), findsOneWidget);
+      expect(find.text('Futbolka'), findsOneWidget);
+      expect(find.text('Sumka, charm'), findsNothing);
+    });
+
+    testWidgets('shows matches and an inline add option while typing', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      var created = 0;
+      await pumpDs(
+        tester,
+        picker(
+          controller,
+          create: PickerCreateOption(
+            kind: PickerCreateKind.add,
+            name: 'Sumka',
+            onTap: () => created++,
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'Sumka');
+      await tester.pump();
+      expect(find.text('Futbolka'), findsNothing);
+      expect(find.text('Sumka, charm'), findsOneWidget);
+      await tester.tap(find.text('«Sumka» — yangi mahsulot qoʻshish'));
+      expect(created, 1);
+    });
+
+    testWidgets('offers restore for an archived name', (tester) async {
+      final controller = TextEditingController(text: 'Ruchka');
+      addTearDown(controller.dispose);
+      await pumpDs(
+        tester,
+        picker(
+          controller,
+          create: PickerCreateOption(
+            kind: PickerCreateKind.restore,
+            name: 'Ruchka',
+            onTap: () {},
+          ),
+        ),
+      );
+      expect(find.text('«Ruchka»ni arxivdan tiklash'), findsOneWidget);
+    });
+  });
+
+  group('MonthSwitcher', () {
+    testWidgets('disabled next arrow and the closed state', (tester) async {
+      var back = 0;
+      await pumpDs(
+        tester,
+        MonthSwitcher(
+          title: 'Noyabr 2026',
+          onPrevious: () => back++,
+          onNext: null,
+          closed: true,
+        ),
+      );
+      await tester.tap(find.byTooltip('Keyingi oy'), warnIfMissed: false);
+      await tester.tap(find.byTooltip('Oldingi oy'));
+      expect(back, 1);
+      expect(find.text('Oy yopilgan'), findsOneWidget);
+    });
+  });
+
+  group('HeroNumber', () {
+    testWidgets('positive gets a plus and an up icon', (tester) async {
+      await pumpDs(
+        tester,
+        const HeroNumber(
+          label: 'Foyda',
+          value: '12 450 000',
+          unit: 'soʻm',
+          tone: AmountTone.positive,
+        ),
+      );
+      expect(find.byIcon(AppIcons.trendUp), findsOneWidget);
+      expect(find.bySemanticsLabel('Foyda +12 450 000 soʻm'), findsOneWidget);
+    });
+
+    testWidgets('negative reads as a loss with a down icon', (tester) async {
+      await pumpDs(
+        tester,
+        const HeroNumber(
+          label: 'Foyda',
+          value: '−320 000',
+          tone: AmountTone.negative,
+        ),
+      );
+      expect(find.byIcon(AppIcons.trendDown), findsOneWidget);
+      expect(find.bySemanticsLabel('Zarar −320 000'), findsOneWidget);
+    });
+  });
+
+  testWidgets('record row shows the needs-review mark in words', (
+    tester,
+  ) async {
+    await pumpDs(
+      tester,
+      const RecordRow(
+        icon: AppIcons.sold,
+        title: 'Ruchka',
+        amount: '30 000',
+        needsReview: true,
+      ),
+    );
+    expect(find.text('Tekshiring'), findsOneWidget);
+    expect(find.byIcon(AppIcons.warning), findsOneWidget);
+  });
+
+  testWidgets('undo snackbar: Undo calls back and the bar hides by itself', (
+    tester,
+  ) async {
+    var undos = 0;
+    await pumpDs(
+      tester,
+      Builder(
+        builder: (context) => AppButton(
+          label: 'go',
+          onPressed: () => showUndoSnackBar(
+            context,
+            message: 'Saqlandi',
+            onUndo: () => undos++,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saqlandi'), findsOneWidget);
+    await tester.tap(find.text('Bekor qilish'));
+    await tester.pumpAndSettle();
+    expect(undos, 1);
+
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('Saqlandi'), findsNothing);
+  });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('confirm dialog returns the choice ($platform)', (
+      tester,
+    ) async {
+      final results = <bool>[];
+      await pumpDs(
+        tester,
+        Builder(
+          builder: (context) => AppButton(
+            label: 'ask',
+            onPressed: () async => results.add(
+              await showConfirmDialog(
+                context,
+                title: 'Ochilsinmi?',
+                message: 'Raqamlar oʻzgarishi mumkin.',
+                confirmLabel: 'Oyni ochish',
+              ),
+            ),
+          ),
+        ),
+        platform: platform,
+      );
+      await tester.tap(find.text('ask'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Oyni ochish'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ask'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bekor qilish'));
+      await tester.pumpAndSettle();
+      expect(results, [true, false]);
+    });
+  }
+
+  testWidgets('sheet keeps the footer above the keyboard', (tester) async {
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      dsApp(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(390, 700),
+            viewInsets: EdgeInsets.only(bottom: 300),
+          ),
+          child: AppSheet(
+            body: Column(
+              children: [for (var i = 0; i < 30; i++) Text('row $i')],
+            ),
+            footer: AppButton(label: 'Saqlash', onPressed: () {}),
+          ),
+        ),
+        scroll: false,
+      ),
+    );
+    final footer = tester.getRect(find.text('Saqlash'));
+    expect(footer.bottom, lessThanOrEqualTo(700 - 300));
+  });
+
+  testWidgets('motion turns off when the system disables animations', (
+    tester,
+  ) async {
+    late Duration duration;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: Builder(
+          builder: (context) {
+            duration = AppMotion.of(context, AppMotion.base);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(duration, Duration.zero);
+  });
+
+  testWidgets('text field limits its length without a counter', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await pumpDs(
+      tester,
+      AppTextField(controller: controller, label: 'Nomi', maxLength: 5),
+    );
+    await tester.enterText(find.byType(TextField), 'abcdefgh');
+    expect(controller.text, 'abcde');
+    expect(find.text('5/5'), findsNothing);
+  });
+
+  testWidgets('search field clears with its button', (tester) async {
+    final controller = TextEditingController(text: 'abc');
+    addTearDown(controller.dispose);
+    await pumpDs(tester, AppSearchField(controller: controller));
+    await tester.tap(find.byTooltip('Tozalash'));
+    expect(controller.text, isEmpty);
+  });
+
+  test('haptics helper uses a light impact', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final calls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          calls.add(call);
+          return null;
+        });
+    await AppHaptics.success();
+    expect(calls.single.arguments, 'HapticFeedbackType.lightImpact');
+  });
+}

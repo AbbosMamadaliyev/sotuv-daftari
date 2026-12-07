@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Runs an integration test on the iPhone 17 Pro Max simulator, saving a
+# simulator screenshot (keyboard and system UI included) at every `SHOT:name`
+# line the test prints, and a screen recording of the whole run.
+#
+#   tool/sim_tour.sh integration_test/catalog_tour_test.dart OUT_DIR [--dart-define=…]
+set -euo pipefail
+SIM=AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB
+TARGET=$1
+OUT=$2
+shift 2
+mkdir -p "$OUT"
+xcrun simctl io "$SIM" recordVideo --codec h264 --force "$OUT/tour.mov" &
+REC=$!
+trap 'kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null || true' EXIT
+flutter drive -d "$SIM" --driver=test_driver/integration_test.dart \
+  --target="$TARGET" "$@" 2>&1 | while IFS= read -r line; do
+  echo "$line"
+  if [[ "$line" == *SHOT:* ]]; then
+    name=${line##*SHOT:}
+    xcrun simctl io "$SIM" screenshot "$OUT/$name.png" >/dev/null 2>&1 || true
+  fi
+done

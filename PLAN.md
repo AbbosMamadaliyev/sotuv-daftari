@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-07) → target |
 |---|---|
-| Flutter project | Phases 1–3 done (skeleton, domain core, Drift database + repositories). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–4 done (skeleton, domain core, Drift database + repositories, design system). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS deployment target | `13.0` → **15.0** |
@@ -97,6 +97,7 @@ All resolved. Details live in the spec; this is the index.
 | Design approval | proposal page shown to owner, **non-blocking** | §7.1 |
 | Android checks | no emulator runs during phases; one full Android pass before release (Phase 11.1) — owner, 2026-12-07 | — |
 | Data-layer rules | rules re-checked in the write transaction; month lock on every dated record; undo ignores the lock; payments dated ≥ sale, ≤ outstanding; lump sum over sales dated ≤ payment; owed→paid keeps payments; archived products/categories take no new records; text limits 100/1000; newer DB file refused untouched | #33, §4.7.13 |
+| Design system | "tidy ledger": paper canvas, ink text, one ink-blue accent, hairlines; Onest (OFL) + Phosphor (MIT) bundled; radii 12/20/pill/8; 4-pt spacing; 120/180 ms motion; native platform behaviour; system numeric keyboard; proposal page shown (non-blocking) | #34, §7.4 |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -189,7 +190,8 @@ group in the phase that first needs it.
 | 1.0 · Ph 1 | `intl` (SDK-pinned) · `flutter_localizations` (sdk) | 0.20.2 |
 | 1.0 · Ph 1 | `drift` · `path_provider` · `path` | **2.34.0 pinned** (`drift_dev` 2.34.0 — the only one compatible with the SDK's test pins — can't build its schema tools against `drift` ≥ 2.34.1) · 2.1.6 · 1.9.1 |
 | 1.0 · Ph 1 (dev) | `drift_dev` · `build_runner` · `bloc_test` · `mocktail` | 2.34.0 · 2.15.x · 10.0.1 · 1.0.5 |
-| 1.0 · Ph 4 | app font (bundled `.ttf`, OFL) + one icon family (chosen in Phase 4) | — |
+| 1.0 · Ph 4 | **Onest** font (OFL, static 400–700 subset, `assets/fonts/onest`) + **Phosphor** 2.1 icon font (MIT, regular + fill, `assets/fonts/phosphor`) — bundled files, no package | — |
+| 1.0 · Ph 4 (dev) | `integration_test` (Flutter SDK) — simulator tours via `tool/sim_tour.sh` | sdk |
 | 1.0 · Ph 8 | `flutter_local_notifications` · `timezone` · `flutter_timezone` | 23.0.4 · 0.11.2 · 5.1.1 |
 | 1.0 · Ph 9 | `share_plus` · `file_picker` · `package_info_plus` | 13.3.1 · 13.5.0 · 10.2.2 |
 | 1.1 | `fl_chart` · `pdf` · `printing` · `local_auth` · `flutter_secure_storage` · `image_picker` · `archive` | 1.3.2 · 3.13.1 · 5.15.1 · 3.0.2 · 11.2.0 · 1.2.4 · 4.7.1 |
@@ -274,7 +276,7 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   full read 237–590 ms; save → new snapshot **186 ms** (only `sales` re-read). Re-measure in release in 11.3; if
   save → refreshed Home is slow at realistic sizes, move read + ledger to a worker isolate.
 
-### Phase 4 — Design system ← **next**
+### Phase 4 — Design system ✅
 - 4.1 **Research** via Mobbin MCP: quick-entry sheets, money keypads, finance/ledger dashboards, product lists, month
   switchers, empty states. Extract patterns, not pixels.
 - 4.2 **Decide & show** (proposal Artifact page, non-blocking): "tidy ledger" direction (spec §7.4) — palette light/dark
@@ -296,8 +298,17 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   list header, bottom bar with centre "+", segmented control.
 - 4.6 Debug-only component catalog route + golden tests (light/dark, text scale 1.3).
 - **Verify:** catalog on simulator (light/dark, uz/ru, 1.3×), goldens, slop pre-flight.
+- *Done as:* proposal page https://claude.ai/artifact/H6bh9mnCEPxNVHo8oBiqUv (Mobbin patterns: YNAB/Monarch entry
+  sheets, Buddy/Quicken month switchers, Mercury/Origin dated lists, Shopify "Search or add"). Tokens in
+  `lib/design_system/tokens/` (`AppColors`, `AppTypography` as `ThemeExtension`s; `AppSpacing`, `AppRadii`,
+  `AppSizes`, `AppMotion`), `AppIcons`, `AppTheme`, `context.colors` / `context.type`; components in
+  `lib/design_system/components/` (one import: `design_system.dart`). Extra component: `FieldPair` (quantity + price,
+  stacks when narrow). Catalog: `/dev/catalog` (debug only, `--dart-define=SOTUV_CATALOG=true`), app-wide theme /
+  language / 1.3× toggles through `devAppearance`. Goldens: 4 groups × (uz light, uz dark 390 wide; ru light 1.3×
+  360 wide). Slop pre-flight automated in `test/design_system/tokens_test.dart` (no colours / font sizes / radii /
+  numeric paddings / emoji outside the design system; AA contrast of every token pair).
 
-### Phase 5 — Shell, Products, Quick add (Bought / Sold)
+### Phase 5 — Shell, Products, Quick add (Bought / Sold) ← **next**
 - 5.1 Shell: bottom bar `Home · Products · + · Archive · More`; per-tab stacks; "+" opens quick add from anywhere.
 - 5.2 Products: list (stock, avg cost, selling price hint = last sale price, margin % with a plain label), search
   (`name_key`), low-stock highlight (`minStock`), archived filter; detail (history: purchases, sales, returns,
@@ -404,6 +415,9 @@ Ask only for these (short, when needed):
 | iOS small-screen testing (only iPhone 17 Pro Max allowed) | Widget/golden tests at small sizes, owner devices; Android small AVD in 11.1 |
 | Android-only bugs found late (no emulator runs before 11.1) | Keep platform code minimal and standard; budget time for fixes in 11.1 |
 | Flutter 3.44 Material/Cupertino split into `material_ui`/`cupertino_ui` | Watch deprecations; keep Material surface small |
+| Goldens are rendered on macOS with the bundled fonts | Regenerate on this machine only (`--update-goldens`); a font or Flutter upgrade means reviewing the new images |
+| Simulator has "Connect Hardware Keyboard" on → no software keyboard in tours | Keyboard-up layout covered by a widget test (300 px insets); real keyboard check on a device / with the toggle off (⇧⌘K) |
+| First sheet open in a debug build drops frames (first build + text input) | Re-measure in profile/release (11.3); later opens animate smoothly |
 | Uzbek `intl` data quirks | Verify in Phase 1.8; helper for capitalization |
 
 ---
@@ -432,6 +446,9 @@ dart run drift_dev schema generate drift_schemas/app_database/ test/drift/app_da
 flutter test --run-skipped --tags perf               # host benchmark, 50k records
 flutter run -d $SIM --dart-define=SOTUV_BENCH=50000  # simulator benchmark, logs [bench]
 flutter gen-l10n
+flutter run -d $SIM --dart-define=SOTUV_CATALOG=true           # debug component catalog
+tool/sim_tour.sh integration_test/catalog_tour_test.dart OUT --dart-define=SOTUV_CATALOG=true
+flutter test test/design_system --update-goldens               # after an intended visual change
 dart format --set-exit-if-changed .
 flutter analyze
 flutter test --coverage

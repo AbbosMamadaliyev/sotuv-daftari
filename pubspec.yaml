@@ -28,8 +28,36 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   mocktail: ^1.0.5
 
 flutter:
   generate: true
   uses-material-design: true
+
+  # Font licenses, registered with LicenseRegistry at startup.
+  assets:
+    - assets/fonts/onest/OFL.txt
+    - assets/fonts/phosphor/LICENSE
+
+  # Design system (PLAN.md §7, Phase 4). Onest: static instances of the
+  # variable font, subset to Latin + Cyrillic + punctuation/currency (OFL).
+  # Phosphor icons 2.1 (MIT): unused glyphs are tree-shaken in release builds.
+  fonts:
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/onest/Onest-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/onest/Onest-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/onest/Onest-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/onest/Onest-Bold.ttf
+          weight: 700
+    - family: Phosphor
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Fill.ttf

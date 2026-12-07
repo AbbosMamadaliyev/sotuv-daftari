@@ -13,6 +13,7 @@ import 'package:sotuv_daftari/data/db/open_database.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _registerFontLicenses();
   await SystemChrome.setPreferredOrientations(const [
     DeviceOrientation.portraitUp,
   ]);
@@ -30,4 +31,17 @@ Future<void> bootstrap() async {
     unawaited(runBookBenchmark(records: benchmarkRecords));
   }
   runApp(App(clock: getIt<Clock>()));
+}
+
+/// Bundled fonts ship with their licenses (OFL for Onest, MIT for Phosphor);
+/// they appear on the licenses page.
+void _registerFontLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    final onest = await rootBundle.loadString('assets/fonts/onest/OFL.txt');
+    yield LicenseEntryWithLineBreaks(const ['Onest'], onest);
+    final phosphor = await rootBundle.loadString(
+      'assets/fonts/phosphor/LICENSE',
+    );
+    yield LicenseEntryWithLineBreaks(const ['Phosphor Icons'], phosphor);
+  });
 }

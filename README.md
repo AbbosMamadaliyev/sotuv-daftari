@@ -45,6 +45,24 @@ Must be clean before every commit:
 dart format --set-exit-if-changed . && flutter analyze && flutter test
 ```
 
+Golden images of the design-system components live in `test/design_system/goldens/` (rendered with the bundled
+fonts on macOS). After an intended visual change: `flutter test test/design_system --update-goldens`, then look at
+the new images before committing.
+
+## Design system
+
+Tokens, theme and components: `lib/design_system/` (import `design_system.dart`). Font **Onest** (OFL) and icons
+**Phosphor** (MIT) are bundled in `assets/fonts/`. Screens use only these tokens and components — a test fails on
+ad-hoc colours, font sizes, radii or numeric paddings outside `lib/design_system/`.
+
+```bash
+# Debug-only component catalog (theme / language / 1.3× text toggles in its app bar)
+flutter run -d AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB --dart-define=SOTUV_CATALOG=true
+
+# Simulator tour: screenshots at every SHOT: line + a screen recording
+tool/sim_tour.sh integration_test/catalog_tour_test.dart /tmp/tour --dart-define=SOTUV_CATALOG=true
+```
+
 ## Layout
 
 ```
@@ -53,8 +71,10 @@ lib/
   core/           framework-free helpers: Clock, formatting, money/dates (Phase 2)
   domain/         pure Dart business logic: ledger, reports, entities (Phase 2)
   data/           Drift database, repositories, backup/CSV, platform adapters
-  design_system/  tokens, theme, shared components
+  design_system/  tokens, theme, shared components, debug-only catalog
   features/       one folder per feature: presentation/ (screens, widgets, cubits)
   l10n/           ARB files (en template; uz, ru shipped) + generated code in gen/
-test/             mirrors lib/
+test/             mirrors lib/ (+ goldens in test/design_system/goldens/)
+integration_test/ simulator tours (run through tool/sim_tour.sh)
+assets/fonts/     Onest (OFL) and Phosphor icons (MIT), with their licenses
 ```

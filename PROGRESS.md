@@ -5,8 +5,10 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 4 — Design system**, starting at 4.1 research (Mobbin) and 4.2 the proposal page (`PLAN.md` §7). Screens
-built later read data through one app-scoped cubit holding the live `Book` + its `Ledger` (`PLAN.md` §4.2).
+**Phase 5 — Shell, Products, Quick add** (`PLAN.md` §7): bottom-bar shell with per-tab stacks, products list/detail,
+the real quick-add sheet built from the design-system components (`AppSheet`, `ProductPicker`, `FieldPair`,
+`QuantityStepper`, `MoneyField`). Screens read data through one app-scoped cubit holding the live `Book` + its
+`Ledger` (`PLAN.md` §4.2).
 
 ## Status
 
@@ -16,8 +18,8 @@ built later read data through one app-scoped cubit holding the live `Book` + its
 | 1 | Project setup & foundations | ✅ done 2026-12-07 (Android run → Phase 11.1) |
 | 2 | Domain core | ✅ done 2026-12-07 |
 | 3 | Database (Drift) | ✅ done 2026-12-07 |
-| 4 | Design system | ⏭ next |
-| 5 | Shell, Products, Quick add | ⏳ |
+| 4 | Design system | ✅ done 2026-12-07 |
+| 5 | Shell, Products, Quick add | ⏭ next |
 | 6 | Home + History + edit/undo | ⏳ |
 | 7 | Archive + month lock | ⏳ |
 | 8 | Expenses, Owed + reminders, Returns, Adjustments | ⏳ |
@@ -25,6 +27,73 @@ built later read data through one app-scoped cubit holding the live `Book` + its
 | 10 | Onboarding, Settings, empty states | ⏳ |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 4 — Design system (2026-12-07)
+
+**Done**
+- Research (Mobbin, iOS): entry sheets (YNAB, Monarch, GoPay), month dashboards (Buddy, Quicken, Monarch), dated
+  record lists (Mercury, Origin, Airwallex), "search or add" pickers (Shopify, BitePal). Patterns taken: segmented
+  in/out toggle on top of the sheet, one pinned primary button, label-left / value-right ledger rows, ‹ month ›
+  switcher, amounts right-aligned in tabular figures, inline "add new" row in the search results.
+- Proposal page (non-blocking) for the owner: https://claude.ai/artifact/H6bh9mnCEPxNVHo8oBiqUv — direction, palette
+  with contrast numbers, type, icons, rules, app-icon concept, mock-ups of Home / Quick add / Products / Home dark.
+- Decisions #34 (spec §7.4, §13, changelog; `PLAN.md` §3/§6/§9/§10): "tidy ledger", one ink-blue accent, hairlines
+  instead of shadows, Onest + Phosphor bundled, radii 12/20/pill/8, 4-pt spacing, 120/180 ms motion, native platform
+  behaviour, system numeric keyboard.
+- Fonts: Onest variable → static 400/500/600/700 with fontTools, subset to Latin + Latin-1/Ext-A + Cyrillic +
+  punctuation/currency (≈ 65 KB each; `tnum` kept; glyph coverage checked: `ʻ ʼ − NBSP ₽ ₸ ₺ €`). Phosphor 2.1
+  regular + fill fonts (tree-shaken in release). Licenses bundled and registered in `LicenseRegistry`.
+- Tokens (`lib/design_system/tokens/`): `AppColors` + `AppTypography` (`ThemeExtension`s with lerp), `AppSpacing`
+  (s2…s48, gutter 16), `AppRadii`, `AppSizes`, `AppMotion` (`AppMotion.of` → zero with reduce-motion), `AppIcons`
+  (51 icons). `AppTheme.light/dark` from tokens only: own colour scheme, text theme, inputs, sheets, dialogs,
+  snackbars; iOS no-splash + Cupertino transitions, Android ripple + predictive back
+  (`android:enableOnBackInvokedCallback`); Cupertino override theme for native pickers/alerts.
+- Components: `AppButton` (primary/secondary/text/destructive; disabled, loading), `AppSheet` + `showAppSheet`
+  (Save pinned above the keyboard), `MoneyField` + `MoneyTypingFormatter` (live NBSP grouping, caret kept, one
+  decimal mark, UZS whole, 10-digit cap), `QuantityStepper` (≥ 48 buttons, typing, bounds), `FieldLabel`,
+  `AppTextField`, `AppSearchField`, `FieldPair`, `AppChip`, `AppSegmentedControl`, `ProductPicker` (recent chips,
+  matches, inline Add / Restore), `ListHeader`, `RecordRow` (+ `NeedsReviewMark`), `AppListRow`, `HeroNumber`
+  (sign + icon), `StatTile` / `StatPanel`, `MonthSwitcher` (+ closed state), `AppBanner`, `EmptyState`,
+  `showUndoSnackBar` (auto-hides, Undo), `showConfirmDialog` (adaptive), `AppBottomBar` (centre "+"), `AppHaptics`.
+  52 new ARB keys (uz/ru/en) with descriptions — the real copy Phases 5–7 reuse.
+- Debug-only catalog `/dev/catalog` (`--dart-define=SOTUV_CATALOG=true`, never registered in release) with
+  app-wide theme / language / 1.3× toggles (`devAppearance`), plus a quick-add layout sheet, dialog and snackbar.
+- Placeholder Home and the startup error screen restyled with tokens.
+- Verification tooling: `test/flutter_test_config.dart` loads the bundled fonts; goldens; SDK `integration_test` +
+  `tool/sim_tour.sh` (simulator screenshot at each `SHOT:` line + screen recording).
+
+**Verified**
+- Quality gate: format clean, analyze 0 issues, **267 tests green** (+1 perf skipped). `lib/design_system` 87.7 %
+  lines; domain 98.0 %, core 98.4 % unchanged.
+- Tests: contrast of every token pair (light + dark, AA); themes carry tokens + font; iOS no-splash / Android ripple +
+  predictive back; tabular money styles; **slop pre-flight automated** (no `Color(0x…)`, `Colors.`, font sizes,
+  weights, `TextStyle(`, radii, numeric paddings/sizes or emoji outside `lib/design_system/`); money typing (grouping,
+  decimals, UZS, leading zeros, cap, caret, backspace over a separator); stepper (steps, bounds, typing, revert);
+  buttons (disabled, loading, ≥ 48); segmented semantics; bottom bar; picker (recent / matches / add / restore);
+  month switcher; hero sign + icon + spoken "loss"; review mark; undo snackbar (Undo + auto-hide); confirm dialog on
+  iOS and Android; sheet footer above a 300 px keyboard; reduce-motion; text limits; search clear; haptics.
+- Goldens (12): controls / fields / data / lists × uz light, uz dark (390 wide), ru light 1.3× (360 wide). Found and
+  fixed from them: record rows squeezed the title at 1.3× (amount now shares the title line, details get full
+  width); a banner action split words mid-word (action moved under the message); quantity + price clipped the amount
+  at 1.3× (`FieldPair` stacks them); list-row values left a gap before the chevron.
+- **Simulator (iPhone 17 Pro Max, debug):** full catalog tour, 52 screenshots + recording: uz light, uz dark, ru dark
+  1.3×, ru light 1.3×; quick-add layout sheet (search, live "1 500 000" grouping, Save), undo snackbar, native
+  Cupertino alert. Theme switch: 200 ms colour lerp, no wrong-theme flash. Sheet close and later opens slide
+  smoothly (~5 frames). Found and fixed: Russian dialog title had a capitalized month mid-sentence (now
+  "Ноябрь 2026: открыть для изменений?").
+
+**Not verified / waiting**
+- **Software keyboard not shown on the simulator** ("Connect Hardware Keyboard" is on): the keyboard-up layout is
+  covered by the widget test only. Real keyboard in/out check comes with the real quick add (Phase 5) — on a device
+  or with ⇧⌘K off.
+- First sheet open in the debug build dropped its slide-in frames (first build + text input); re-measure in
+  profile/release (11.3).
+- Platform date picker styling (Cupertino override) not exercised yet — first used in Phase 5.
+- Android look/behaviour (ripple, predictive back, Material alert) only in widget tests → Phase 11.1.
+- Owner: a look at the proposal page (non-blocking); Uzbek wording of the new strings (e.g. "Bekor qilish" for both
+  Undo and Cancel) → owner review 11.6.
 
 ---
 

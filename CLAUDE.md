@@ -38,6 +38,8 @@ month-end math (profit, stock, debts). No backend, no account, no analytics.
 dart run build_runner build         # Drift codegen
 flutter gen-l10n
 dart format --set-exit-if-changed . && flutter analyze && flutter test
+flutter test test/design_system --update-goldens   # only after an intended visual change; review the images
+tool/sim_tour.sh <integration test> <out dir> [--dart-define=…]   # simulator screenshots + recording
 ```
 
 ## Running

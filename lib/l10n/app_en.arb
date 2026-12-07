@@ -12,5 +12,243 @@
   "@startupErrorTooNew": {
     "description": "The database file comes from a newer app version (e.g. a phone backup restored onto an older install)."
   },
-  "startupErrorGeneric": "Something went wrong while opening your data. Nothing was changed. Restart the app; if this happens again, update it."
+  "startupErrorGeneric": "Something went wrong while opening your data. Nothing was changed. Restart the app; if this happens again, update it.",
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Primary button of every entry sheet."
+  },
+  "actionUndo": "Undo",
+  "@actionUndo": {
+    "description": "Snackbar action that reverts the last save or delete. Not 'Qaytarish' — that word means a sale return (glossary)."
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Dismisses a dialog without doing anything."
+  },
+  "actionClose": "Close",
+  "@actionClose": {
+    "description": "Screen-reader label of close buttons."
+  },
+  "actionClear": "Clear",
+  "@actionClear": {
+    "description": "Screen-reader label: clears a field or the picked product."
+  },
+  "actionAddRecord": "Add a record",
+  "@actionAddRecord": {
+    "description": "Screen-reader label of the centre + button in the bottom bar (opens quick add)."
+  },
+  "savedMessage": "Saved",
+  "@savedMessage": {
+    "description": "Snackbar after a record is saved."
+  },
+  "loadingLabel": "Loading…",
+  "@loadingLabel": {
+    "description": "Screen-reader label of a loading indicator."
+  },
+  "searchHint": "Search",
+  "@searchHint": {
+    "description": "Placeholder of search fields."
+  },
+  "tabHome": "Home",
+  "@tabHome": {
+    "description": "Bottom bar item."
+  },
+  "tabProducts": "Products",
+  "@tabProducts": {
+    "description": "Bottom bar item."
+  },
+  "tabArchive": "Archive",
+  "@tabArchive": {
+    "description": "Bottom bar item: past months."
+  },
+  "tabMore": "More",
+  "@tabMore": {
+    "description": "Bottom bar item: History, Expenses, Owed, Export, Settings."
+  },
+  "recordSold": "Sold",
+  "@recordSold": {
+    "description": "Record type / quick-add toggle: goods going out."
+  },
+  "recordBought": "Bought",
+  "@recordBought": {
+    "description": "Record type / quick-add toggle: goods coming in."
+  },
+  "recordExpense": "Expense",
+  "@recordExpense": {
+    "description": "Record type."
+  },
+  "statProfit": "Profit",
+  "@statProfit": {
+    "description": "Sales minus cost of sold items (minus losses). Hero number on Home."
+  },
+  "statLoss": "Loss",
+  "@statLoss": {
+    "description": "Screen-reader word for a negative profit (shown with a down icon)."
+  },
+  "statSales": "Sales",
+  "@statSales": {
+    "description": "Month revenue."
+  },
+  "statBought": "Bought",
+  "@statBought": {
+    "description": "Month purchases (excluding opening stock)."
+  },
+  "statExpenses": "Expenses",
+  "@statExpenses": {
+    "description": "Month expenses."
+  },
+  "statNetProfit": "Net profit",
+  "@statNetProfit": {
+    "description": "Profit minus expenses."
+  },
+  "statStockLeft": "Stock left",
+  "@statStockLeft": {
+    "description": "Quantity and value of goods in stock."
+  },
+  "statOwedToMe": "Owed to me",
+  "@statOwedToMe": {
+    "description": "Unpaid parts of owed sales (all time)."
+  },
+  "piecesCount": "{count} pcs",
+  "@piecesCount": {
+    "description": "A quantity of pieces; count is already formatted with grouping.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "inStockCount": "In stock: {count}",
+  "@inStockCount": {
+    "description": "Shown under the picked product; count already includes the unit.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "needsReviewBanner": "{count, plural, =1{1 sale needs checking} other{{count} sales need checking}}",
+  "@needsReviewBanner": {
+    "description": "Home banner: sales recorded while stock was too low.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "needsReviewMark": "Check this",
+  "@needsReviewMark": {
+    "description": "Small mark on a record or product that needs review."
+  },
+  "lowStockMark": "Running low",
+  "@lowStockMark": {
+    "description": "Badge on products at or below their low-stock level."
+  },
+  "monthClosed": "Month closed",
+  "@monthClosed": {
+    "description": "Shown on a locked past month (read-only)."
+  },
+  "monthPrevious": "Previous month",
+  "@monthPrevious": {
+    "description": "Screen-reader label of the month switcher arrow."
+  },
+  "monthNext": "Next month",
+  "@monthNext": {
+    "description": "Screen-reader label of the month switcher arrow."
+  },
+  "fieldProduct": "Product",
+  "@fieldProduct": {
+    "description": "Entry form field label."
+  },
+  "fieldQuantity": "Quantity",
+  "@fieldQuantity": {
+    "description": "Entry form field label."
+  },
+  "fieldPrice": "Price per piece",
+  "@fieldPrice": {
+    "description": "Entry form field label."
+  },
+  "fieldDate": "Date",
+  "@fieldDate": {
+    "description": "Entry form row label."
+  },
+  "fieldMore": "More",
+  "@fieldMore": {
+    "description": "Collapsed row with the optional fields of an entry form (different from the bottom bar 'More')."
+  },
+  "fieldTotal": "Total",
+  "@fieldTotal": {
+    "description": "Quantity × price under the price field."
+  },
+  "dateToday": "Today",
+  "@dateToday": {
+    "description": "Date value when the date is today."
+  },
+  "quantityDecrease": "Decrease",
+  "@quantityDecrease": {
+    "description": "Screen-reader label of the quantity − button."
+  },
+  "quantityIncrease": "Increase",
+  "@quantityIncrease": {
+    "description": "Screen-reader label of the quantity + button."
+  },
+  "amountInvalid": "Check the amount",
+  "@amountInvalid": {
+    "description": "Inline error under a money field the app can't read."
+  },
+  "pickerRecent": "Recent",
+  "@pickerRecent": {
+    "description": "Header of the recently used products chips."
+  },
+  "pickerAddNew": "Add “{name}” as a new product",
+  "@pickerAddNew": {
+    "description": "Inline option in the product picker when the typed name doesn't exist.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerRestore": "Restore “{name}” from the archive",
+  "@pickerRestore": {
+    "description": "Inline option when the typed name belongs to an archived product.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerNoResults": "Nothing found",
+  "@pickerNoResults": {
+    "description": "Product picker: no product matches the search."
+  },
+  "emptyProductsTitle": "No products yet",
+  "@emptyProductsTitle": {
+    "description": "Empty state of the products list."
+  },
+  "emptyProductsBody": "Add your first product, or just record a purchase — the product is added right there.",
+  "@emptyProductsBody": {
+    "description": "Empty state body; the quick-add sheet can create a product inline."
+  },
+  "emptyProductsAction": "Add product",
+  "@emptyProductsAction": {
+    "description": "Empty state button."
+  },
+  "reopenMonthTitle": "Open {month} for changes?",
+  "@reopenMonthTitle": {
+    "description": "Confirmation before reopening a closed month; month is the capitalized month title (\"Noyabr 2026\"), so put it where a capital letter reads naturally.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reopenMonthBody": "Numbers of the months after it may change.",
+  "@reopenMonthBody": {
+    "description": "Body of the reopen-month confirmation."
+  },
+  "reopenMonthConfirm": "Open month",
+  "@reopenMonthConfirm": {
+    "description": "Confirm button of the reopen-month dialog."
+  }
 }

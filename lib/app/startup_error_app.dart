@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sotuv_daftari/app/locale_resolution.dart';
-import 'package:sotuv_daftari/design_system/theme/app_theme.dart';
-import 'package:sotuv_daftari/design_system/tokens/spacing.dart';
+import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 
 /// Shown instead of the app when the database can't be opened. The data file
@@ -25,26 +24,27 @@ class StartupErrorApp extends StatelessWidget {
       home: Builder(
         builder: (context) {
           final l10n = AppLocalizations.of(context);
-          final textTheme = Theme.of(context).textTheme;
           return Scaffold(
             body: SafeArea(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.all(AppSpacing.s24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         l10n.startupErrorTitle,
-                        style: textTheme.titleLarge,
+                        style: context.type.title2,
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.s8),
                       Text(
                         databaseTooNew
                             ? l10n.startupErrorTooNew
                             : l10n.startupErrorGeneric,
-                        style: textTheme.bodyLarge,
+                        style: context.type.body.copyWith(
+                          color: context.colors.textSecondary,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ],

@@ -1,0 +1,304 @@
+import 'package:flutter/material.dart';
+import 'package:sotuv_daftari/design_system/icons/app_icons.dart';
+import 'package:sotuv_daftari/design_system/theme/theme_context.dart';
+import 'package:sotuv_daftari/design_system/tokens/shape.dart';
+import 'package:sotuv_daftari/design_system/tokens/spacing.dart';
+import 'package:sotuv_daftari/design_system/tokens/typography.dart';
+import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
+
+/// Colour meaning of an amount. Colour is never the only signal: positive and
+/// negative amounts also carry a sign or an icon.
+enum AmountTone { neutral, positive, negative, warning }
+
+extension AmountToneColor on AmountTone {
+  Color color(BuildContext context) {
+    final c = context.colors;
+    return switch (this) {
+      AmountTone.neutral => c.textPrimary,
+      AmountTone.positive => c.positive,
+      AmountTone.negative => c.negative,
+      AmountTone.warning => c.warning,
+    };
+  }
+}
+
+/// Section title above a list ("Today").
+class ListHeader extends StatelessWidget {
+  const ListHeader(this.title, {this.trailing, super.key});
+
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.gutter,
+      AppSpacing.s24,
+      AppSpacing.gutter,
+      AppSpacing.s4,
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: context.type.calloutStrong.copyWith(
+                color: context.colors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+        ?trailing,
+      ],
+    ),
+  );
+}
+
+/// One record in a list (sale, purchase, expense…): type icon, title,
+/// detail line, amount on the right; tap to edit. [needsReview] adds a
+/// warning mark with words, not colour only.
+class RecordRow extends StatelessWidget {
+  const RecordRow({
+    required this.icon,
+    required this.title,
+    required this.amount,
+    this.subtitle,
+    this.amountDetail,
+    this.amountTone = AmountTone.neutral,
+    this.needsReview = false,
+    this.onTap,
+    this.divider = true,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final String amount;
+  final String? amountDetail;
+  final AmountTone amountTone;
+  final bool needsReview;
+  final VoidCallback? onTap;
+  final bool divider;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final type = context.type;
+    return _RowFrame(
+      onTap: onTap,
+      divider: divider,
+      child: Row(
+        children: [
+          Container(
+            width: AppSizes.rowLeading,
+            height: AppSizes.rowLeading,
+            decoration: BoxDecoration(color: c.sunken, shape: BoxShape.circle),
+            child: Icon(icon, size: AppSizes.iconSmall, color: c.textSecondary),
+          ),
+          const SizedBox(width: AppSpacing.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title and amount share the first line; the detail lines
+                // below get the full width (long names, large text sizes).
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.bodyMedium,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s12),
+                    Text(
+                      amount,
+                      style: type.headline.tabular.copyWith(
+                        color: amountTone.color(context),
+                      ),
+                    ),
+                  ],
+                ),
+                if (subtitle != null || amountDetail != null)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          subtitle ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.callout.tabular.copyWith(
+                            color: c.textSecondary,
+                          ),
+                        ),
+                      ),
+                      if (amountDetail != null) ...[
+                        const SizedBox(width: AppSpacing.s12),
+                        Text(
+                          amountDetail!,
+                          style: type.callout.tabular.copyWith(
+                            color: c.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                if (needsReview) const NeedsReviewMark(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Check this" mark: warning icon + words.
+class NeedsReviewMark extends StatelessWidget {
+  const NeedsReviewMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.s2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(AppIcons.warning, size: AppSizes.iconSmall, color: c.warning),
+          const SizedBox(width: AppSpacing.s4),
+          Flexible(
+            child: Text(
+              AppLocalizations.of(context).needsReviewMark,
+              style: context.type.calloutStrong.copyWith(color: c.warning),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A settings-style line: icon, label, value, chevron ("Date — Today ›").
+class AppListRow extends StatelessWidget {
+  const AppListRow({
+    required this.label,
+    this.icon,
+    this.value,
+    this.onTap,
+    this.trailingIcon = AppIcons.forward,
+    this.divider = true,
+    this.padded = true,
+    super.key,
+  });
+
+  final String label;
+  final IconData? icon;
+  final String? value;
+  final VoidCallback? onTap;
+
+  /// Shown when [onTap] is set (chevron, or expand/collapse).
+  final IconData trailingIcon;
+  final bool divider;
+
+  /// Screen-wide rows add the gutter; rows inside a padded sheet don't.
+  final bool padded;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return _RowFrame(
+      onTap: onTap,
+      divider: divider,
+      padded: padded,
+      minHeight: AppSizes.control,
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: AppSizes.icon, color: c.textSecondary),
+            const SizedBox(width: AppSpacing.s12),
+          ],
+          Expanded(child: Text(label, style: context.type.body)),
+          if (value != null) ...[
+            const SizedBox(width: AppSpacing.s12),
+            // The value hugs the right edge and never takes more than half.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width / 2,
+              ),
+              child: Text(
+                value!,
+                textAlign: TextAlign.end,
+                style: context.type.callout.copyWith(color: c.textSecondary),
+              ),
+            ),
+          ],
+          if (onTap != null) ...[
+            const SizedBox(width: AppSpacing.s8),
+            Icon(
+              trailingIcon,
+              size: AppSizes.iconSmall,
+              color: c.textSecondary,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RowFrame extends StatelessWidget {
+  const _RowFrame({
+    required this.child,
+    required this.onTap,
+    required this.divider,
+    this.padded = true,
+    this.minHeight = AppSizes.row,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool divider;
+  final bool padded;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final gutter = padded ? AppSpacing.gutter : 0.0;
+    final content = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.s8, gutter, 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight:
+                    minHeight -
+                    AppSpacing.s8 * 2 -
+                    (divider ? AppSizes.hairline : 0),
+              ),
+              child: Align(alignment: Alignment.centerLeft, child: child),
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            if (divider) const Divider(),
+          ],
+        ),
+      ),
+    );
+    if (onTap == null) return content;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(onTap: onTap, child: content),
+    );
+  }
+}
