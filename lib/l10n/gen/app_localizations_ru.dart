@@ -199,4 +199,271 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reopenMonthConfirm => 'Открыть месяц';
+
+  @override
+  String get dateYesterday => 'Вчера';
+
+  @override
+  String percentValue(String value) {
+    return '$value %';
+  }
+
+  @override
+  String savedSale(String name, String count) {
+    return 'Продано: $name × $count';
+  }
+
+  @override
+  String savedPurchase(String name, String count) {
+    return 'Куплено: $name × $count';
+  }
+
+  @override
+  String get undoFailedMonthClosed =>
+      'Не удалось отменить: этот месяц уже закрыт. Запись осталась.';
+
+  @override
+  String get datePickerHint => 'Закрытые месяцы выбрать нельзя';
+
+  @override
+  String get dueDatePickerHint => 'Когда покупатель заплатит?';
+
+  @override
+  String get actionAddAnother => 'Добавить ещё';
+
+  @override
+  String get actionEdit => 'Изменить';
+
+  @override
+  String oversellWarning(String count) {
+    return 'В наличии только $count. Сохранить можно — продажа будет отмечена «Проверьте».';
+  }
+
+  @override
+  String get oversellNone =>
+      'Нет в наличии. Сохранить можно — продажа будет отмечена «Проверьте».';
+
+  @override
+  String get fieldOwed => 'В долг';
+
+  @override
+  String get fieldOwedCaption => 'Покупатель заплатит позже';
+
+  @override
+  String get fieldCustomer => 'Покупатель';
+
+  @override
+  String get fieldDueDate => 'Срок оплаты';
+
+  @override
+  String get dueDateNone => 'Не указан';
+
+  @override
+  String get dueDateRemove => 'Убрать срок';
+
+  @override
+  String get fieldPaidNow => 'Оплачено сейчас';
+
+  @override
+  String get fieldChannel => 'Где продано';
+
+  @override
+  String get fieldChannelHint => 'Instagram, Telegram, магазин…';
+
+  @override
+  String get fieldNote => 'Заметка';
+
+  @override
+  String get fieldOpeningStock => 'Начальный остаток';
+
+  @override
+  String get fieldOpeningStockCaption =>
+      'Товар, который был до начала. Идёт в остаток, но не в «Куплено».';
+
+  @override
+  String get fieldSupplier => 'Поставщик';
+
+  @override
+  String get fieldName => 'Название';
+
+  @override
+  String get fieldSku => 'Код (необязательно)';
+
+  @override
+  String get fieldMinStock => 'Предупредить, когда останется';
+
+  @override
+  String get fieldMinStockHint => 'Например, 5';
+
+  @override
+  String get fieldMinStockHelp => 'Оставьте пустым, чтобы не предупреждать';
+
+  @override
+  String get pickerChange => 'Сменить товар';
+
+  @override
+  String get errorPickProduct => 'Выберите товар';
+
+  @override
+  String get errorPriceMissing => 'Введите цену';
+
+  @override
+  String get errorCustomerMissing => 'Введите имя покупателя';
+
+  @override
+  String get errorDueBeforeSale => 'Не может быть раньше даты продажи';
+
+  @override
+  String get errorPaidNowTooLarge => 'Больше общей суммы';
+
+  @override
+  String get errorMonthClosed =>
+      'Эта дата в закрытом месяце. Выберите другую дату.';
+
+  @override
+  String get errorFutureDate => 'Дата не может быть в будущем.';
+
+  @override
+  String get errorProductArchived =>
+      'Этот товар в архиве. Сначала верните его.';
+
+  @override
+  String get errorNotFound => 'Этого больше нет.';
+
+  @override
+  String get errorNameTaken => 'Товар с таким названием уже есть.';
+
+  @override
+  String get errorNameArchived => 'Это название у товара в архиве.';
+
+  @override
+  String get errorNameEmpty => 'Введите название';
+
+  @override
+  String get errorWholeNumber => 'Введите целое число';
+
+  @override
+  String get errorSaveGeneric =>
+      'Не удалось сохранить. Проверьте поля и попробуйте снова.';
+
+  @override
+  String get errorSaveFailed =>
+      'Ошибка хранилища: ничего не сохранено. Попробуйте снова.';
+
+  @override
+  String get productsSearchHint => 'Поиск товара';
+
+  @override
+  String get filterActive => 'Активные';
+
+  @override
+  String get filterArchived => 'В архиве';
+
+  @override
+  String productCostShort(String amount) {
+    return 'закупка $amount';
+  }
+
+  @override
+  String productPriceShort(String amount) {
+    return 'продажа $amount';
+  }
+
+  @override
+  String productMarginShort(String percent) {
+    return 'прибыль $percent';
+  }
+
+  @override
+  String get productNewTitle => 'Новый товар';
+
+  @override
+  String get productEditTitle => 'Изменить товар';
+
+  @override
+  String productSavedMessage(String name) {
+    return 'Добавлен: $name';
+  }
+
+  @override
+  String get productArchive => 'Убрать в архив';
+
+  @override
+  String get productRestore => 'Вернуть';
+
+  @override
+  String get productDelete => 'Удалить товар';
+
+  @override
+  String get productArchivedBanner =>
+      'Товар в архиве: при записи его не предлагают.';
+
+  @override
+  String productArchivedMessage(String name) {
+    return 'В архиве: $name';
+  }
+
+  @override
+  String productRestoredMessage(String name) {
+    return 'Возвращён: $name';
+  }
+
+  @override
+  String productDeletedMessage(String name) {
+    return 'Удалён: $name';
+  }
+
+  @override
+  String get statInStock => 'В наличии';
+
+  @override
+  String get statStockValue => 'Стоимость остатка';
+
+  @override
+  String get statAverageCost => 'Средняя закупочная цена';
+
+  @override
+  String get statLastSalePrice => 'Последняя цена продажи';
+
+  @override
+  String get statProfitPerPiece => 'Прибыль с 1 шт.';
+
+  @override
+  String lowStockAt(String count) {
+    return 'Предупредить при $count';
+  }
+
+  @override
+  String get sectionHistory => 'История';
+
+  @override
+  String get historyEmpty => 'Пока нет записей';
+
+  @override
+  String get historyReturn => 'Возврат';
+
+  @override
+  String get historyAdjustment => 'Исправление остатка';
+
+  @override
+  String get reasonCountCorrection => 'пересчёт';
+
+  @override
+  String get reasonDamaged => 'повреждён';
+
+  @override
+  String get reasonLost => 'потерян';
+
+  @override
+  String get reasonGift => 'подарок';
+
+  @override
+  String get reasonOther => 'другое';
+
+  @override
+  String get comingSoonTitle => 'Скоро';
+
+  @override
+  String get comingSoonBody =>
+      'Этот раздел появится в одном из следующих обновлений.';
 }

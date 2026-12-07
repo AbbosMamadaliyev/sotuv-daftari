@@ -250,5 +250,383 @@
   "reopenMonthConfirm": "Open month",
   "@reopenMonthConfirm": {
     "description": "Confirm button of the reopen-month dialog."
+  },
+  "dateYesterday": "Yesterday",
+  "@dateYesterday": {
+    "description": "Record date label for yesterday."
+  },
+  "percentValue": "{value}%",
+  "@percentValue": {
+    "description": "A percent; value is already formatted (\"33\", \"−5\"). Russian puts a no-break space before %.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "savedSale": "Sold: {name} × {count}",
+  "@savedSale": {
+    "description": "Snackbar after saving a sale; count is the formatted quantity.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "savedPurchase": "Bought: {name} × {count}",
+  "@savedPurchase": {
+    "description": "Snackbar after saving a purchase; count is the formatted quantity.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "undoFailedMonthClosed": "Couldn't undo: that month is closed now. The record stays.",
+  "@undoFailedMonthClosed": {
+    "description": "Undo of a save refused because the month locked in between."
+  },
+  "datePickerHint": "Closed months can't be picked",
+  "@datePickerHint": {
+    "description": "Header hint of the record date picker."
+  },
+  "dueDatePickerHint": "When will the customer pay?",
+  "@dueDatePickerHint": {
+    "description": "Header hint of the due date picker."
+  },
+  "actionAddAnother": "Add another",
+  "@actionAddAnother": {
+    "description": "Quick-add footer: saves and keeps the sheet open for the next record."
+  },
+  "actionEdit": "Edit",
+  "@actionEdit": {
+    "description": "Edit button tooltip."
+  },
+  "oversellWarning": "Only {count} in stock. You can still save — the sale will be marked “Check this”.",
+  "@oversellWarning": {
+    "description": "Non-blocking warning when selling more than the stock; count is formatted pieces (\"3 pcs\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "oversellNone": "Not in stock. You can still save — the sale will be marked “Check this”.",
+  "@oversellNone": {
+    "description": "Non-blocking warning when selling a product with no stock."
+  },
+  "fieldOwed": "On credit",
+  "@fieldOwed": {
+    "description": "Switch: the customer pays later (\"nasiya\")."
+  },
+  "fieldOwedCaption": "The customer pays later",
+  "@fieldOwedCaption": {
+    "description": "Caption under the on-credit switch."
+  },
+  "fieldCustomer": "Customer",
+  "@fieldCustomer": {
+    "description": "Customer name field of an owed sale."
+  },
+  "fieldDueDate": "Pay by",
+  "@fieldDueDate": {
+    "description": "Due date row of an owed sale."
+  },
+  "dueDateNone": "Not set",
+  "@dueDateNone": {
+    "description": "Due date row value when none is set."
+  },
+  "dueDateRemove": "Remove the date",
+  "@dueDateRemove": {
+    "description": "Removes the due date."
+  },
+  "fieldPaidNow": "Paid now",
+  "@fieldPaidNow": {
+    "description": "Part of an owed sale paid right away."
+  },
+  "fieldChannel": "Where sold",
+  "@fieldChannel": {
+    "description": "Sale channel field."
+  },
+  "fieldChannelHint": "Instagram, Telegram, shop…",
+  "@fieldChannelHint": {
+    "description": "Example values of the sale channel field."
+  },
+  "fieldNote": "Note",
+  "@fieldNote": {
+    "description": "Free-text note field."
+  },
+  "fieldOpeningStock": "Opening stock",
+  "@fieldOpeningStock": {
+    "description": "Switch on Bought: goods the user already had before starting."
+  },
+  "fieldOpeningStockCaption": "Goods you had before starting. Counted in stock, not in “Bought”.",
+  "@fieldOpeningStockCaption": {
+    "description": "Caption under the opening-stock switch."
+  },
+  "fieldSupplier": "Supplier",
+  "@fieldSupplier": {
+    "description": "Supplier field of a purchase."
+  },
+  "fieldName": "Name",
+  "@fieldName": {
+    "description": "Product name field."
+  },
+  "fieldSku": "Code (optional)",
+  "@fieldSku": {
+    "description": "Optional product code / SKU field."
+  },
+  "fieldMinStock": "Warn when this many are left",
+  "@fieldMinStock": {
+    "description": "Optional low-stock threshold field."
+  },
+  "fieldMinStockHint": "e.g. 5",
+  "@fieldMinStockHint": {
+    "description": "Hint of the low-stock threshold field."
+  },
+  "fieldMinStockHelp": "Leave empty to never warn",
+  "@fieldMinStockHelp": {
+    "description": "Helper under the low-stock threshold field."
+  },
+  "pickerChange": "Change product",
+  "@pickerChange": {
+    "description": "Tooltip of the clear button on the picked product."
+  },
+  "errorPickProduct": "Choose a product",
+  "@errorPickProduct": {
+    "description": "Inline error: no product picked."
+  },
+  "errorPriceMissing": "Enter the price",
+  "@errorPriceMissing": {
+    "description": "Inline error: price empty."
+  },
+  "errorCustomerMissing": "Enter the customer's name",
+  "@errorCustomerMissing": {
+    "description": "Inline error: owed sale without a customer."
+  },
+  "errorDueBeforeSale": "Can't be before the sale date",
+  "@errorDueBeforeSale": {
+    "description": "Inline error: due date before the sale date."
+  },
+  "errorPaidNowTooLarge": "More than the total",
+  "@errorPaidNowTooLarge": {
+    "description": "Inline error: paid now exceeds the sale total."
+  },
+  "errorMonthClosed": "This date is in a closed month. Choose another date.",
+  "@errorMonthClosed": {
+    "description": "A write refused because of the month lock."
+  },
+  "errorFutureDate": "The date can't be in the future.",
+  "@errorFutureDate": {
+    "description": "A write refused because the date is in the future."
+  },
+  "errorProductArchived": "This product is in the archive. Restore it first.",
+  "@errorProductArchived": {
+    "description": "A write refused because the product is archived."
+  },
+  "errorNotFound": "This no longer exists.",
+  "@errorNotFound": {
+    "description": "A record or product was deleted meanwhile."
+  },
+  "errorNameTaken": "A product with this name already exists.",
+  "@errorNameTaken": {
+    "description": "Product name is taken by an active product."
+  },
+  "errorNameArchived": "A product in the archive has this name.",
+  "@errorNameArchived": {
+    "description": "Product name belongs to an archived product; a Restore button follows."
+  },
+  "errorNameEmpty": "Enter a name",
+  "@errorNameEmpty": {
+    "description": "Inline error: empty name."
+  },
+  "errorWholeNumber": "Enter a whole number",
+  "@errorWholeNumber": {
+    "description": "Inline error: not a whole number."
+  },
+  "errorSaveGeneric": "Couldn't save. Check the fields and try again.",
+  "@errorSaveGeneric": {
+    "description": "A write refused for another rule."
+  },
+  "errorSaveFailed": "Storage error: nothing was saved. Try again.",
+  "@errorSaveFailed": {
+    "description": "The database could not write."
+  },
+  "productsSearchHint": "Search products",
+  "@productsSearchHint": {
+    "description": "Search hint on the products list."
+  },
+  "filterActive": "Active",
+  "@filterActive": {
+    "description": "Products filter: not archived."
+  },
+  "filterArchived": "Archived",
+  "@filterArchived": {
+    "description": "Products filter: archived."
+  },
+  "productCostShort": "cost {amount}",
+  "@productCostShort": {
+    "description": "Product row: average cost per piece (number only).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productPriceShort": "sells {amount}",
+  "@productPriceShort": {
+    "description": "Product row: last selling price (number only).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productMarginShort": "profit {percent}",
+  "@productMarginShort": {
+    "description": "Product row: profit share of the selling price.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "productNewTitle": "New product",
+  "@productNewTitle": {
+    "description": "Title of the add-product sheet."
+  },
+  "productEditTitle": "Edit product",
+  "@productEditTitle": {
+    "description": "Title of the edit-product sheet."
+  },
+  "productSavedMessage": "Added: {name}",
+  "@productSavedMessage": {
+    "description": "Snackbar after adding a product.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productArchive": "Move to archive",
+  "@productArchive": {
+    "description": "Button: archive a product with history."
+  },
+  "productRestore": "Restore",
+  "@productRestore": {
+    "description": "Button: bring a product back from the archive."
+  },
+  "productDelete": "Delete product",
+  "@productDelete": {
+    "description": "Button: delete a product without history."
+  },
+  "productArchivedBanner": "This product is in the archive: it isn't offered when recording.",
+  "@productArchivedBanner": {
+    "description": "Banner on an archived product."
+  },
+  "productArchivedMessage": "Archived: {name}",
+  "@productArchivedMessage": {
+    "description": "Snackbar after archiving.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productRestoredMessage": "Restored: {name}",
+  "@productRestoredMessage": {
+    "description": "Snackbar after restoring.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productDeletedMessage": "Deleted: {name}",
+  "@productDeletedMessage": {
+    "description": "Snackbar after deleting.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statInStock": "In stock",
+  "@statInStock": {
+    "description": "Product detail: pieces in stock."
+  },
+  "statStockValue": "Stock value",
+  "@statStockValue": {
+    "description": "Product detail: value of the stock at cost."
+  },
+  "statAverageCost": "Average cost",
+  "@statAverageCost": {
+    "description": "Product detail: moving average cost per piece."
+  },
+  "statLastSalePrice": "Last selling price",
+  "@statLastSalePrice": {
+    "description": "Product detail: price of the last sale."
+  },
+  "statProfitPerPiece": "Profit per piece",
+  "@statProfitPerPiece": {
+    "description": "Product detail: last selling price minus average cost."
+  },
+  "lowStockAt": "Warn at {count}",
+  "@lowStockAt": {
+    "description": "Product detail: the low-stock threshold; count is formatted pieces.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionHistory": "History",
+  "@sectionHistory": {
+    "description": "Product detail: list of its records."
+  },
+  "historyEmpty": "No records yet",
+  "@historyEmpty": {
+    "description": "Product detail: empty history."
+  },
+  "historyReturn": "Return",
+  "@historyReturn": {
+    "description": "History row: a return."
+  },
+  "historyAdjustment": "Stock correction",
+  "@historyAdjustment": {
+    "description": "History row: a stock adjustment."
+  },
+  "reasonCountCorrection": "recount",
+  "@reasonCountCorrection": {
+    "description": "Adjustment reason."
+  },
+  "reasonDamaged": "damaged",
+  "@reasonDamaged": {
+    "description": "Adjustment reason."
+  },
+  "reasonLost": "lost",
+  "@reasonLost": {
+    "description": "Adjustment reason."
+  },
+  "reasonGift": "gift",
+  "@reasonGift": {
+    "description": "Adjustment reason."
+  },
+  "reasonOther": "other",
+  "@reasonOther": {
+    "description": "Adjustment reason."
+  },
+  "comingSoonTitle": "Coming soon",
+  "@comingSoonTitle": {
+    "description": "Temporary tab placeholder (development builds)."
+  },
+  "comingSoonBody": "This section arrives in one of the next updates.",
+  "@comingSoonBody": {
+    "description": "Temporary tab placeholder (development builds)."
   }
 }

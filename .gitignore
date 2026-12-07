@@ -55,3 +55,6 @@ app.*.map.json
 # Local env
 .env
 *.env
+
+# Golden test failure images
+test/**/failures/

@@ -302,3 +302,195 @@ class _RowFrame extends StatelessWidget {
     );
   }
 }
+
+/// "Running low" mark: warning icon + words.
+class LowStockMark extends StatelessWidget {
+  const LowStockMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(AppIcons.warning, size: AppSizes.iconSmall, color: c.warning),
+        const SizedBox(width: AppSpacing.s4),
+        Flexible(
+          child: Text(
+            AppLocalizations.of(context).lowStockMark,
+            style: context.type.calloutStrong.copyWith(color: c.warning),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A product in the products list: name with the stock on the right, a
+/// detail line (cost, price, margin) and a "Running low" mark.
+class ProductRow extends StatelessWidget {
+  const ProductRow({
+    required this.name,
+    required this.stock,
+    this.detail,
+    this.low = false,
+    this.negativeStock = false,
+    this.onTap,
+    this.divider = true,
+    super.key,
+  });
+
+  final String name;
+
+  /// Formatted stock ("12 dona").
+  final String stock;
+  final String? detail;
+  final bool low;
+
+  /// Oversold: stock below zero is shown in the warning colour.
+  final bool negativeStock;
+  final VoidCallback? onTap;
+  final bool divider;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final type = context.type;
+    return _RowFrame(
+      onTap: onTap,
+      divider: divider,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.bodyMedium,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Text(
+                stock,
+                style: type.headline.tabular.copyWith(
+                  color: low || negativeStock ? c.warning : c.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          if (detail != null)
+            Text(
+              detail!,
+              style: type.callout.tabular.copyWith(color: c.textSecondary),
+            ),
+          if (low)
+            const Padding(
+              padding: EdgeInsets.only(top: AppSpacing.s2),
+              child: LowStockMark(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A labelled on/off line with the platform switch ("Owed", "Opening
+/// stock"). The whole row toggles; [caption] explains in plain words.
+class AppSwitchRow extends StatelessWidget {
+  const AppSwitchRow({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.caption,
+    this.icon,
+    this.divider = true,
+    this.padded = false,
+    super.key,
+  });
+
+  final String label;
+  final String? caption;
+  final IconData? icon;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final bool divider;
+
+  /// Screen-wide rows add the gutter; rows inside a padded sheet don't.
+  final bool padded;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return MergeSemantics(
+      child: _RowFrame(
+        onTap: () => onChanged(!value),
+        divider: divider,
+        padded: padded,
+        minHeight: AppSizes.control,
+        child: Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: AppSizes.icon, color: c.textSecondary),
+              const SizedBox(width: AppSpacing.s12),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: context.type.body),
+                  if (caption != null)
+                    Text(
+                      caption!,
+                      style: context.type.callout.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s12),
+            Switch.adaptive(value: value, onChanged: onChanged),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Large title at the top of a tab screen, with optional actions on the
+/// right ("Products  [+]").
+class ScreenHeader extends StatelessWidget {
+  const ScreenHeader(this.title, {this.actions = const [], super.key});
+
+  final String title;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.gutter,
+      AppSpacing.s8,
+      AppSpacing.s8,
+      AppSpacing.s8,
+    ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title, style: context.type.title1),
+            ),
+          ),
+          ...actions,
+        ],
+      ),
+    ),
+  );
+}

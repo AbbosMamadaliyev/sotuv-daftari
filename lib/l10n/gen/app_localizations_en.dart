@@ -196,4 +196,270 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reopenMonthConfirm => 'Open month';
+
+  @override
+  String get dateYesterday => 'Yesterday';
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String savedSale(String name, String count) {
+    return 'Sold: $name × $count';
+  }
+
+  @override
+  String savedPurchase(String name, String count) {
+    return 'Bought: $name × $count';
+  }
+
+  @override
+  String get undoFailedMonthClosed =>
+      'Couldn\'t undo: that month is closed now. The record stays.';
+
+  @override
+  String get datePickerHint => 'Closed months can\'t be picked';
+
+  @override
+  String get dueDatePickerHint => 'When will the customer pay?';
+
+  @override
+  String get actionAddAnother => 'Add another';
+
+  @override
+  String get actionEdit => 'Edit';
+
+  @override
+  String oversellWarning(String count) {
+    return 'Only $count in stock. You can still save — the sale will be marked “Check this”.';
+  }
+
+  @override
+  String get oversellNone =>
+      'Not in stock. You can still save — the sale will be marked “Check this”.';
+
+  @override
+  String get fieldOwed => 'On credit';
+
+  @override
+  String get fieldOwedCaption => 'The customer pays later';
+
+  @override
+  String get fieldCustomer => 'Customer';
+
+  @override
+  String get fieldDueDate => 'Pay by';
+
+  @override
+  String get dueDateNone => 'Not set';
+
+  @override
+  String get dueDateRemove => 'Remove the date';
+
+  @override
+  String get fieldPaidNow => 'Paid now';
+
+  @override
+  String get fieldChannel => 'Where sold';
+
+  @override
+  String get fieldChannelHint => 'Instagram, Telegram, shop…';
+
+  @override
+  String get fieldNote => 'Note';
+
+  @override
+  String get fieldOpeningStock => 'Opening stock';
+
+  @override
+  String get fieldOpeningStockCaption =>
+      'Goods you had before starting. Counted in stock, not in “Bought”.';
+
+  @override
+  String get fieldSupplier => 'Supplier';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldSku => 'Code (optional)';
+
+  @override
+  String get fieldMinStock => 'Warn when this many are left';
+
+  @override
+  String get fieldMinStockHint => 'e.g. 5';
+
+  @override
+  String get fieldMinStockHelp => 'Leave empty to never warn';
+
+  @override
+  String get pickerChange => 'Change product';
+
+  @override
+  String get errorPickProduct => 'Choose a product';
+
+  @override
+  String get errorPriceMissing => 'Enter the price';
+
+  @override
+  String get errorCustomerMissing => 'Enter the customer\'s name';
+
+  @override
+  String get errorDueBeforeSale => 'Can\'t be before the sale date';
+
+  @override
+  String get errorPaidNowTooLarge => 'More than the total';
+
+  @override
+  String get errorMonthClosed =>
+      'This date is in a closed month. Choose another date.';
+
+  @override
+  String get errorFutureDate => 'The date can\'t be in the future.';
+
+  @override
+  String get errorProductArchived =>
+      'This product is in the archive. Restore it first.';
+
+  @override
+  String get errorNotFound => 'This no longer exists.';
+
+  @override
+  String get errorNameTaken => 'A product with this name already exists.';
+
+  @override
+  String get errorNameArchived => 'A product in the archive has this name.';
+
+  @override
+  String get errorNameEmpty => 'Enter a name';
+
+  @override
+  String get errorWholeNumber => 'Enter a whole number';
+
+  @override
+  String get errorSaveGeneric =>
+      'Couldn\'t save. Check the fields and try again.';
+
+  @override
+  String get errorSaveFailed => 'Storage error: nothing was saved. Try again.';
+
+  @override
+  String get productsSearchHint => 'Search products';
+
+  @override
+  String get filterActive => 'Active';
+
+  @override
+  String get filterArchived => 'Archived';
+
+  @override
+  String productCostShort(String amount) {
+    return 'cost $amount';
+  }
+
+  @override
+  String productPriceShort(String amount) {
+    return 'sells $amount';
+  }
+
+  @override
+  String productMarginShort(String percent) {
+    return 'profit $percent';
+  }
+
+  @override
+  String get productNewTitle => 'New product';
+
+  @override
+  String get productEditTitle => 'Edit product';
+
+  @override
+  String productSavedMessage(String name) {
+    return 'Added: $name';
+  }
+
+  @override
+  String get productArchive => 'Move to archive';
+
+  @override
+  String get productRestore => 'Restore';
+
+  @override
+  String get productDelete => 'Delete product';
+
+  @override
+  String get productArchivedBanner =>
+      'This product is in the archive: it isn\'t offered when recording.';
+
+  @override
+  String productArchivedMessage(String name) {
+    return 'Archived: $name';
+  }
+
+  @override
+  String productRestoredMessage(String name) {
+    return 'Restored: $name';
+  }
+
+  @override
+  String productDeletedMessage(String name) {
+    return 'Deleted: $name';
+  }
+
+  @override
+  String get statInStock => 'In stock';
+
+  @override
+  String get statStockValue => 'Stock value';
+
+  @override
+  String get statAverageCost => 'Average cost';
+
+  @override
+  String get statLastSalePrice => 'Last selling price';
+
+  @override
+  String get statProfitPerPiece => 'Profit per piece';
+
+  @override
+  String lowStockAt(String count) {
+    return 'Warn at $count';
+  }
+
+  @override
+  String get sectionHistory => 'History';
+
+  @override
+  String get historyEmpty => 'No records yet';
+
+  @override
+  String get historyReturn => 'Return';
+
+  @override
+  String get historyAdjustment => 'Stock correction';
+
+  @override
+  String get reasonCountCorrection => 'recount';
+
+  @override
+  String get reasonDamaged => 'damaged';
+
+  @override
+  String get reasonLost => 'lost';
+
+  @override
+  String get reasonGift => 'gift';
+
+  @override
+  String get reasonOther => 'other';
+
+  @override
+  String get comingSoonTitle => 'Coming soon';
+
+  @override
+  String get comingSoonBody =>
+      'This section arrives in one of the next updates.';
 }

@@ -49,10 +49,15 @@ class ProductPicker extends StatelessWidget {
     this.createOption,
     this.onQueryChanged,
     this.autofocus = true,
+    this.focusNode,
     super.key,
   });
 
   final TextEditingController controller;
+
+  /// Focus of the search field (to bring the keyboard back for the next
+  /// entry).
+  final FocusNode? focusNode;
 
   /// Recently/frequently used products, shown while the query is empty.
   final List<PickerItem> recent;
@@ -77,6 +82,7 @@ class ProductPicker extends StatelessWidget {
           children: [
             AppSearchField(
               controller: controller,
+              focusNode: focusNode,
               autofocus: autofocus,
               onChanged: onQueryChanged,
             ),
@@ -213,6 +219,78 @@ class _CreateRow extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The chosen product inside an entry form: its name, a detail line ("In
+/// stock: 12") and a clear button that brings the picker back.
+class PickedProductField extends StatelessWidget {
+  const PickedProductField({
+    required this.name,
+    required this.onClear,
+    this.detail,
+    super.key,
+  });
+
+  final String name;
+  final String? detail;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      constraints: const BoxConstraints(minHeight: AppSizes.controlLarge),
+      padding: const EdgeInsets.only(
+        left: AppSpacing.s16,
+        top: AppSpacing.s8,
+        bottom: AppSpacing.s8,
+      ),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: AppRadii.controlBorder,
+        border: Border.all(color: c.borderStrong),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.type.bodyMedium,
+                ),
+                if (detail != null)
+                  Text(
+                    detail!,
+                    style: context.type.callout.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.pickerChange,
+            onPressed: onClear,
+            constraints: const BoxConstraints(
+              minWidth: AppSizes.minTouch,
+              minHeight: AppSizes.minTouch,
+            ),
+            icon: Icon(
+              AppIcons.close,
+              size: AppSizes.iconSmall,
+              color: c.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }

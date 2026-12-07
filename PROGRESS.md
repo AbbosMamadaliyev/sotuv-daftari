@@ -5,10 +5,10 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 5 — Shell, Products, Quick add** (`PLAN.md` §7): bottom-bar shell with per-tab stacks, products list/detail,
-the real quick-add sheet built from the design-system components (`AppSheet`, `ProductPicker`, `FieldPair`,
-`QuantityStepper`, `MoneyField`). Screens read data through one app-scoped cubit holding the live `Book` + its
-`Ledger` (`PLAN.md` §4.2).
+**Phase 6 — Home + History + edit/delete with Undo** (`PLAN.md` §7): the real Home dashboard (month switcher, hero
+Profit, stat panel, needs-review banner, today's activity) from `BookData` + `summarizeMonth`; History with filters,
+search and swipe delete; tap a record → the quick-add sheet prefilled for editing (a separate, non-app-scoped
+`QuickAddCubit` instance so the add-draft is kept).
 
 ## Status
 
@@ -19,14 +19,78 @@ the real quick-add sheet built from the design-system components (`AppSheet`, `P
 | 2 | Domain core | ✅ done 2026-12-07 |
 | 3 | Database (Drift) | ✅ done 2026-12-07 |
 | 4 | Design system | ✅ done 2026-12-07 |
-| 5 | Shell, Products, Quick add | ⏭ next |
-| 6 | Home + History + edit/undo | ⏳ |
+| 5 | Shell, Products, Quick add | ✅ done 2026-12-07 |
+| 6 | Home + History + edit/undo | ⏭ next |
 | 7 | Archive + month lock | ⏳ |
 | 8 | Expenses, Owed + reminders, Returns, Adjustments | ⏳ |
 | 9 | Backup/restore, CSV | ⏳ |
 | 10 | Onboarding, Settings, empty states | ⏳ |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 5 — Shell, Products, Quick add (2026-12-07)
+
+**Done**
+- Read model: app-scoped `BookCubit` (`lib/app/book/`) — `BookData` = live `Book` + `Ledger` + `CatalogIndex` +
+  settings, computed once per snapshot (settings-only changes reuse the ledger). `AppFormat` (money in the app
+  currency, pieces, percent, "Today / Yesterday / 5 dekabr") and `writeRejectionMessage` in `lib/app/format/`.
+- Domain (`lib/domain/catalog/`, pure + tested): `CatalogIndex` (last sale / purchase price by date then entry order,
+  recent products per type, name/SKU search, exact match incl. archived, channel / customer / supplier suggestions),
+  `marginPercent`, `isLowStock`, `productHistory`.
+- Shell: `StatefulShellRoute.indexedStack` — Home · Products · (+) · Archive · More with per-tab stacks, tapping the
+  open tab returns to its root; sheets open on the root navigator (above the bar). Archive / More are temporary
+  placeholders.
+- Quick add (`features/quick_add`): app-scoped `QuickAddCubit` (draft survives dismiss) + `QuickAddSheet`: Sold |
+  Bought, picker with recent chips / results / inline "Add …" and "Restore …", picked-product field with stock,
+  quantity stepper + price (prefilled), total, oversell warning (non-blocking), date (calendar, closed days
+  disabled), "More" (on credit + customer suggestions + due date + paid now + channel suggestions + note / opening
+  stock + supplier + note), Save → snackbar Undo, "Add another" → inline "Saved — Undo", cursor back in the search.
+  Inline problems after the first Save; "More" opens for its own problems; database refusals in plain words.
+- Products (`features/products`): list (search, archived filter, stock, cost · sells · profit %, "Running low",
+  oversold stock in warning colour with "−"), detail (stock, value, average cost, last selling price, profit per piece
+  + %, history newest first), add / edit sheet (name, code, low-stock threshold; duplicate names explained live,
+  archived name → Restore), archive with Undo / delete without history with Undo, restore.
+- Design system: `PickedProductField`, `ProductRow`, `LowStockMark`, `AppSwitchRow`, `ScreenHeader`, `AppButtonBar`,
+  `showAppDatePicker` + date-picker theme; `ProductPicker.focusNode`; `MoneyField` now always shows the currency
+  ("0 soʻm" while empty — goldens updated and reviewed). 78 new ARB keys (uz/ru/en).
+- Decisions #35 (spec §4.7.14, §13, changelog; `PLAN.md` §3, §7, §9, §10).
+
+**Verified**
+- Quality gate: format clean, analyze 0 issues, **328 tests green** (+1 perf skipped). Coverage: `lib/domain` 98.1 %
+  (`catalog` 98.4 %), `lib/data/repositories` 99.9 %, `QuickAddCubit` 95 %, `lib/features` 85.5 %,
+  `lib/design_system` 90.2 %.
+- Tests: catalog lookups (20), `QuickAddCubit` with the real Drift repositories (25: prefill, typed price kept,
+  decimal mark, UZS fraction not prefilled, issues, owed/paid-now/due date, save sale/purchase/opening stock, add
+  another, refused write, undo incl. paid-now payment and the month-closed case, inline create/restore, draft
+  re-open rules), widget flows through the real app (**typical sale in 3 taps on one screen**, snackbar Undo, inline
+  new product with price focus, oversell warning, inline problems, add another + inline Undo, Bought prefill + draft
+  after dismiss, archived product restored from the picker, ru 1.3× dark layout), products flows (empty state + add,
+  list numbers / low stock / filter / search incl. SKU, detail numbers + history order, archive + Undo, delete +
+  Undo, duplicate / archived names), tab stacks.
+- **Bugs found and fixed:** the bottom bar filled the whole screen inside a `Scaffold` (centre "+" `Center` grew to
+  full height — invisible in Phase 4 goldens; regression test added); prefilled prices used a plain space while typed
+  ones use NBSP; Undo after deleting a product called the closed screen's cubit (now goes to the repository);
+  "Add another" left the cursor in the price field; empty price fields hid the currency.
+- **Simulator (iPhone 17 Pro Max, debug, fresh install, real software keyboard):** 31 screenshots + recording —
+  uz light full flow (empty products, new product inline with opening stock, add another, second product, sale with
+  typed price, 3-tap sale with prefilled price, oversell warning, owed sale with customer + paid now, date picker
+  with future days disabled + hint, products list numbers, detail, edit sheet), then products / detail / quick add
+  with "More" in uz dark, ru dark 1.3×, ru light 1.3×. Keyboard: Save stays above the keyboard (text and numeric pad;
+  UZS gets the pad without a decimal key). Frame-by-frame: later sheet opens slide up together with the keyboard in
+  ~8 frames, close slides down, no wrong-theme flash.
+
+**Not verified / waiting**
+- First sheet open in the debug build again appeared without its slide-in frames (keyboard first, sheet popped in) —
+  re-measure in profile/release (11.3).
+- iOS launch screen is still the template's white one (white flash before the first frame in dark mode) → 11.4.
+- Currency symbol comes from settings (seeded "soʻm") — Russian UI shows "soʻm" until onboarding/settings let the user
+  pick "сум" (Phase 10).
+- Archive / More tabs are placeholders; the quick-add "More" link (Expense / Owed payment / Return) comes in Phase 8;
+  history rows aren't tappable until edit (Phase 6).
+- Reminder scheduling for due dates (Phase 8) — due dates are saved now, no notification yet.
+- Android (Phase 11.1). Owner: please try quick add on a real phone (non-blocking, `PLAN.md` §8).
 
 ---
 

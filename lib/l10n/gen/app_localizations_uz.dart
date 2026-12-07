@@ -191,4 +191,271 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get reopenMonthConfirm => 'Oyni ochish';
+
+  @override
+  String get dateYesterday => 'Kecha';
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String savedSale(String name, String count) {
+    return 'Sotildi: $name × $count';
+  }
+
+  @override
+  String savedPurchase(String name, String count) {
+    return 'Olindi: $name × $count';
+  }
+
+  @override
+  String get undoFailedMonthClosed =>
+      'Bekor qilib boʻlmadi: bu oy endi yopilgan. Yozuv saqlanib qoldi.';
+
+  @override
+  String get datePickerHint => 'Yopilgan oylarni tanlab boʻlmaydi';
+
+  @override
+  String get dueDatePickerHint => 'Mijoz qachon toʻlaydi?';
+
+  @override
+  String get actionAddAnother => 'Yana qoʻshish';
+
+  @override
+  String get actionEdit => 'Tahrirlash';
+
+  @override
+  String oversellWarning(String count) {
+    return 'Omborda faqat $count bor. Baribir saqlash mumkin — sotuv «Tekshiring» deb belgilanadi.';
+  }
+
+  @override
+  String get oversellNone =>
+      'Omborda yoʻq. Baribir saqlash mumkin — sotuv «Tekshiring» deb belgilanadi.';
+
+  @override
+  String get fieldOwed => 'Nasiya';
+
+  @override
+  String get fieldOwedCaption => 'Mijoz keyinroq toʻlaydi';
+
+  @override
+  String get fieldCustomer => 'Mijoz';
+
+  @override
+  String get fieldDueDate => 'Toʻlov muddati';
+
+  @override
+  String get dueDateNone => 'Belgilanmagan';
+
+  @override
+  String get dueDateRemove => 'Muddatni olib tashlash';
+
+  @override
+  String get fieldPaidNow => 'Hozir toʻlandi';
+
+  @override
+  String get fieldChannel => 'Qayerda sotildi';
+
+  @override
+  String get fieldChannelHint => 'Instagram, Telegram, doʻkon…';
+
+  @override
+  String get fieldNote => 'Izoh';
+
+  @override
+  String get fieldOpeningStock => 'Boshlangʻich qoldiq';
+
+  @override
+  String get fieldOpeningStockCaption =>
+      'Ilovadan oldin bor boʻlgan tovar. Qoldiqqa qoʻshiladi, «Olindi»ga kirmaydi.';
+
+  @override
+  String get fieldSupplier => 'Yetkazib beruvchi';
+
+  @override
+  String get fieldName => 'Nomi';
+
+  @override
+  String get fieldSku => 'Kod (ixtiyoriy)';
+
+  @override
+  String get fieldMinStock => 'Shuncha qolganda ogohlantirish';
+
+  @override
+  String get fieldMinStockHint => 'Masalan, 5';
+
+  @override
+  String get fieldMinStockHelp =>
+      'Ogohlantirish kerak boʻlmasa, boʻsh qoldiring';
+
+  @override
+  String get pickerChange => 'Mahsulotni almashtirish';
+
+  @override
+  String get errorPickProduct => 'Mahsulotni tanlang';
+
+  @override
+  String get errorPriceMissing => 'Narxni kiriting';
+
+  @override
+  String get errorCustomerMissing => 'Mijoz ismini kiriting';
+
+  @override
+  String get errorDueBeforeSale => 'Sotuv sanasidan oldin boʻlishi mumkin emas';
+
+  @override
+  String get errorPaidNowTooLarge => 'Jami summadan koʻp';
+
+  @override
+  String get errorMonthClosed =>
+      'Bu sana yopilgan oyda. Boshqa sanani tanlang.';
+
+  @override
+  String get errorFutureDate => 'Sana kelajakda boʻlishi mumkin emas.';
+
+  @override
+  String get errorProductArchived => 'Bu mahsulot arxivda. Avval uni tiklang.';
+
+  @override
+  String get errorNotFound => 'Bu endi mavjud emas.';
+
+  @override
+  String get errorNameTaken => 'Bu nomli mahsulot allaqachon bor.';
+
+  @override
+  String get errorNameArchived => 'Bu nom arxivdagi mahsulotniki.';
+
+  @override
+  String get errorNameEmpty => 'Nomini kiriting';
+
+  @override
+  String get errorWholeNumber => 'Butun son kiriting';
+
+  @override
+  String get errorSaveGeneric =>
+      'Saqlab boʻlmadi. Maydonlarni tekshirib, qayta urinib koʻring.';
+
+  @override
+  String get errorSaveFailed =>
+      'Xotira xatosi: hech narsa saqlanmadi. Qayta urinib koʻring.';
+
+  @override
+  String get productsSearchHint => 'Mahsulot qidirish';
+
+  @override
+  String get filterActive => 'Faol';
+
+  @override
+  String get filterArchived => 'Arxivdagilar';
+
+  @override
+  String productCostShort(String amount) {
+    return 'tannarx $amount';
+  }
+
+  @override
+  String productPriceShort(String amount) {
+    return 'sotuv $amount';
+  }
+
+  @override
+  String productMarginShort(String percent) {
+    return 'foyda $percent';
+  }
+
+  @override
+  String get productNewTitle => 'Yangi mahsulot';
+
+  @override
+  String get productEditTitle => 'Mahsulotni tahrirlash';
+
+  @override
+  String productSavedMessage(String name) {
+    return 'Qoʻshildi: $name';
+  }
+
+  @override
+  String get productArchive => 'Arxivga oʻtkazish';
+
+  @override
+  String get productRestore => 'Tiklash';
+
+  @override
+  String get productDelete => 'Mahsulotni oʻchirish';
+
+  @override
+  String get productArchivedBanner =>
+      'Bu mahsulot arxivda: yozishda taklif qilinmaydi.';
+
+  @override
+  String productArchivedMessage(String name) {
+    return 'Arxivga oʻtkazildi: $name';
+  }
+
+  @override
+  String productRestoredMessage(String name) {
+    return 'Tiklandi: $name';
+  }
+
+  @override
+  String productDeletedMessage(String name) {
+    return 'Oʻchirildi: $name';
+  }
+
+  @override
+  String get statInStock => 'Qoldiq';
+
+  @override
+  String get statStockValue => 'Qoldiq qiymati';
+
+  @override
+  String get statAverageCost => 'Oʻrtacha tannarx';
+
+  @override
+  String get statLastSalePrice => 'Oxirgi sotuv narxi';
+
+  @override
+  String get statProfitPerPiece => '1 donadan foyda';
+
+  @override
+  String lowStockAt(String count) {
+    return 'Ogohlantirish: $count';
+  }
+
+  @override
+  String get sectionHistory => 'Tarix';
+
+  @override
+  String get historyEmpty => 'Hali yozuv yoʻq';
+
+  @override
+  String get historyReturn => 'Qaytarish';
+
+  @override
+  String get historyAdjustment => 'Qoldiqni tuzatish';
+
+  @override
+  String get reasonCountCorrection => 'qayta sanash';
+
+  @override
+  String get reasonDamaged => 'shikastlangan';
+
+  @override
+  String get reasonLost => 'yoʻqolgan';
+
+  @override
+  String get reasonGift => 'sovgʻa';
+
+  @override
+  String get reasonOther => 'boshqa';
+
+  @override
+  String get comingSoonTitle => 'Tez orada';
+
+  @override
+  String get comingSoonBody =>
+      'Bu boʻlim keyingi yangilanishlardan birida qoʻshiladi.';
 }

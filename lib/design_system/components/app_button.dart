@@ -186,3 +186,46 @@ class _ButtonColors {
   final Color foreground;
   final Color? border;
 }
+
+/// A sheet footer with a quieter [secondary] action next to the [primary]
+/// one (primary on the trailing side, taking the larger share). Stacks them
+/// — primary on top — when the screen is too narrow for both labels at the
+/// current text size.
+class AppButtonBar extends StatelessWidget {
+  const AppButtonBar({
+    required this.primary,
+    required this.secondary,
+    super.key,
+  });
+
+  final AppButton primary;
+  final AppButton secondary;
+
+  /// Width needed for both buttons side by side at text scale 1.
+  static const double sideBySideWidth = 340;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final needed = MediaQuery.textScalerOf(context).scale(sideBySideWidth);
+      if (constraints.maxWidth >= needed) {
+        return Row(
+          children: [
+            Expanded(flex: 2, child: secondary),
+            const SizedBox(width: AppSpacing.s12),
+            Expanded(flex: 3, child: primary),
+          ],
+        );
+      }
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          primary,
+          const SizedBox(height: AppSpacing.s8),
+          secondary,
+        ],
+      );
+    },
+  );
+}

@@ -1,0 +1,73 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sotuv_daftari/app/app.dart';
+import 'package:sotuv_daftari/app/di.dart';
+
+import '../data/db_test_utils.dart';
+
+/// Today in app tests: 2026-12-07 10:00 (December open; November closed).
+final DateTime appTestNow = DateTime(2026, 12, 7, 10);
+
+/// Registers dependencies over a fresh in-memory database, runs [seed]
+/// (writes through the registered repositories) and pumps the real app with
+/// a clock that ticks 1 ms per read. Everything is torn down after the test.
+///
+/// The database lives in the test's fake-async zone, so every database call
+/// must be driven by pumps ([drive]); `runAsync` would deadlock on it.
+Future<TestClock> pumpTestApp(
+  WidgetTester tester, {
+  List<Locale> deviceLocales = const [Locale('uz', 'UZ')],
+  DateTime? now,
+  Future<void> Function()? seed,
+}) async {
+  tester.platformDispatcher.localesTestValue = deviceLocales;
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  final clock = TestClock(now ?? appTestNow);
+  configureDependencies(database: memoryDatabase(), clock: clock);
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await drive(tester, () async => getIt.reset());
+  });
+  if (seed != null) await drive(tester, seed);
+  await tester.pumpWidget(App(clock: clock));
+  await settleApp(tester);
+  return clock;
+}
+
+/// Runs [body] (database work) while pumping frames until it completes.
+Future<T> drive<T>(WidgetTester tester, Future<T> Function() body) async {
+  late T result;
+  Object? error;
+  StackTrace? stack;
+  var done = false;
+  unawaited(
+    body().then(
+      (value) {
+        result = value;
+        done = true;
+      },
+      onError: (Object e, StackTrace s) {
+        error = e;
+        stack = s;
+        done = true;
+      },
+    ),
+  );
+  for (var i = 0; i < 200 && !done; i++) {
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+  if (!done) fail('database work did not finish');
+  if (error != null) Error.throwWithStackTrace(error!, stack!);
+  return result;
+}
+
+/// Lets database work and the new snapshot reach the screen, then settles
+/// animations.
+Future<void> settleApp(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  await tester.pumpAndSettle();
+}

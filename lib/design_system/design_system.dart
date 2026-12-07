@@ -5,6 +5,7 @@ library;
 export 'components/app_bottom_bar.dart';
 export 'components/app_button.dart';
 export 'components/app_sheet.dart';
+export 'components/date_picker.dart';
 export 'components/feedback.dart';
 export 'components/form_fields.dart';
 export 'components/money_field.dart';

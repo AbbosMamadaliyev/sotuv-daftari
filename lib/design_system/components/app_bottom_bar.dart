@@ -142,7 +142,10 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // heightFactor 1: inside a Scaffold the bar gets the full screen height
+    // as its limit; a plain Center would grow the bar to fill it.
     return Center(
+      heightFactor: 1,
       child: Semantics(
         button: true,
         label: AppLocalizations.of(context).actionAddRecord,

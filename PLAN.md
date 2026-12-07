@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-07) → target |
 |---|---|
-| Flutter project | Phases 1–4 done (skeleton, domain core, Drift database + repositories, design system). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–5 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS deployment target | `13.0` → **15.0** |
@@ -98,6 +98,7 @@ All resolved. Details live in the spec; this is the index.
 | Android checks | no emulator runs during phases; one full Android pass before release (Phase 11.1) — owner, 2026-12-07 | — |
 | Data-layer rules | rules re-checked in the write transaction; month lock on every dated record; undo ignores the lock; payments dated ≥ sale, ≤ outstanding; lump sum over sales dated ≤ payment; owed→paid keeps payments; archived products/categories take no new records; text limits 100/1000; newer DB file refused untouched | #33, §4.7.13 |
 | Design system | "tidy ledger": paper canvas, ink text, one ink-blue accent, hairlines; Onest (OFL) + Phosphor (MIT) bundled; radii 12/20/pill/8; 4-pt spacing; 120/180 ms motion; native platform behaviour; system numeric keyboard; proposal page shown (non-blocking) | #34, §7.4 |
+| Entry form & products | price prefill = chronologically last record; recent chips; name/SKU search; inline add/restore immediate; oversell warning as of the record date; Save → snackbar Undo, "Add another" keeps the sheet; undo of a save = delete; in-memory draft drops stale product/date; calendar date pickers with closed days disabled; profit % = (price − cost) ÷ price | #35, §4.7.14 |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -308,7 +309,7 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   360 wide). Slop pre-flight automated in `test/design_system/tokens_test.dart` (no colours / font sizes / radii /
   numeric paddings / emoji outside the design system; AA contrast of every token pair).
 
-### Phase 5 — Shell, Products, Quick add (Bought / Sold) ← **next**
+### Phase 5 — Shell, Products, Quick add (Bought / Sold) ✅
 - 5.1 Shell: bottom bar `Home · Products · + · Archive · More`; per-tab stacks; "+" opens quick add from anywhere.
 - 5.2 Products: list (stock, avg cost, selling price hint = last sale price, margin % with a plain label), search
   (`name_key`), low-stock highlight (`minStock`), archived filter; detail (history: purchases, sales, returns,
@@ -322,8 +323,17 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
 - 5.4 Widget tests: typical sale in **≤ 3 taps** on one screen; inline new product; undo; oversell warning.
 - 5.5 Ask the owner to try the entry flow on a real device (owner-only, non-blocking).
 - **Verify:** full-motion recordings (sell, buy, new product) on iOS; keyboard; light/dark; 1.3×; uz/ru.
+- *Done as:* read model `lib/app/book/book_cubit.dart` (`BookData` = book + ledger + `CatalogIndex` + settings,
+  computed once per snapshot); pure lookups in `lib/domain/catalog/` (`CatalogIndex`: last prices, recent products,
+  search, suggestions, margin, low stock; `productHistory`). Shell = `StatefulShellRoute.indexedStack`
+  (`features/shell`), sheets on the root navigator (above the bar). Quick add = app-scoped `QuickAddCubit` (draft) +
+  `QuickAddSheet`; products = `ProductsScreen`, `ProductDetailScreen`, `ProductFormSheet` (+ cubits). New DS pieces:
+  `PickedProductField`, `ProductRow`, `LowStockMark`, `AppSwitchRow`, `ScreenHeader`, `AppButtonBar`,
+  `showAppDatePicker` (+ date-picker theme); `MoneyField` always shows the currency. Rules: spec §4.7.14 (#35).
+  Archive / More tabs are placeholders until Phases 7–10; the quick-add "More" link comes with Phase 8.
+  Tour: `integration_test/quick_add_tour_test.dart` (fresh install; see §10 for the software keyboard).
 
-### Phase 6 — Home + History + edit/delete with Undo
+### Phase 6 — Home + History + edit/delete with Undo ← **next**
 - 6.1 Home: month switcher; hero **Profit**; Sales, Bought, Expenses, Net profit, Stock left (qty + value), Owed to
   me; "Bought" + "Stock left" beside Profit so the difference is obvious; needs-review banner; stale-backup nudge
   (Phase 9 hook); today's activity with tap-to-edit.
@@ -417,7 +427,9 @@ Ask only for these (short, when needed):
 | Flutter 3.44 Material/Cupertino split into `material_ui`/`cupertino_ui` | Watch deprecations; keep Material surface small |
 | Goldens are rendered on macOS with the bundled fonts | Regenerate on this machine only (`--update-goldens`); a font or Flutter upgrade means reviewing the new images |
 | Simulator has "Connect Hardware Keyboard" on → no software keyboard in tours | Keyboard-up layout covered by a widget test (300 px insets); real keyboard check on a device / with the toggle off (⇧⌘K) |
-| First sheet open in a debug build drops frames (first build + text input) | Re-measure in profile/release (11.3); later opens animate smoothly |
+| First sheet open in a debug build drops frames (first build + text input) | Re-measure in profile/release (11.3); later opens animate smoothly (checked again in Phase 5 with the real keyboard) |
+| iOS launch screen is the template's white one → white flash before the first frame in dark mode | Replace with a token-coloured light/dark launch screen with the app icon in 11.4 |
+| Widget tests with the real Drift database run in the fake-async zone | Drive DB work with pumps (`test/app/app_test_utils.dart` `drive`), never `runAsync` (deadlocks on close) |
 | Uzbek `intl` data quirks | Verify in Phase 1.8; helper for capitalization |
 
 ---
@@ -433,6 +445,11 @@ xcrun simctl ui $SIM appearance dark               # or light
 xcrun simctl ui $SIM content_size extra-extra-extra-large   # ≈135 % text (default: large)
 xcrun simctl io $SIM screenshot shot.png
 xcrun simctl io $SIM recordVideo flow.mov           # Ctrl+C to stop
+# Software keyboard on the simulator: quit Simulator, set DevicePreferences.<SIM>.ConnectHardwareKeyboard = 0 in
+# com.apple.iphonesimulator (defaults export/import), reboot the same device (simctl shutdown/boot), reopen Simulator.
+# Put it back the same way afterwards.
+xcrun simctl uninstall $SIM com.altzet.sotuvdaftari # fresh data for a tour
+tool/sim_tour.sh integration_test/quick_add_tour_test.dart OUT   # shell, products, quick add (uz/ru, light/dark, 1.3×)
 
 # Android — only in the pre-release pass (Phase 11.1)
 flutter emulators --launch Pixel_7a

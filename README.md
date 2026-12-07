@@ -61,6 +61,7 @@ flutter run -d AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB --dart-define=SOTUV_CATALOG=
 
 # Simulator tour: screenshots at every SHOT: line + a screen recording
 tool/sim_tour.sh integration_test/catalog_tour_test.dart /tmp/tour --dart-define=SOTUV_CATALOG=true
+tool/sim_tour.sh integration_test/quick_add_tour_test.dart /tmp/tour5   # app tour; uninstall the app first
 ```
 
 ## Layout

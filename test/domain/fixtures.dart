@@ -25,6 +25,7 @@ final class Fx {
     Money unitPrice,
     CalendarDate date, {
     bool opening = false,
+    String? supplier,
     int? id,
   }) {
     final created = _created();
@@ -35,6 +36,7 @@ final class Fx {
       unitPrice: unitPrice,
       date: date,
       isOpeningStock: opening,
+      supplier: supplier,
       createdAt: created,
       updatedAt: created,
     );
@@ -48,10 +50,12 @@ final class Fx {
     bool owed = false,
     String? customer,
     CalendarDate? due,
+    String? channel,
     int? id,
   }) {
     final created = _created();
     return Sale(
+      channel: channel,
       id: id ?? _nextId++,
       productId: productId,
       quantity: quantity,

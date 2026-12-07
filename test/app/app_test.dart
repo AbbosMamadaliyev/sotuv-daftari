@@ -1,29 +1,29 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sotuv_daftari/app/app.dart';
-import 'package:sotuv_daftari/core/clock.dart';
+import 'package:sotuv_daftari/app/di.dart';
+import 'package:sotuv_daftari/design_system/design_system.dart';
+import 'package:sotuv_daftari/domain/entities/drafts.dart';
+import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
+import 'package:sotuv_daftari/features/products/presentation/product_detail_screen.dart';
+
+import 'app_test_utils.dart';
 
 void main() {
-  final clock = FixedClock(DateTime(2026, 12, 7, 10));
-
-  Future<void> pumpApp(WidgetTester tester, List<Locale> deviceLocales) async {
-    tester.platformDispatcher.localesTestValue = deviceLocales;
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(App(clock: clock));
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('shows the app name and the current month in Uzbek', (
     tester,
   ) async {
-    await pumpApp(tester, const [Locale('uz', 'UZ')]);
+    await pumpTestApp(tester);
     expect(find.text('Sotuv daftari'), findsOneWidget);
     expect(find.text('Dekabr 2026'), findsOneWidget);
+    // The shell: four tabs and the centre "+".
+    expect(find.text('Asosiy'), findsOneWidget);
+    expect(find.text('Mahsulotlar'), findsOneWidget);
+    expect(find.bySemanticsLabel('Yozuv qoʻshish'), findsOneWidget);
   });
 
   testWidgets('follows a Russian device', (tester) async {
-    await pumpApp(tester, const [Locale('ru', 'RU')]);
+    await pumpTestApp(tester, deviceLocales: const [Locale('ru', 'RU')]);
     expect(find.text('Sotuv daftari'), findsOneWidget);
     expect(find.text('Декабрь 2026'), findsOneWidget);
   });
@@ -31,7 +31,40 @@ void main() {
   testWidgets('falls back to Uzbek on an unsupported device language', (
     tester,
   ) async {
-    await pumpApp(tester, const [Locale('en', 'US')]);
+    await pumpTestApp(tester, deviceLocales: const [Locale('en', 'US')]);
     expect(find.text('Dekabr 2026'), findsOneWidget);
+  });
+
+  testWidgets('tabs keep their own stacks; tapping the open tab goes back', (
+    tester,
+  ) async {
+    await pumpTestApp(
+      tester,
+      seed: () =>
+          getIt<ProductRepository>().create(const ProductDraft(name: 'Daftar')),
+    );
+    await tester.tap(find.text('Mahsulotlar'));
+    await settleApp(tester);
+    await tester.tap(find.widgetWithText(ProductRow, 'Daftar'));
+    await settleApp(tester);
+    expect(find.byType(ProductDetailScreen), findsOneWidget);
+
+    // Archive and More are placeholders until their phases.
+    await tester.tap(find.text('Arxiv'));
+    await settleApp(tester);
+    expect(find.text('Tez orada'), findsOneWidget);
+    await tester.tap(find.text('Boshqa'));
+    await settleApp(tester);
+    expect(find.text('Tez orada'), findsOneWidget);
+
+    // Products kept its detail page…
+    await tester.tap(find.text('Mahsulotlar').last);
+    await settleApp(tester);
+    expect(find.byType(ProductDetailScreen), findsOneWidget);
+    // …and a second tap goes back to the list.
+    await tester.tap(find.text('Mahsulotlar').last);
+    await settleApp(tester);
+    expect(find.byType(ProductDetailScreen), findsNothing);
+    expect(find.widgetWithText(ProductRow, 'Daftar'), findsOneWidget);
   });
 }

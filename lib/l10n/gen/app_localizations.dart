@@ -435,6 +435,474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open month'**
   String get reopenMonthConfirm;
+
+  /// Record date label for yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dateYesterday;
+
+  /// A percent; value is already formatted ("33", "−5"). Russian puts a no-break space before %.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percentValue(String value);
+
+  /// Snackbar after saving a sale; count is the formatted quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold: {name} × {count}'**
+  String savedSale(String name, String count);
+
+  /// Snackbar after saving a purchase; count is the formatted quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought: {name} × {count}'**
+  String savedPurchase(String name, String count);
+
+  /// Undo of a save refused because the month locked in between.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo: that month is closed now. The record stays.'**
+  String get undoFailedMonthClosed;
+
+  /// Header hint of the record date picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed months can\'t be picked'**
+  String get datePickerHint;
+
+  /// Header hint of the due date picker.
+  ///
+  /// In en, this message translates to:
+  /// **'When will the customer pay?'**
+  String get dueDatePickerHint;
+
+  /// Quick-add footer: saves and keeps the sheet open for the next record.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another'**
+  String get actionAddAnother;
+
+  /// Edit button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get actionEdit;
+
+  /// Non-blocking warning when selling more than the stock; count is formatted pieces ("3 pcs").
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} in stock. You can still save — the sale will be marked “Check this”.'**
+  String oversellWarning(String count);
+
+  /// Non-blocking warning when selling a product with no stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in stock. You can still save — the sale will be marked “Check this”.'**
+  String get oversellNone;
+
+  /// Switch: the customer pays later ("nasiya").
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get fieldOwed;
+
+  /// Caption under the on-credit switch.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer pays later'**
+  String get fieldOwedCaption;
+
+  /// Customer name field of an owed sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get fieldCustomer;
+
+  /// Due date row of an owed sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by'**
+  String get fieldDueDate;
+
+  /// Due date row value when none is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get dueDateNone;
+
+  /// Removes the due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the date'**
+  String get dueDateRemove;
+
+  /// Part of an owed sale paid right away.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid now'**
+  String get fieldPaidNow;
+
+  /// Sale channel field.
+  ///
+  /// In en, this message translates to:
+  /// **'Where sold'**
+  String get fieldChannel;
+
+  /// Example values of the sale channel field.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram, Telegram, shop…'**
+  String get fieldChannelHint;
+
+  /// Free-text note field.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get fieldNote;
+
+  /// Switch on Bought: goods the user already had before starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get fieldOpeningStock;
+
+  /// Caption under the opening-stock switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods you had before starting. Counted in stock, not in “Bought”.'**
+  String get fieldOpeningStockCaption;
+
+  /// Supplier field of a purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get fieldSupplier;
+
+  /// Product name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// Optional product code / SKU field.
+  ///
+  /// In en, this message translates to:
+  /// **'Code (optional)'**
+  String get fieldSku;
+
+  /// Optional low-stock threshold field.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn when this many are left'**
+  String get fieldMinStock;
+
+  /// Hint of the low-stock threshold field.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5'**
+  String get fieldMinStockHint;
+
+  /// Helper under the low-stock threshold field.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to never warn'**
+  String get fieldMinStockHelp;
+
+  /// Tooltip of the clear button on the picked product.
+  ///
+  /// In en, this message translates to:
+  /// **'Change product'**
+  String get pickerChange;
+
+  /// Inline error: no product picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a product'**
+  String get errorPickProduct;
+
+  /// Inline error: price empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the price'**
+  String get errorPriceMissing;
+
+  /// Inline error: owed sale without a customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the customer\'s name'**
+  String get errorCustomerMissing;
+
+  /// Inline error: due date before the sale date.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be before the sale date'**
+  String get errorDueBeforeSale;
+
+  /// Inline error: paid now exceeds the sale total.
+  ///
+  /// In en, this message translates to:
+  /// **'More than the total'**
+  String get errorPaidNowTooLarge;
+
+  /// A write refused because of the month lock.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is in a closed month. Choose another date.'**
+  String get errorMonthClosed;
+
+  /// A write refused because the date is in the future.
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be in the future.'**
+  String get errorFutureDate;
+
+  /// A write refused because the product is archived.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is in the archive. Restore it first.'**
+  String get errorProductArchived;
+
+  /// A record or product was deleted meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'This no longer exists.'**
+  String get errorNotFound;
+
+  /// Product name is taken by an active product.
+  ///
+  /// In en, this message translates to:
+  /// **'A product with this name already exists.'**
+  String get errorNameTaken;
+
+  /// Product name belongs to an archived product; a Restore button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'A product in the archive has this name.'**
+  String get errorNameArchived;
+
+  /// Inline error: empty name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get errorNameEmpty;
+
+  /// Inline error: not a whole number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number'**
+  String get errorWholeNumber;
+
+  /// A write refused for another rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check the fields and try again.'**
+  String get errorSaveGeneric;
+
+  /// The database could not write.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage error: nothing was saved. Try again.'**
+  String get errorSaveFailed;
+
+  /// Search hint on the products list.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get productsSearchHint;
+
+  /// Products filter: not archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get filterActive;
+
+  /// Products filter: archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get filterArchived;
+
+  /// Product row: average cost per piece (number only).
+  ///
+  /// In en, this message translates to:
+  /// **'cost {amount}'**
+  String productCostShort(String amount);
+
+  /// Product row: last selling price (number only).
+  ///
+  /// In en, this message translates to:
+  /// **'sells {amount}'**
+  String productPriceShort(String amount);
+
+  /// Product row: profit share of the selling price.
+  ///
+  /// In en, this message translates to:
+  /// **'profit {percent}'**
+  String productMarginShort(String percent);
+
+  /// Title of the add-product sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get productNewTitle;
+
+  /// Title of the edit-product sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get productEditTitle;
+
+  /// Snackbar after adding a product.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {name}'**
+  String productSavedMessage(String name);
+
+  /// Button: archive a product with history.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to archive'**
+  String get productArchive;
+
+  /// Button: bring a product back from the archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get productRestore;
+
+  /// Button: delete a product without history.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete product'**
+  String get productDelete;
+
+  /// Banner on an archived product.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is in the archive: it isn\'t offered when recording.'**
+  String get productArchivedBanner;
+
+  /// Snackbar after archiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived: {name}'**
+  String productArchivedMessage(String name);
+
+  /// Snackbar after restoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored: {name}'**
+  String productRestoredMessage(String name);
+
+  /// Snackbar after deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted: {name}'**
+  String productDeletedMessage(String name);
+
+  /// Product detail: pieces in stock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get statInStock;
+
+  /// Product detail: value of the stock at cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value'**
+  String get statStockValue;
+
+  /// Product detail: moving average cost per piece.
+  ///
+  /// In en, this message translates to:
+  /// **'Average cost'**
+  String get statAverageCost;
+
+  /// Product detail: price of the last sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Last selling price'**
+  String get statLastSalePrice;
+
+  /// Product detail: last selling price minus average cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit per piece'**
+  String get statProfitPerPiece;
+
+  /// Product detail: the low-stock threshold; count is formatted pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn at {count}'**
+  String lowStockAt(String count);
+
+  /// Product detail: list of its records.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get sectionHistory;
+
+  /// Product detail: empty history.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get historyEmpty;
+
+  /// History row: a return.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get historyReturn;
+
+  /// History row: a stock adjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock correction'**
+  String get historyAdjustment;
+
+  /// Adjustment reason.
+  ///
+  /// In en, this message translates to:
+  /// **'recount'**
+  String get reasonCountCorrection;
+
+  /// Adjustment reason.
+  ///
+  /// In en, this message translates to:
+  /// **'damaged'**
+  String get reasonDamaged;
+
+  /// Adjustment reason.
+  ///
+  /// In en, this message translates to:
+  /// **'lost'**
+  String get reasonLost;
+
+  /// Adjustment reason.
+  ///
+  /// In en, this message translates to:
+  /// **'gift'**
+  String get reasonGift;
+
+  /// Adjustment reason.
+  ///
+  /// In en, this message translates to:
+  /// **'other'**
+  String get reasonOther;
+
+  /// Temporary tab placeholder (development builds).
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoonTitle;
+
+  /// Temporary tab placeholder (development builds).
+  ///
+  /// In en, this message translates to:
+  /// **'This section arrives in one of the next updates.'**
+  String get comingSoonBody;
 }
 
 class _AppLocalizationsDelegate

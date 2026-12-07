@@ -69,8 +69,19 @@ class MoneyField extends StatelessWidget {
         hintText: hint,
         hintStyle: context.type.amount.copyWith(color: c.textTertiary),
         errorText: errorText,
-        suffixText: symbol,
-        suffixStyle: context.type.body.copyWith(color: c.textSecondary),
+        // An icon slot, not suffixText: the currency stays visible while the
+        // field is empty and unfocused ("0 soʻm").
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(
+            left: AppSpacing.s8,
+            right: AppSpacing.s16,
+          ),
+          child: Text(
+            symbol,
+            style: context.type.body.copyWith(color: c.textSecondary),
+          ),
+        ),
+        suffixIconConstraints: const BoxConstraints(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s16,
           vertical: AppSpacing.s12 + AppSpacing.s2,

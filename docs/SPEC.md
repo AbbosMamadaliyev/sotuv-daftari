@@ -235,6 +235,38 @@ everywhere in history.
       opened or changed: the app shows "update the app" instead. Any other open failure shows a plain error screen;
       the file is never deleted or recreated automatically.
 
+14. **Entry form and products (✅ decided 2026-12-07 while building quick add and products, #35):**
+    - **Price prefill** = the price of the product's chronologically last sale (Sold) or purchase (Bought) — by date,
+      then entry order. A price the user typed is never replaced when the product or the type changes.
+    - **Recent chips** (max 6, active products): last used for the selected type first, then last used for the other
+      type, then the newest never-used products.
+    - **Search** matches the name or the SKU (same normalization as `name_key`); names that start with the text first.
+    - **"Add 'xyz' as a new product"** creates the product right away (an explicit action); "Restore 'xyz'" restores it
+      right away. A typed name that already exists picks that product instead of creating a duplicate.
+    - **Oversell warning** compares the quantity with the stock **as of the record date**; never blocks Save.
+    - **After Save** the sheet closes and a snackbar offers Undo. **"Add another"** (second footer button) saves, keeps
+      the sheet open with an inline "Saved — Undo" line, keeps type, date, channel, supplier and "Opening stock", clears
+      the rest and puts the cursor in the product search. The selected type (Sold / Bought) stays for the next entry.
+    - **Undo of a save** deletes the record (a sale with its "paid now" payment). If its month closed in between
+      (midnight of the 6th), the database refuses, the record stays and the user is told — nothing is lost.
+    - **Draft:** kept in memory while the app runs (survives dismissing the sheet). On reopening, a product archived or
+      deleted meanwhile and a picked date whose month closed meanwhile are dropped; "today" is never stored, so a draft
+      never sticks to yesterday.
+    - Problems are shown inline after the first Save tap; "More" opens by itself when a problem is inside it.
+    - **Date pickers:** a calendar on both platforms (it can disable single days — closed months and the future; a
+      wheel can only limit a range), with the hint "closed months can't be picked". Due dates: from the sale date up to
+      5 years ahead.
+    - **Products list:** alphabetical; stock on the right (oversold stock in the warning colour with "−"); detail line
+      "cost · sells · profit N%" where **profit % = (last selling price − average cost) ÷ last selling price**, whole
+      percent; "Running low" when a threshold is set and stock ≤ it. Archived products sit behind an "Archived" filter
+      (shown only when there are any).
+    - **Product detail:** in stock, stock value, average cost, last selling price, profit per piece (+ %); history of
+      purchases, sales, returns and adjustments, newest first. With history → "Move to archive" (Undo); without →
+      "Delete product" (Undo). Edit: name, code (SKU), low-stock threshold (empty = no alert, 0 allowed). Duplicate names
+      are explained while typing; an archived name offers "Restore".
+    - The quick-add "More" link to Expense / Owed payment / Return appears with those forms (Phase 8) — no dead links
+      before that; the Archive and More tabs show a temporary placeholder until their phases.
+
 ---
 
 ## 5. Screens & features
@@ -485,6 +517,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 32 | Domain-core clarifications | Inflow into ≤ 0 stock sets the average; no future record dates; stock totals over positive stock; same-day return order; all-time needs-review count; one reopened month; paid-now bounds; money display/input rules; input limits; `ё`→`е` — see **§4.7.12** (assistant, 2026-12-07) |
 | 33 | Data-layer rules | Rules re-checked in the write transaction; lock covers all dated records; undo ignores the lock; payment dating/caps; owed→paid keeps payments; archived products/categories take no new records; text limits; newer DB file refused untouched — see **§4.7.13** (assistant, 2026-12-07) |
 | 34 | Design system | "Tidy ledger": warm paper canvas, ink text, **one accent (ink blue)**, hairlines instead of shadows (shadows only on overlays); green/red only for profit/loss and always with a sign or icon. Palette light/dark, all text ≥ 4.5:1 and input outlines ≥ 3:1 (enforced by a test). Font **Onest** (OFL; static 400/500/600/700, subset to Latin + Cyrillic + punctuation/currency, covers `ʻ`/`ʼ`, `−`, ₽ ₸ ₺ €), tabular figures for money. Icons **Phosphor 2.1** (MIT; regular, fill only for the selected bottom-bar item). Radii: 12 controls/panels, 20 overlays, pill chips, 8 small marks. Spacing 4-pt (2…48), gutter 16. Motion 120/180 ms, off with reduce-motion. Platform behaviour native (Cupertino transitions + alert on iOS, predictive back + ripple on Android). System numeric keyboard (no custom keypad). Quantity + price sit side by side and stack when the screen is too narrow for the text size. App-icon concept: ink-blue square with a notebook page (final assets in Phase 11). Proposal page shared with the owner (non-blocking) (assistant, 2026-12-07) |
+| 35 | Entry form and products | Price prefill from the chronologically last record; recent chips; name/SKU search; inline add/restore is immediate; oversell warning as of the record date; Save → snackbar Undo, "Add another" keeps the sheet open; undo of a save = delete (refused only if the month closed meanwhile); in-memory draft drops stale product/date; calendar date pickers with closed days disabled; products list/detail numbers incl. profit % = (price − cost) ÷ price — see **§4.7.14** (assistant, 2026-12-07) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -584,3 +617,7 @@ and bug fixes — as long as they don't touch the items above.
   numbers, Onest font, Phosphor icons, radius/spacing/motion rules, native platform behaviour, system numeric keyboard,
   stacking quantity/price on narrow screens. Proposal page shown to the owner (non-blocking). Dev-only additions: the
   Flutter SDK's `integration_test` (simulator tours), a debug-only component catalog route.
+- 2026-12-07 — Shell, products and quick add built (Phase 5). Entry-form and product rules recorded as §4.7.14 (#35):
+  price prefill and recent chips, inline add/restore, oversell warning as of the record date, "Add another", undo of a
+  save, draft rules, calendar date pickers with closed days disabled, products list/detail numbers and profit %
+  formula, archive/delete with Undo.

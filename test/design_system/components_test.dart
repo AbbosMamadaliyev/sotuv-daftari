@@ -134,6 +134,27 @@ void main() {
     expect(adds, 1);
   });
 
+  testWidgets('bottom bar keeps its own height inside a Scaffold', (
+    tester,
+  ) async {
+    // Regression: the centre "+" once grew the bar to the full screen.
+    await pumpDs(
+      tester,
+      Scaffold(
+        body: const SizedBox.expand(),
+        bottomNavigationBar: AppBottomBar(
+          current: AppTab.home,
+          onSelect: (_) {},
+          onAdd: () {},
+        ),
+      ),
+      scroll: false,
+    );
+    final height = tester.getSize(find.byType(AppBottomBar)).height;
+    expect(height, lessThan(AppSizes.bottomBar + AppSpacing.s16));
+    expect(height, greaterThanOrEqualTo(AppSizes.bottomBar));
+  });
+
   group('ProductPicker', () {
     Widget picker(
       TextEditingController controller, {

@@ -4,7 +4,8 @@ import 'package:sotuv_daftari/design_system/tokens/shape.dart';
 import 'package:sotuv_daftari/design_system/tokens/spacing.dart';
 
 /// Opens [builder] as a modal bottom sheet over the current screen (no
-/// navigation away). Height follows the content up to the safe area.
+/// navigation away), above the bottom bar. Height follows the content up to
+/// the safe area.
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -12,6 +13,7 @@ Future<T?> showAppSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  useRootNavigator: true,
   builder: builder,
 );
 

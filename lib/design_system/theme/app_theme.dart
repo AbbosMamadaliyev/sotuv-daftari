@@ -190,6 +190,33 @@ abstract final class AppTheme {
           (states) => states.contains(WidgetState.selected) ? c.accent : null,
         ),
       ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppRadii.overlayBorder,
+        ),
+        headerBackgroundColor: c.surface,
+        headerForegroundColor: c.textPrimary,
+        headerHelpStyle: type.calloutStrong.copyWith(color: c.textSecondary),
+        headerHeadlineStyle: type.title1,
+        dividerColor: c.border,
+        weekdayStyle: type.caption.copyWith(color: c.textSecondary),
+        dayStyle: type.callout,
+        yearStyle: type.callout,
+        todayBorder: BorderSide(color: c.accent),
+        cancelButtonStyle: TextButton.styleFrom(
+          foregroundColor: c.accent,
+          textStyle: type.headline,
+          minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+        ),
+        confirmButtonStyle: TextButton.styleFrom(
+          foregroundColor: c.accent,
+          textStyle: type.headline,
+          minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+        ),
+      ),
       cupertinoOverrideTheme: CupertinoThemeData(
         brightness: brightness,
         primaryColor: c.accent,
