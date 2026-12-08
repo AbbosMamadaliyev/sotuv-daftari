@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-08) → target |
 |---|---|
-| Flutter project | Phases 1–10 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections, backup / restore + CSV export, first launch + Settings + empty states). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–10 done, Phase 11 in progress (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections, backup / restore + CSV export, first launch + Settings + empty states). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS signing | Team **Abbosjon Mamadaliyev** (`WSHQNQ86XN`, the owner's own account), automatic signing — owner, 2026-12-08. Was another person's team from `flutter create` (its expired agreement blocked device builds). Owner's iPhone over the cable: `flutter run -d 00008120-001C09360A6BC01E --release` |
@@ -46,7 +46,8 @@
 | Git | repo on `main`, pushed directly to `origin` = `github.com/AbbosMamadaliyev/sotuv-daftari`. **No CI** |
 | Toolchain | Xcode 26.5 ✅, Android SDK 36.1 ✅, Android licenses **not accepted** (owner: `flutter doctor --android-licenses`) |
 | iOS simulator | **iPhone 17 Pro Max** `AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB` — the only one allowed (global rule) |
-| Android emulators | `Pixel_7a` (default), `Mutolaa_Test_7a`, `Habitwell`, `Habitwell_API37`. Create an API 26 low-end AVD in Phase 11 |
+| Android emulators | `Pixel_7a` (default), `Mutolaa_Test_7a`, `Habitwell`, `Habitwell_API37`. Create an API 26 low-end AVD in Phase 11 (image `system-images;android-26;default;arm64-v8a`) |
+| Android build | AGP 9.1.1, Gradle wrapper **9.8.2** (AGP needs ≥ 9.3.1), compileSdk 37, minSdk 26. Release signing from git-ignored `android/keystore.properties` (template `keystore.properties.example`) |
 | Stray folder | `~/StudioProjects/sotuv-daftari` (hyphen, empty) — not ours to delete; ignore |
 | Design references | Mobbin MCP available (`mcp__mobbin__search_screens` / `search_flows`). Appllama MCP not connected |
 | Design skills | `mobile-ios-design` (SwiftUI) and `appllama-app-design-skill` (Expo/RN): apply their **principles** to Flutter, not their stack |
@@ -106,6 +107,7 @@ All resolved. Details live in the spec; this is the index.
 | Backup, restore, CSV | JSON file with every table + settings (ids kept, derived values rebuilt) via the share sheet, "Last backup" only when sent; restore = picker → whole-file check → preview → safety copy (none → no restore) → one-transaction replace → app restarts on Home with Undo; copy kept on Backup; nudge 30 days (never: after the first entry; else 30+ days and changed since); "Export to Excel" month CSV (summary + rows, exact tiyins, formula guard); paid-now payment sorts after its sale; Android backup = database only, marker in cache | #39, **§4.7.18** |
 | Default language | Uzbek by default, the phone's language ignored; Settings → Language (first row) → sheet with each language in its own words + check; saved in the settings, the app switches at once (reminders too); read before the first frame | #40, §11 |
 | First launch, Settings, empty states | Shown only for a book not set up (data ⇒ set up, flag written before the first frame); language (+ restore for a new phone) → currency → optional first product + "Opening stock" hint → Start; one-way door (`SetUpGate` + `go_router` redirect); currency sign follows the language when it is the currency's own; Settings rows + currency warning sheet + About + privacy text; empty lists explain + act; long amounts move under the name | #41, **§4.7.19** |
+| Release preparation | Icon (ink-blue square, ledger page) from one drawing → iOS set, Android adaptive + monochrome + notification icon, Play icon, feature graphics; launch = canvas colour only; name kept in Russian; Business, 4+/Everyone; "data not collected"; privacy page on GitHub Pages generated from the ARB strings; screenshots composed from simulator shots; Android upload key via git-ignored `keystore.properties`; accessibility audit test | #42, §12 |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -496,6 +498,22 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   name/subtitle (propose), privacy policy page on GitHub Pages, Data safety / App Privacy answers.
 - 11.5 Release: Android signing via git-ignored `keystore.properties` (+ `.example`), iOS signing, version, changelog.
 - 11.6 Owner reviews all Uzbek strings (owner-only).
+- *Done so far (2026-12-08):* icon + launch — `tool/icons/make_icons.py` (Pillow) draws the icon once and writes
+  the iOS `AppIcon` PNGs, Android `mipmap-anydpi-v26/ic_launcher.xml` (vector `ic_launcher_foreground`,
+  `@color/ic_launcher_background`, `ic_launcher_monochrome`), legacy PNGs, `drawable/ic_notification.xml` (used by
+  `LocalNotificationScheduler`, kept by `res/raw/keep.xml`), `store/icon-512.png`, `store/feature-graphic-<lang>.png`;
+  iOS `LaunchScreen.storyboard` = the `LaunchBackground` colour asset (light/dark), the template's `LaunchImage`
+  removed; Android `launch_background` / `NormalTheme` = `@color/canvas` (+ `values-night`), Android 12+ splash in
+  `values(-night)-v31`. Accessibility — `test/features/audit/accessibility_audit_test.dart` (every route + quick add,
+  record form, currency sheet; light/dark; Android/iOS tap targets, labels, contrast per fully visible `Text`);
+  fixes in `AppBottomBar` (the "+" has a semantics tap), `AppTextField`/`MoneyField` (label on the field, currency in
+  the money field's label), quick add (quantity label read once). Store — `store/listing.md` (texts, keywords, form
+  answers; limits checked by `test/tool/store_listing_test.dart`), `docs/privacy/index.html` from
+  `tool/store/make_privacy_page.py` (synced with the ARB strings by `test/tool/privacy_page_test.dart`;
+  `docs/_config.yml` keeps the spec off Pages), screenshots by `integration_test/store_screenshots_test.dart` +
+  `tool/store/compose_screenshots.py` → `store/screenshots/{appstore,play}/{uz,ru}/`. Release — Android
+  `keystore.properties` signing (debug key without it), `ITSAppUsesNonExemptEncryption` = NO, Gradle wrapper 9.8.2
+  (AGP 9.1.1 needs ≥ 9.3.1).
 
 ### Phase 12 — Release 1.1
 Insights (best sellers, highest margin, dead stock 30 days, monthly chart) · PDF month report (embedded app font) ·
@@ -513,7 +531,7 @@ Ask only for these (short, when needed):
 | Phase 1 push | GitHub repo link — ✅ received (`origin`, pushed to `main`) |
 | Android builds | owner runs `flutter doctor --android-licenses` |
 | Phase 5 | try quick add on a real phone (non-blocking) |
-| Phase 11 | Uzbek string review (incl. the privacy policy text); signing keys; App Store Connect / Play Console actions; name reservation; a contact email for the hosted privacy policy page |
+| Phase 11 | Uzbek string review (incl. the privacy policy text and `store/listing.md`); the Android upload key (`keytool`, see `android/keystore.properties.example`); App Store Connect / Play Console actions (name reservation, listings, privacy answers, uploads); a contact email for the hosted privacy / support page; switching GitHub Pages on (Settings → Pages → `main` `/docs`) |
 
 ---
 
@@ -535,14 +553,14 @@ Ask only for these (short, when needed):
 | Goldens are rendered on macOS with the bundled fonts | Regenerate on this machine only (`--update-goldens`); a font or Flutter upgrade means reviewing the new images |
 | Simulator has "Connect Hardware Keyboard" on → no software keyboard in tours | Keyboard-up layout covered by a widget test (300 px insets); real keyboard check on a device / with the toggle off (⇧⌘K) |
 | First sheet open in a debug build drops frames (first build + text input) | Re-measure in profile/release (11.3); later opens animate smoothly (checked again in Phase 5 with the real keyboard) |
-| iOS launch screen is the template's white one → white flash before the first frame in dark mode | Replace with a token-coloured light/dark launch screen with the app icon in 11.4 |
+| iOS launch screen was the template's white one → white flash before the first frame in dark mode | ✅ 11.4: the canvas colour, light/dark (no logo); checked frame by frame on the simulator in dark mode |
 | Widget tests with the real Drift database run in the fake-async zone | Drive DB work with pumps (`test/app/app_test_utils.dart` `drive`), never `runAsync` (deadlocks on close) |
 | Uzbek `intl` data quirks | Verify in Phase 1.8; helper for capitalization |
 | The day changes while the app is open / suspended (month lock on the 6th, a new month) | `TodayCubit`: timer at local midnight + refresh on resume; writes re-check the lock with the clock anyway |
 | Widget tests: `await cubit.close()` can hang in the fake-async zone after a test listened to the cubit's stream | Assert on `cubit.state` instead of subscribing (see `test/app/today_cubit_test.dart`) |
 | `tester.pageBack()` looks for an English "Back" tooltip | Tap `find.byType(BackButton)` in uz/ru tests |
 | Android notification setup (compileSdk 37, AGP 9.1.1, desugaring, boot receivers) not built yet | First Android build in 11.1: build, schedule a reminder, reboot the emulator, check it still fires; Android 13+ permission prompt |
-| Notification small icon on Android = the launcher icon (white square on some OEMs) | Monochrome notification icon with the app icon work in 11.4 |
+| Notification small icon on Android = the launcher icon (white square on some OEMs) | ✅ 11.4: `ic_notification` (white page, transparent), kept from resource shrinking by `res/raw/keep.xml` |
 | System UI in tours (share sheet, Files, file picker) can't be driven by the test | `tool/sim_tap.sh X Y` taps device points on the Mac screen; `TAP_AT:x,y[,shot]` lines in `sim_tour.sh`. Points measured on iOS 26.5 (share sheet Copy 74,855 / Save to Files 171,855; Files Save 385,114; picker first Recents file 77,262, ✕ 343,114) — re-measure after an iOS update. A same-named file in Files → On My iPhone makes "Save" ask to replace: delete it before a run |
 | `flutter drive` with a target that doesn't compile runs the app already installed (an older test) | `sim_tour.sh` runs `dart analyze` on the target first and stops on errors |
 | `file_picker` on iOS links photo/media pickers too → App Store may ask for photo-library purpose strings | Check at 11.5 (archive + upload); if flagged, add the purpose strings or the plugin's Podfile switches that leave the media pickers out |
@@ -578,6 +596,13 @@ tool/sim_tour.sh integration_test/debts_expenses_tour_test.dart OUT --dart-defin
 tool/sim_tour.sh integration_test/backup_tour_test.dart OUT  # nudge, share sheet (dismiss / Save to Files), picker → preview → restore → Undo, copy row, CSV (no sotuv-daftari-backup-<today>.json in Files first)
 tool/sim_tour.sh integration_test/onboarding_tour_test.dart OUT  # first launch (uz→ru, USD, product), Settings (currency sheet, categories, about, licenses, privacy), empty states — uninstall the app first
 tool/sim_tap.sh X Y [shot.png]                       # tap system UI at device points (440 × 956)
+# Store screenshots: fresh install per language, then compose (writes store/screenshots/…)
+xcrun simctl status_bar $SIM override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+tool/sim_tour.sh integration_test/store_screenshots_test.dart OUT/uz                                  # uninstall first
+tool/sim_tour.sh integration_test/store_screenshots_test.dart OUT/ru --dart-define=SOTUV_SHOTS_LANG=ru  # uninstall first
+python3 tool/store/compose_screenshots.py OUT
+python3 tool/icons/make_icons.py                     # every icon file from the one drawing
+python3 tool/store/make_privacy_page.py --updated YYYY-MM-DD --contact EMAIL   # after changing privacy strings
 
 # Android — only in the pre-release pass (Phase 11.1)
 flutter emulators --launch Pixel_7a

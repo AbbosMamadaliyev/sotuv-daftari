@@ -664,6 +664,34 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 - **Minimum supported versions: Android 8.0+ (API 26) and iOS 15+** (✅ owner decision). Also respect each store's current target SDK /
   minimum requirements at release time; if a store or package forces a change, ask the owner.
 - Release builds: signing keys stored safely (owner must keep a secure copy), versioning scheme, changelog.
+- **✅ Decided 2026-12-08 while preparing the release (#42):**
+  - **Icon:** an ink-blue square with a ledger page — two rows (a name, an amount), the double rule of a total and
+    the total. One drawing (`tool/icons/make_icons.py`) makes every file: the iOS set, the Android adaptive icon
+    (vector page on the ink-blue layer, 52 dp tall so a circle mask never cuts it) with a monochrome layer for
+    themed icons, the notification icon (the white page, without the double rule that would be half a pixel), the
+    Play icon and the feature graphics. Distinct from the similar Uzbek apps (open question 1).
+  - **Launch:** only the app's canvas colour, light or dark — no logo on iOS (a launch screen looks like the first
+    screen), the system splash on Android 12+ (the icon on the canvas colour). No white flash before a dark app.
+  - **Listing:** the name stays **Sotuv daftari** in every language (the brand; it reads fine in Russian — resolves
+    open question 2). Subtitles "Savdo, qoldiq va foyda hisobi" / "Учёт продаж, остатков, прибыли"; category
+    Business; 4+ / Everyone; free, no ads. Texts, keywords and the form answers live in `store/listing.md`; a test
+    keeps them inside each store's limits. Google Play lists in Uzbek with a Russian translation; App Store
+    Connect uses Uzbek if it offers it, otherwise English (U.S.) carrying the Uzbek texts plus Russian.
+  - **Privacy answers:** App Store "Data not collected", no tracking; Google Play Data safety "no data collected or
+    shared"; `ITSAppUsesNonExemptEncryption` = NO.
+  - **Privacy policy URL:** GitHub Pages from `/docs` on `main` (`docs/privacy/index.html`, uz + ru) — generated
+    from the app's own ARB strings, so it says exactly what the in-app screen says (a test checks it), plus a
+    contact address. The same page is the support URL.
+  - **Screenshots:** made from the app on the iPhone 17 Pro Max simulator with a mixed-goods sample shop (no one
+    trade implied) and a caption on the canvas colour: App Store 1320 × 2868 (the 6.9" set), Google Play
+    1080 × 1920 (Play allows at most 2:1). Six per language: Home, quick add, Products, Owed, Archive, Home dark.
+  - **Android signing:** the upload key's details in a git-ignored `android/keystore.properties` (template:
+    `keystore.properties.example`); without it a release build is signed with the debug key (works for local
+    runs, refused by Google Play). The owner creates and keeps the key.
+  - **Accessibility:** every screen and the main sheets pass Flutter's touch-target (48 dp / 44 pt), label and
+    text-contrast (AA) checks in light and dark (`test/features/audit/accessibility_audit_test.dart`). A field is
+    read together with its label (and a money field with its currency); the "+" button can be pressed by VoiceOver
+    and TalkBack.
 
 ---
 
@@ -713,12 +741,14 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 39 | Backup, restore, nudge, CSV | One JSON backup file with every table and the settings (ids kept, derived values rebuilt); saved through the share sheet, "Last backup" only when sent; restore = file picker → whole-file check (not a backup / newer version / damaged → nothing changed) → preview → Restore → safety copy of the current book (no copy, no restore) → one-transaction replace → the app starts over on Home with Undo (none on the Undo's own message); the copy stays on Backup ("Data from before the last restore"); 30-day nudge on Home (never backed up: 30 days after the first entry; else 30+ days and changed since); "Export to Excel" = months with records → month CSV (summary block + one row per record, exact tiyins, formula guard); a sale's paid-now payment sorts after the sale; Android backup rules = the database only, notification marker in the cache folder — see **§4.7.18** (assistant, 2026-12-08) |
 | 40 | Default language, language switch | Uzbek by default; the phone's language is not used. Settings → Language (first row) shows the current language and opens a sheet listing each language in its own words (Oʻzbekcha, Русский) with a check on the current one; a pick is saved in the book's settings (a backup carries it) and the whole app switches at once, staying on Settings; pending reminders are rewritten in the new language. The stored choice is read before the first frame (no flash of Uzbek). (owner, 2026-12-08) |
 | 41 | First launch, Settings, empty states | The first-launch screens show only for a book that isn't set up (a book with data counts as set up, flag written before the first frame); language (each in its own words, saved on tap, "Restore from a backup" for a new phone) → currency (8 with their signs, so'm default, saved on tap) → optional first product + "Opening stock" hint → Start; back steps through them, then a one-way door. The currency sign follows the language when it is the currency's own (no free-text sign). Settings: Language · Currency (sheet with the no-conversion warning) · Backup · Debt reminders · Expense categories · About (version, licenses) · Privacy policy (in-app text). Every empty list explains itself and offers its one action; long amounts move under the name instead of squeezing it — see **§4.7.19** (assistant, 2026-12-08) |
+| 42 | Release preparation | Icon = ink-blue square with a ledger page (rows, double rule, total), one drawing → every iOS/Android/store file, adaptive + monochrome + notification icons; launch = the canvas colour only (light/dark); name "Sotuv daftari" in every language, subtitles uz/ru, Business, 4+/Everyone; App Privacy "not collected", Data safety "none"; privacy policy on GitHub Pages generated from the ARB strings (+ contact); screenshots from the simulator with captions (App Store 1320 × 2868, Play 1080 × 1920); Android upload key via git-ignored `keystore.properties` (debug key without it); accessibility audit on every screen; field labels read with their fields — see **§12** (assistant, 2026-12-08) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
    For awareness, similar existing Uzbek-market apps: *Daftar.uz* (POS), *pDaftar* (debt tracker), *Daftar Bozor* (small-business tracker) —
    keep the icon and store listing clearly distinct from them.
-2. **Store listing details (at release time):** the Russian-language store name (keep "Sotuv daftari" or translate), the short subtitle/keywords
+2. ~~**Store listing details (at release time):**~~ ✅ decided 2026-12-08 (#42): the name stays "Sotuv daftari" in
+   Russian too; subtitle "Savdo, qoldiq va foyda hisobi" / "Учёт продаж, остатков, прибыли". Was: the Russian-language store name (keep "Sotuv daftari" or translate), the short subtitle/keywords
    (e.g. "savdo va ombor hisobi" — a proposal). (Bundle ID is decided — see #22.)
 3. ~~**App icon and brand colors**~~ — chosen in the design-system phase (#34) and shown to the owner as a proposal page
    (non-blocking, owner may veto). Final app-icon files are made in Phase 11.4.
@@ -845,3 +875,8 @@ and bug fixes — as long as they don't touch the items above.
   rows, the currency warning, About and the privacy policy text, empty states with their action, and long amounts
   moving under the name on small screens (found by the new small-screen check: amounts overflowed at 320 pt with
   1.3× text).
+- 2026-12-08 — Release preparation (Phase 11, #42, §12): app icon and its Android adaptive / themed / notification
+  forms, a launch screen in the canvas colour (no white flash in dark mode), the store listing texts and form
+  answers (name kept in Russian — open question 2 closed), the hosted privacy policy generated from the app's
+  strings, store screenshots, Android release signing, and an accessibility audit of every screen (fixed: the "+"
+  button couldn't be pressed with VoiceOver/TalkBack; money and text fields were read without their label).

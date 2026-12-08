@@ -1,0 +1,4 @@
+title: Sotuv daftari
+# GitHub Pages serves only the privacy policy page; the spec stays in the repo.
+exclude:
+  - SPEC.md

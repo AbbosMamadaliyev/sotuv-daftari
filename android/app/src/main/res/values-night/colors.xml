@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Design-system tokens, dark theme (lib/design_system/tokens/colors.dart). -->
+    <color name="canvas">#121211</color>
+</resources>

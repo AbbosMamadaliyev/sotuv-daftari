@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Design-system tokens (lib/design_system/tokens/colors.dart). -->
+    <color name="canvas">#F6F4EF</color>
+    <!-- Launcher icon background layer (tool/icons/make_icons.py). -->
+    <color name="ic_launcher_background">#2845C2</color>
+</resources>
