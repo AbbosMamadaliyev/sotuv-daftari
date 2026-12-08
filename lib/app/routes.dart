@@ -9,6 +9,12 @@ abstract final class AppRoutes {
 
   static String product(int id) => '$products/$id';
 
+  /// First launch (spec §5.11): the language, then the currency, then an
+  /// optional first product. Nested, so back steps through them in order.
+  static const String welcome = '/welcome';
+  static const String welcomeCurrency = '$welcome/currency';
+  static const String welcomeProduct = '$welcomeCurrency/product';
+
   /// History opened from Home (stays in the Home tab's stack), optionally
   /// filtered to a [month] or to sales that need checking.
   static String history({YearMonth? month, bool needsReview = false}) =>
@@ -44,6 +50,9 @@ abstract final class AppRoutes {
   static const String moreExpenseCategories = '$moreExpenses/categories';
   static const String moreSettings = '$more/settings';
   static const String moreBackup = '$moreSettings/backup';
+  static const String moreSettingsCategories = '$moreSettings/categories';
+  static const String moreAbout = '$moreSettings/about';
+  static const String morePrivacy = '$moreSettings/privacy';
   static const String moreExport = '$more/export';
 
   /// Query parameters of a History route.

@@ -423,6 +423,36 @@ everywhere in history.
       journal — the restore safety copy, shared files and the notification marker stay out. iOS keeps the database
       and the safety copy in Application Support (part of the phone's backup); the notification marker is in the
       cache folder, which is never backed up.
+19. **First launch, Settings and empty states (✅ decided 2026-12-08 while building them, #41):**
+    - **When the first-launch screens show:** only while the book is not set up (`onboardingDone`). A book that
+      already holds products or records counts as set up without them — the flag is written before the first frame
+      (installs from before onboarding, a phone backup the system put back); a failed read opens Home, never the
+      first-launch screens over data. A restored backup is set up (§4.7.18).
+    - **The three screens:** (1) app name, one line on what it does, the languages (each in its own words; a tap
+      switches the app at once and is saved) and "Moving from another phone? Restore from a backup" (the Backup
+      restore flow; success goes straight to Home); (2) the currency list of rule 11 with each sign, so'm checked,
+      a tap saved at once; (3) an optional first product name with the hint that goods already on the shelf go in
+      through + → Bought → More → "Opening stock" (rule 3), and **Start**: saves the product when a name is typed
+      (once, even when Start is retried), marks the book set up and opens Home. Back steps through 3 → 2 → 1; once
+      set up, the first-launch screens can't be reached again (a one-way door, also for links).
+    - **Currency sign:** the sign is the currency's own in the app language ("soʻm" / "сум", "som" / "сом",
+      "somoni" / "сомони"; others are the same in both). Changing the language rewrites a sign that is one of the
+      currency's own; any other sign (e.g. from an old backup) is kept. There is no free-text sign field.
+    - **Settings:** Language · Currency · Backup · Debt reminders · Expense categories · About the app · Privacy
+      policy. Currency opens a sheet with the warning "Only the sign next to amounts changes … nothing is converted"
+      above the list; a tap saves and closes; the current one writes nothing. About: name, version ("1.0.0 (1)"),
+      what the app does, "records stay on this phone", Licenses (the platform page, fonts included). The privacy
+      policy is plain text: what is kept (on the phone only, customer names included), what the app doesn't do (no
+      servers, ads, analytics or tracking), backups (only where the user sends them; the phone's own iCloud /
+      Google backup may include the data), reminders (planned on the phone), deleting (removing the app deletes the
+      data; saved backup files stay where they were put). The same text is hosted for the stores (Phase 11.4).
+    - **Empty states:** every list says what will appear there, and offers the one action that fills it where one
+      exists (Home and History: "Add a record"; Products: "Add product"; Expenses: "Add expense"); Archive, Owed and
+      Export explain where their rows come from.
+    - **Long text and small screens:** a record's amount (or its detail) shares the line with the name while it
+      leaves the name two fifths of the width; otherwise it moves under it, aligned to the end — amounts are never
+      cut. Every screen is checked at 320 × 568 and 360 × 640 with 1.3× text in uz and ru with long names and
+      the largest amounts.
 
 ---
 
@@ -682,6 +712,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 38 | Expenses, Owed, reminders, returns, stock corrections | More lists History, Expenses, Owed, Settings; Home's "Owed to me" → Owed; quick add "Also record" links (expense / debt payment / return) and edited-sale links (return / payment); "Correct stock" on the product page; every record opens its own form (one sheet pattern, Undo, drafts kept while the app runs); Owed order and customer page; lump sum prefilled and capped; recount takes the counted pieces; one reminder per customer and due date at 09:00 the day before and on the day, ≤ 60 pending, re-planned on every change/start/resume; permission asked when a due date is picked (once per run), explained by the line under it, no pre-prompt; "off" shown only after the app asked (marker on the phone, not in the book) — see **§4.7.17** (assistant, 2026-12-07) |
 | 39 | Backup, restore, nudge, CSV | One JSON backup file with every table and the settings (ids kept, derived values rebuilt); saved through the share sheet, "Last backup" only when sent; restore = file picker → whole-file check (not a backup / newer version / damaged → nothing changed) → preview → Restore → safety copy of the current book (no copy, no restore) → one-transaction replace → the app starts over on Home with Undo (none on the Undo's own message); the copy stays on Backup ("Data from before the last restore"); 30-day nudge on Home (never backed up: 30 days after the first entry; else 30+ days and changed since); "Export to Excel" = months with records → month CSV (summary block + one row per record, exact tiyins, formula guard); a sale's paid-now payment sorts after the sale; Android backup rules = the database only, notification marker in the cache folder — see **§4.7.18** (assistant, 2026-12-08) |
 | 40 | Default language, language switch | Uzbek by default; the phone's language is not used. Settings → Language (first row) shows the current language and opens a sheet listing each language in its own words (Oʻzbekcha, Русский) with a check on the current one; a pick is saved in the book's settings (a backup carries it) and the whole app switches at once, staying on Settings; pending reminders are rewritten in the new language. The stored choice is read before the first frame (no flash of Uzbek). (owner, 2026-12-08) |
+| 41 | First launch, Settings, empty states | The first-launch screens show only for a book that isn't set up (a book with data counts as set up, flag written before the first frame); language (each in its own words, saved on tap, "Restore from a backup" for a new phone) → currency (8 with their signs, so'm default, saved on tap) → optional first product + "Opening stock" hint → Start; back steps through them, then a one-way door. The currency sign follows the language when it is the currency's own (no free-text sign). Settings: Language · Currency (sheet with the no-conversion warning) · Backup · Debt reminders · Expense categories · About (version, licenses) · Privacy policy (in-app text). Every empty list explains itself and offers its one action; long amounts move under the name instead of squeezing it — see **§4.7.19** (assistant, 2026-12-08) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -808,3 +839,9 @@ and bug fixes — as long as they don't touch the items above.
   restore offered another Undo; "Restore from a file" used the upload icon.
 - 2026-12-08 — Owner: the app opens in Uzbek, not the phone's language, and Settings gets a language switch
   (#40, §11). Built: Settings → Language with its sheet; the shared choice row moved into the design system.
+- 2026-12-08 — First launch, Settings and empty states built (Phase 10). Rules recorded as §4.7.19 (#41): when the
+  first-launch screens show (never over existing data), the three screens and the one-way door, restore from a
+  backup on a new phone, the currency sign following the language (a Russian app showed "soʻm"), the Settings
+  rows, the currency warning, About and the privacy policy text, empty states with their action, and long amounts
+  moving under the name on small screens (found by the new small-screen check: amounts overflowed at 320 pt with
+  1.3× text).

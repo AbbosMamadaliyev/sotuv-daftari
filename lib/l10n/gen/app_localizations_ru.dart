@@ -1148,4 +1148,136 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get csvPaid => 'Оплачено';
+
+  @override
+  String get actionContinue => 'Продолжить';
+
+  @override
+  String get onboardingTagline =>
+      'Записывайте, что купили и продали, — прибыль, остаток и долги приложение посчитает само.';
+
+  @override
+  String get onboardingLanguageTitle => 'Выберите язык';
+
+  @override
+  String get onboardingRestoreCaption => 'Переходите с другого телефона?';
+
+  @override
+  String get onboardingRestore => 'Восстановить из копии';
+
+  @override
+  String get onboardingCurrencyTitle => 'В какой валюте вы торгуете?';
+
+  @override
+  String get onboardingCurrencyBody =>
+      'Суммы показываются с этим знаком. Потом можно изменить в настройках.';
+
+  @override
+  String get onboardingProductTitle => 'Добавьте первый товар';
+
+  @override
+  String get onboardingProductBody =>
+      'Можно пропустить: товар можно добавить и прямо при записи покупки или продажи.';
+
+  @override
+  String get onboardingProductName => 'Название товара';
+
+  @override
+  String get onboardingOpeningHint =>
+      'Товар уже есть? Запишите его так: + → Куплено → Ещё → «Начальный остаток». Он пойдёт в остаток, но не в «Куплено» за месяц.';
+
+  @override
+  String get onboardingStart => 'Начать';
+
+  @override
+  String get currencyUzs => 'Узбекский сум';
+
+  @override
+  String get currencyUsd => 'Доллар США';
+
+  @override
+  String get currencyEur => 'Евро';
+
+  @override
+  String get currencyRub => 'Российский рубль';
+
+  @override
+  String get currencyKzt => 'Казахстанский тенге';
+
+  @override
+  String get currencyKgs => 'Киргизский сом';
+
+  @override
+  String get currencyTjs => 'Таджикский сомони';
+
+  @override
+  String get currencyTry => 'Турецкая лира';
+
+  @override
+  String get settingsCurrency => 'Валюта';
+
+  @override
+  String get settingsCurrencyWarning =>
+      'Меняется только знак рядом с суммами. Уже введённые суммы остаются как есть — ничего не пересчитывается.';
+
+  @override
+  String get settingsAbout => 'О приложении';
+
+  @override
+  String get settingsPrivacy => 'Политика конфиденциальности';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String get aboutOffline =>
+      'Ваши записи остаются на этом телефоне. Без аккаунта, интернета и рекламы.';
+
+  @override
+  String get aboutLicenses => 'Лицензии';
+
+  @override
+  String get privacyIntro =>
+      'Sotuv daftari работает без аккаунта и без интернета. Здесь объяснено, что происходит с вашими данными.';
+
+  @override
+  String get privacyDataTitle => 'Что хранит приложение';
+
+  @override
+  String get privacyDataBody =>
+      'Товары, покупки, продажи (с именами покупателей, которые вы вводите), расходы, долги и настройки. Они хранятся только на этом телефоне, в памяти приложения.';
+
+  @override
+  String get privacyNoCollectTitle => 'Чего приложение не делает';
+
+  @override
+  String get privacyNoCollectBody =>
+      'Не отправляет ваши данные никуда. У него нет серверов, рекламы, аналитики и слежки; оно не спрашивает ваше имя, номер телефона или местоположение.';
+
+  @override
+  String get privacyBackupTitle => 'Резервные копии';
+
+  @override
+  String get privacyBackupBody =>
+      'Файл копии создаётся, только когда вы нажимаете «Сохранить копию», и попадает только туда, куда вы его отправите (Telegram, Google Drive, почта…). Резервная копия самого телефона (iCloud или Google) тоже может включать данные приложения — в вашем аккаунте Apple или Google.';
+
+  @override
+  String get privacyRemindersTitle => 'Напоминания';
+
+  @override
+  String get privacyRemindersBody =>
+      'Напоминания о долгах планируются на самом телефоне. Ничего не передаётся.';
+
+  @override
+  String get privacyDeleteTitle => 'Удаление данных';
+
+  @override
+  String get privacyDeleteBody =>
+      'При удалении приложения его данные стираются с этого телефона. Сохранённые файлы копий остаются там, куда вы их положили, — удалите их там.';
+
+  @override
+  String get historyEmptyBody =>
+      'Здесь появляются все покупки, продажи, расходы и оплаты — новые сверху.';
 }

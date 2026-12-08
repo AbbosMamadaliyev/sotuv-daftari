@@ -1557,5 +1557,167 @@
   "csvPaid": "Paid",
   "@csvPaid": {
     "description": "CSV value of the payment column."
+  },
+  "actionContinue": "Continue",
+  "@actionContinue": {
+    "description": "Button: next first-launch step."
+  },
+  "onboardingTagline": "Write down what you buy and sell — profit, stock and debts are counted for you.",
+  "@onboardingTagline": {
+    "description": "First launch, under the app name."
+  },
+  "onboardingLanguageTitle": "Choose a language",
+  "@onboardingLanguageTitle": {
+    "description": "First launch: heading above the language options."
+  },
+  "onboardingRestoreCaption": "Moving from another phone?",
+  "@onboardingRestoreCaption": {
+    "description": "First launch: line above the restore button."
+  },
+  "onboardingRestore": "Restore from a backup",
+  "@onboardingRestore": {
+    "description": "First launch: restore a backup file (a new phone)."
+  },
+  "onboardingCurrencyTitle": "Which currency do you trade in?",
+  "@onboardingCurrencyTitle": {
+    "description": "First launch: currency step heading."
+  },
+  "onboardingCurrencyBody": "Amounts are shown with its sign. You can change it later in Settings.",
+  "@onboardingCurrencyBody": {
+    "description": "First launch: currency step text."
+  },
+  "onboardingProductTitle": "Add your first product",
+  "@onboardingProductTitle": {
+    "description": "First launch: last step heading."
+  },
+  "onboardingProductBody": "You can skip this: a product can also be added right while recording a purchase or a sale.",
+  "@onboardingProductBody": {
+    "description": "First launch: the product is optional."
+  },
+  "onboardingProductName": "Product name",
+  "@onboardingProductName": {
+    "description": "First launch: the product name field."
+  },
+  "onboardingOpeningHint": "Already have goods on the shelf? Record them with + → Bought → More → “Opening stock”: they count in stock, not in the month’s “Bought”.",
+  "@onboardingOpeningHint": {
+    "description": "First launch hint; must match the quick-add labels (Bought, More, Opening stock)."
+  },
+  "onboardingStart": "Start",
+  "@onboardingStart": {
+    "description": "First launch: finishes set-up (saves the product when a name is typed)."
+  },
+  "currencyUzs": "Uzbek som",
+  "@currencyUzs": {
+    "description": "Currency name."
+  },
+  "currencyUsd": "US dollar",
+  "@currencyUsd": {
+    "description": "Currency name."
+  },
+  "currencyEur": "Euro",
+  "@currencyEur": {
+    "description": "Currency name."
+  },
+  "currencyRub": "Russian ruble",
+  "@currencyRub": {
+    "description": "Currency name."
+  },
+  "currencyKzt": "Kazakh tenge",
+  "@currencyKzt": {
+    "description": "Currency name."
+  },
+  "currencyKgs": "Kyrgyz som",
+  "@currencyKgs": {
+    "description": "Currency name."
+  },
+  "currencyTjs": "Tajik somoni",
+  "@currencyTjs": {
+    "description": "Currency name."
+  },
+  "currencyTry": "Turkish lira",
+  "@currencyTry": {
+    "description": "Currency name."
+  },
+  "settingsCurrency": "Currency",
+  "@settingsCurrency": {
+    "description": "Settings row and the currency sheet's title."
+  },
+  "settingsCurrencyWarning": "Only the sign next to amounts changes. Amounts you already entered stay as they are — nothing is converted.",
+  "@settingsCurrencyWarning": {
+    "description": "Currency sheet warning (spec §9)."
+  },
+  "settingsAbout": "About the app",
+  "@settingsAbout": {
+    "description": "Settings row and screen title."
+  },
+  "settingsPrivacy": "Privacy policy",
+  "@settingsPrivacy": {
+    "description": "Settings row and screen title."
+  },
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "description": "About: the app version.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0+1"
+      }
+    }
+  },
+  "aboutOffline": "Your records stay on this phone. No account, no internet, no ads.",
+  "@aboutOffline": {
+    "description": "About: how the app works."
+  },
+  "aboutLicenses": "Licenses",
+  "@aboutLicenses": {
+    "description": "About: opens the open-source licenses page."
+  },
+  "privacyIntro": "Sotuv daftari works without an account and without the internet. This page explains what happens to your data.",
+  "@privacyIntro": {
+    "description": "Privacy policy: first paragraph."
+  },
+  "privacyDataTitle": "What the app keeps",
+  "@privacyDataTitle": {
+    "description": "Privacy policy heading."
+  },
+  "privacyDataBody": "The products, purchases, sales (with the customer names you type), expenses, debts and settings you enter. They are kept only on this phone, in the app’s own storage.",
+  "@privacyDataBody": {
+    "description": "Privacy policy paragraph."
+  },
+  "privacyNoCollectTitle": "What the app doesn’t do",
+  "@privacyNoCollectTitle": {
+    "description": "Privacy policy heading."
+  },
+  "privacyNoCollectBody": "It doesn’t send your data anywhere. It has no servers, ads, analytics or tracking, and it never asks for your name, phone number or location.",
+  "@privacyNoCollectBody": {
+    "description": "Privacy policy paragraph."
+  },
+  "privacyBackupTitle": "Backups",
+  "@privacyBackupTitle": {
+    "description": "Privacy policy heading."
+  },
+  "privacyBackupBody": "A backup file is made only when you tap “Save a backup”, and it goes only where you send it (Telegram, Google Drive, email…). The phone’s own backup (iCloud or Google) may also include the app’s data, in your Apple or Google account.",
+  "@privacyBackupBody": {
+    "description": "Privacy policy paragraph; quotes the backup button label."
+  },
+  "privacyRemindersTitle": "Reminders",
+  "@privacyRemindersTitle": {
+    "description": "Privacy policy heading."
+  },
+  "privacyRemindersBody": "Debt reminders are planned on this phone itself. Nothing leaves it.",
+  "@privacyRemindersBody": {
+    "description": "Privacy policy paragraph."
+  },
+  "privacyDeleteTitle": "Deleting your data",
+  "@privacyDeleteTitle": {
+    "description": "Privacy policy heading."
+  },
+  "privacyDeleteBody": "Removing the app deletes its data from this phone. Backup files you saved stay where you put them — delete them there.",
+  "@privacyDeleteBody": {
+    "description": "Privacy policy paragraph."
+  },
+  "historyEmptyBody": "Every purchase, sale, expense and payment shows up here, newest first.",
+  "@historyEmptyBody": {
+    "description": "History screen empty state body."
   }
 }

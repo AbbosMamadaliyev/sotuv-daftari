@@ -1126,4 +1126,136 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get csvPaid => 'Toʻlangan';
+
+  @override
+  String get actionContinue => 'Davom etish';
+
+  @override
+  String get onboardingTagline =>
+      'Nima olib, nima sotganingizni yozing — foyda, qoldiq va qarzlarni ilova hisoblaydi.';
+
+  @override
+  String get onboardingLanguageTitle => 'Tilni tanlang';
+
+  @override
+  String get onboardingRestoreCaption => 'Boshqa telefondan oʻtyapsizmi?';
+
+  @override
+  String get onboardingRestore => 'Zaxira nusxadan tiklash';
+
+  @override
+  String get onboardingCurrencyTitle => 'Qaysi valyutada savdo qilasiz?';
+
+  @override
+  String get onboardingCurrencyBody =>
+      'Summalar shu belgi bilan koʻrsatiladi. Keyin Sozlamalarda oʻzgartirsa boʻladi.';
+
+  @override
+  String get onboardingProductTitle => 'Birinchi mahsulotni qoʻshing';
+
+  @override
+  String get onboardingProductBody =>
+      'Buni oʻtkazib yuborsa ham boʻladi: mahsulotni xarid yoki sotuvni yozayotganda ham qoʻshish mumkin.';
+
+  @override
+  String get onboardingProductName => 'Mahsulot nomi';
+
+  @override
+  String get onboardingOpeningHint =>
+      'Tovaringiz allaqachon bormi? Uni + → Olindi → Koʻproq → «Boshlangʻich qoldiq» bilan yozing: qoldiqqa qoʻshiladi, oyning «Olindi»siga kirmaydi.';
+
+  @override
+  String get onboardingStart => 'Boshlash';
+
+  @override
+  String get currencyUzs => 'Oʻzbek soʻmi';
+
+  @override
+  String get currencyUsd => 'AQSh dollari';
+
+  @override
+  String get currencyEur => 'Yevro';
+
+  @override
+  String get currencyRub => 'Rossiya rubli';
+
+  @override
+  String get currencyKzt => 'Qozogʻiston tengesi';
+
+  @override
+  String get currencyKgs => 'Qirgʻiziston somi';
+
+  @override
+  String get currencyTjs => 'Tojikiston somonisi';
+
+  @override
+  String get currencyTry => 'Turkiya lirasi';
+
+  @override
+  String get settingsCurrency => 'Valyuta';
+
+  @override
+  String get settingsCurrencyWarning =>
+      'Faqat summalar yonidagi belgi oʻzgaradi. Kiritilgan summalar oʻzgarmaydi — hech narsa konvertatsiya qilinmaydi.';
+
+  @override
+  String get settingsAbout => 'Ilova haqida';
+
+  @override
+  String get settingsPrivacy => 'Maxfiylik siyosati';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versiya $version';
+  }
+
+  @override
+  String get aboutOffline =>
+      'Yozuvlaringiz shu telefonda qoladi. Hisob, internet va reklama yoʻq.';
+
+  @override
+  String get aboutLicenses => 'Litsenziyalar';
+
+  @override
+  String get privacyIntro =>
+      'Sotuv daftari hisobsiz va internetsiz ishlaydi. Bu sahifa maʼlumotlaringiz bilan nima boʻlishini tushuntiradi.';
+
+  @override
+  String get privacyDataTitle => 'Ilova nimani saqlaydi';
+
+  @override
+  String get privacyDataBody =>
+      'Siz kiritgan mahsulotlar, xaridlar, sotuvlar (siz yozgan mijoz ismlari bilan), xarajatlar, qarzlar va sozlamalar. Ular faqat shu telefonda, ilovaning oʻz xotirasida saqlanadi.';
+
+  @override
+  String get privacyNoCollectTitle => 'Ilova nima qilmaydi';
+
+  @override
+  String get privacyNoCollectBody =>
+      'Maʼlumotlaringizni hech qayerga yubormaydi. Serveri, reklamasi, analitikasi va kuzatuvi yoʻq; ismingiz, telefon raqamingiz yoki joylashuvingizni soʻramaydi.';
+
+  @override
+  String get privacyBackupTitle => 'Zaxira nusxalar';
+
+  @override
+  String get privacyBackupBody =>
+      'Zaxira fayl faqat «Zaxira nusxa olish»ni bosganingizda yaratiladi va faqat siz yuborgan joyga boradi (Telegram, Google Drive, pochta…). Telefonning oʻz zaxirasi (iCloud yoki Google) ham ilova maʼlumotlarini Apple yoki Google hisobingizda saqlashi mumkin.';
+
+  @override
+  String get privacyRemindersTitle => 'Eslatmalar';
+
+  @override
+  String get privacyRemindersBody =>
+      'Qarz eslatmalari shu telefonning oʻzida rejalashtiriladi. Hech narsa tashqariga chiqmaydi.';
+
+  @override
+  String get privacyDeleteTitle => 'Maʼlumotlarni oʻchirish';
+
+  @override
+  String get privacyDeleteBody =>
+      'Ilovani oʻchirsangiz, uning maʼlumotlari shu telefondan oʻchadi. Saqlagan zaxira fayllaringiz siz qoʻygan joyda qoladi — ularni oʻsha yerda oʻchiring.';
+
+  @override
+  String get historyEmptyBody =>
+      'Har bir xarid, sotuv, xarajat va toʻlov shu yerda chiqadi — eng yangisi tepada.';
 }

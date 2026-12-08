@@ -91,6 +91,10 @@ final class Book {
     expenses: expenses == null ? this.expenses : List.unmodifiable(expenses),
   );
 
+  /// No products and no records. Expense categories don't count: every book
+  /// starts with the default ones.
+  bool get isEmpty => products.isEmpty && recordCount == 0;
+
   /// Number of dated records (everything except products and categories).
   int get recordCount =>
       purchases.length +

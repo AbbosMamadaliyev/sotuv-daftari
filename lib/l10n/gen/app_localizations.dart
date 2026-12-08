@@ -2043,6 +2043,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid'**
   String get csvPaid;
+
+  /// Button: next first-launch step.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get actionContinue;
+
+  /// First launch, under the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down what you buy and sell — profit, stock and debts are counted for you.'**
+  String get onboardingTagline;
+
+  /// First launch: heading above the language options.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a language'**
+  String get onboardingLanguageTitle;
+
+  /// First launch: line above the restore button.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving from another phone?'**
+  String get onboardingRestoreCaption;
+
+  /// First launch: restore a backup file (a new phone).
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get onboardingRestore;
+
+  /// First launch: currency step heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Which currency do you trade in?'**
+  String get onboardingCurrencyTitle;
+
+  /// First launch: currency step text.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts are shown with its sign. You can change it later in Settings.'**
+  String get onboardingCurrencyBody;
+
+  /// First launch: last step heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first product'**
+  String get onboardingProductTitle;
+
+  /// First launch: the product is optional.
+  ///
+  /// In en, this message translates to:
+  /// **'You can skip this: a product can also be added right while recording a purchase or a sale.'**
+  String get onboardingProductBody;
+
+  /// First launch: the product name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get onboardingProductName;
+
+  /// First launch hint; must match the quick-add labels (Bought, More, Opening stock).
+  ///
+  /// In en, this message translates to:
+  /// **'Already have goods on the shelf? Record them with + → Bought → More → “Opening stock”: they count in stock, not in the month’s “Bought”.'**
+  String get onboardingOpeningHint;
+
+  /// First launch: finishes set-up (saves the product when a name is typed).
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get onboardingStart;
+
+  /// Currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Uzbek som'**
+  String get currencyUzs;
+
+  /// Currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'US dollar'**
+  String get currencyUsd;
+
+  /// Currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Euro'**
+  String get currencyEur;
+
+  /// Currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Russian ruble'**
+  String get currencyRub;
+
+  /// Currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Kazakh tenge'**
+  String get currencyKzt;
+
+  /// Currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Kyrgyz som'**
+  String get currencyKgs;
+
+  /// Currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Tajik somoni'**
+  String get currencyTjs;
+
+  /// Currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish lira'**
+  String get currencyTry;
+
+  /// Settings row and the currency sheet's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get settingsCurrency;
+
+  /// Currency sheet warning (spec §9).
+  ///
+  /// In en, this message translates to:
+  /// **'Only the sign next to amounts changes. Amounts you already entered stay as they are — nothing is converted.'**
+  String get settingsCurrencyWarning;
+
+  /// Settings row and screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'About the app'**
+  String get settingsAbout;
+
+  /// Settings row and screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacy;
+
+  /// About: the app version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// About: how the app works.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records stay on this phone. No account, no internet, no ads.'**
+  String get aboutOffline;
+
+  /// About: opens the open-source licenses page.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get aboutLicenses;
+
+  /// Privacy policy: first paragraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Sotuv daftari works without an account and without the internet. This page explains what happens to your data.'**
+  String get privacyIntro;
+
+  /// Privacy policy heading.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app keeps'**
+  String get privacyDataTitle;
+
+  /// Privacy policy paragraph.
+  ///
+  /// In en, this message translates to:
+  /// **'The products, purchases, sales (with the customer names you type), expenses, debts and settings you enter. They are kept only on this phone, in the app’s own storage.'**
+  String get privacyDataBody;
+
+  /// Privacy policy heading.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app doesn’t do'**
+  String get privacyNoCollectTitle;
+
+  /// Privacy policy paragraph.
+  ///
+  /// In en, this message translates to:
+  /// **'It doesn’t send your data anywhere. It has no servers, ads, analytics or tracking, and it never asks for your name, phone number or location.'**
+  String get privacyNoCollectBody;
+
+  /// Privacy policy heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get privacyBackupTitle;
+
+  /// Privacy policy paragraph; quotes the backup button label.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup file is made only when you tap “Save a backup”, and it goes only where you send it (Telegram, Google Drive, email…). The phone’s own backup (iCloud or Google) may also include the app’s data, in your Apple or Google account.'**
+  String get privacyBackupBody;
+
+  /// Privacy policy heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get privacyRemindersTitle;
+
+  /// Privacy policy paragraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt reminders are planned on this phone itself. Nothing leaves it.'**
+  String get privacyRemindersBody;
+
+  /// Privacy policy heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your data'**
+  String get privacyDeleteTitle;
+
+  /// Privacy policy paragraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the app deletes its data from this phone. Backup files you saved stay where you put them — delete them there.'**
+  String get privacyDeleteBody;
+
+  /// History screen empty state body.
+  ///
+  /// In en, this message translates to:
+  /// **'Every purchase, sale, expense and payment shows up here, newest first.'**
+  String get historyEmptyBody;
 }
 
 class _AppLocalizationsDelegate

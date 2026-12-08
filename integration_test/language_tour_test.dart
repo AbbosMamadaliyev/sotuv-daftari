@@ -23,7 +23,7 @@ void main() {
     final settings = getIt<SettingsRepository>();
     await settings.setLanguage(null);
     devAppearance.value = const DevAppearance(themeMode: ThemeMode.light);
-    runApp(App(clock: getIt<Clock>()));
+    runApp(App(clock: getIt<Clock>(), setUp: true));
 
     Future<void> settle([int frames = 8]) async {
       await Future<void>.delayed(Duration(milliseconds: 60 * frames));

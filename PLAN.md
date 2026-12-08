@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-08) → target |
 |---|---|
-| Flutter project | Phases 1–9 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections, backup / restore + CSV export). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–10 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections, backup / restore + CSV export, first launch + Settings + empty states). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS signing | Team **Abbosjon Mamadaliyev** (`WSHQNQ86XN`, the owner's own account), automatic signing — owner, 2026-12-08. Was another person's team from `flutter create` (its expired agreement blocked device builds). Owner's iPhone over the cable: `flutter run -d 00008120-001C09360A6BC01E --release` |
@@ -105,6 +105,7 @@ All resolved. Details live in the spec; this is the index.
 | Expenses, Owed, reminders, returns, corrections | More = History · Expenses · Owed · Settings; Home's "Owed to me" → Owed; quick-add "Also record" links + edited-sale links; "Correct stock" on the product page; every record opens its own form (one sheet pattern, Undo, drafts kept per run); Owed order + customer page; lump sum prefilled/capped; recount takes counted pieces; one reminder per customer + due date (09:00 day before / on the day), ≤ 60 pending, re-planned from the book; permission asked when a due date is picked, once per run, no pre-prompt | #38, **§4.7.17** |
 | Backup, restore, CSV | JSON file with every table + settings (ids kept, derived values rebuilt) via the share sheet, "Last backup" only when sent; restore = picker → whole-file check → preview → safety copy (none → no restore) → one-transaction replace → app restarts on Home with Undo; copy kept on Backup; nudge 30 days (never: after the first entry; else 30+ days and changed since); "Export to Excel" month CSV (summary + rows, exact tiyins, formula guard); paid-now payment sorts after its sale; Android backup = database only, marker in cache | #39, **§4.7.18** |
 | Default language | Uzbek by default, the phone's language ignored; Settings → Language (first row) → sheet with each language in its own words + check; saved in the settings, the app switches at once (reminders too); read before the first frame | #40, §11 |
+| First launch, Settings, empty states | Shown only for a book not set up (data ⇒ set up, flag written before the first frame); language (+ restore for a new phone) → currency → optional first product + "Opening stock" hint → Start; one-way door (`SetUpGate` + `go_router` redirect); currency sign follows the language when it is the currency's own; Settings rows + currency warning sheet + About + privacy text; empty lists explain + act; long amounts move under the name | #41, **§4.7.19** |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -457,7 +458,7 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   `test/domain/records/record_feed_test.dart`. Tour: `integration_test/backup_tour_test.dart` — the real share sheet,
   Files "Save" and file picker, tapped by `tool/sim_tap.sh` at `TAP_AT:` lines.
 
-### Phase 10 — Onboarding, Settings, empty states
+### Phase 10 — Onboarding, Settings, empty states ✅
 - 10.1 Onboarding ≤ 3 screens: language → currency (list §4.7.11, default UZS) → optional first product (with
   "Opening stock" hint). One-way door (`go_router` redirect; back can't return). The first screen also offers
   "Restore from a backup" (a new phone): the Phase 9 restore flow; a restored book skips the rest (it counts as set
@@ -465,6 +466,24 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
 - 10.2 Settings: currency (warning: symbol only, no conversion), language (✅ done early, #40), backup/restore,
   expense categories, reminders, about (`package_info_plus` version), privacy policy (in-app text).
 - 10.3 Empty-state audit on every screen; long-text audit (uz/ru).
+- *Done as:* `app/onboarding/set_up_gate.dart` — `SetUpGate` (one-way, a `ValueNotifier` inside so `provider`
+  accepts it) and `resolveSetUp` (flag, else a non-empty book writes the flag; `Book.isEmpty`); `bootstrap` reads
+  it before `runApp` (a failed read → set up; the benchmark → set up); `App(setUp:)` required, opens the gate on
+  `onboardingDone` and after a restore (the new router starts on Home). Router: `/welcome` → `currency` →
+  `product` (nested: back steps through), `refreshListenable` + `redirect` (catalog exempt in debug). Features:
+  `features/onboarding` (`OnboardingPage` layout with the action pinned above the keyboard, `WelcomeScreen` with
+  `BackupCubit` + `showRestorePreview`, `CurrencyStepScreen`, `FirstProductScreen` + `FirstProductCubit` — the
+  product saved once even when Start is retried). Settings: `app_choices.dart` (`LanguageChoices`,
+  `CurrencyChoices`, `saveLanguage`, `saveCurrency` — shared with onboarding), currency sheet with the warning,
+  routes `/more/settings/categories` (the existing categories screen), `about`, `privacy`; `AboutScreen` (version
+  via `DeviceFiles.appVersion`, `displayVersion`, `showLicensePage`), `PrivacyScreen`. `DriftSettingsRepository
+  .setLanguage` rewrites the sign when it is the currency's own. Design system: `AppChoiceRow.value` (a sign
+  before the check, aligned); `RecordRow` amount / detail move under the text when wider than 3/5 of it
+  (`_SharedLine`). History's empty state got its message and "Add a record". 39 ARB keys. Tests:
+  `test/app/set_up_gate_test.dart`, `test/features/onboarding/` (flow + cubit), `test/features/settings/
+  settings_flow_test.dart`, the sign rule in `expense_settings_test.dart`, `test/features/audit/
+  screens_audit_test.dart` (every route, empty and long, uz/ru, 320 × 568 and 360 × 640 at 1.3×, sheets too);
+  `pumpTestApp(setUp:)` (default true). Tour: `integration_test/onboarding_tour_test.dart` (fresh install).
 
 ### Phase 11 — QA, accessibility, store assets, release 1.0
 - 11.1 **Android pass (the only Android emulator run):** `Pixel_7a` + an API 26 low-RAM AVD — every flow, Drift on
@@ -494,7 +513,7 @@ Ask only for these (short, when needed):
 | Phase 1 push | GitHub repo link — ✅ received (`origin`, pushed to `main`) |
 | Android builds | owner runs `flutter doctor --android-licenses` |
 | Phase 5 | try quick add on a real phone (non-blocking) |
-| Phase 11 | Uzbek string review; signing keys; App Store Connect / Play Console actions; name reservation |
+| Phase 11 | Uzbek string review (incl. the privacy policy text); signing keys; App Store Connect / Play Console actions; name reservation; a contact email for the hosted privacy policy page |
 
 ---
 
@@ -530,6 +549,8 @@ Ask only for these (short, when needed):
 | Android backup rules (database + journal only) are untested | 11.1: `adb shell bmgr backupnow` + uninstall/reinstall restore; check the marker and the safety copy stay out |
 | `simctl privacy` can't grant notifications | Tours click the iOS alert's button on the Mac screen (`tool/sim_tap_alert.sh` + `tool/sim_click.swift`, `TAP_ALERT:` lines): the simulator screen's frame from accessibility + the button's place in device points (iPhone 17 Pro Max, iOS 26.5); accessibility can't see inside the simulator and the alert ignores the keyboard. Needs Accessibility access for the terminal; Simulator comes to the front for a moment. A reinstall over an existing app keeps the answer — `flutter drive` uninstalls at the end, so start from a clean run |
 | iOS keeps only 64 pending local notifications | Plan keeps the 60 soonest and is re-planned on every change, start and resume |
+| Test bindings register no package licenses (`initLicenses` is empty) and tours skip `bootstrap` (no font licenses) | The licenses page is checked after the real `bootstrap` (Onest + Phosphor shown); the full package list in the release build (11.5) |
+| Tours start from whatever the simulator holds; a set-up book skips the first-launch screens | `xcrun simctl uninstall $SIM com.altzet.sotuvdaftari` before `onboarding_tour_test.dart`; the other tours pass `setUp: true` |
 | A form sheet's cubit provided by a base type (`Cubit<S>`) isn't found by `context.read<ConcreteCubit>()` | `showFormSheet<C, S>` provides it as `C` (caught by the first flow test) |
 
 ---
@@ -555,6 +576,7 @@ tool/sim_tour.sh integration_test/archive_tour_test.dart OUT  # Archive, reopen/
 tool/sim_tour.sh integration_test/debts_expenses_tour_test.dart OUT --dart-define=SOTUV_REMINDERS_SOON=true  # Owed, payments, expenses, returns, corrections, Settings, a real notification (presses "Allow")
 tool/sim_tour.sh integration_test/debts_expenses_tour_test.dart OUT --dart-define=SOTUV_TOUR_DENY=true      # fresh install: the permission refused
 tool/sim_tour.sh integration_test/backup_tour_test.dart OUT  # nudge, share sheet (dismiss / Save to Files), picker → preview → restore → Undo, copy row, CSV (no sotuv-daftari-backup-<today>.json in Files first)
+tool/sim_tour.sh integration_test/onboarding_tour_test.dart OUT  # first launch (uz→ru, USD, product), Settings (currency sheet, categories, about, licenses, privacy), empty states — uninstall the app first
 tool/sim_tap.sh X Y [shot.png]                       # tap system UI at device points (440 × 956)
 
 # Android — only in the pre-release pass (Phase 11.1)

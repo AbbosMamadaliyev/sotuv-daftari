@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:sotuv_daftari/app/app.dart';
 import 'package:sotuv_daftari/app/dev/book_benchmark.dart';
 import 'package:sotuv_daftari/app/di.dart';
+import 'package:sotuv_daftari/app/onboarding/set_up_gate.dart';
 import 'package:sotuv_daftari/app/startup_error_app.dart';
 import 'package:sotuv_daftari/core/clock.dart';
 import 'package:sotuv_daftari/data/db/app_database.dart';
@@ -28,10 +29,28 @@ Future<void> bootstrap() async {
     debugPrint('[database] open failed: $error\n$stack');
     return;
   }
-  if (!kReleaseMode && benchmarkRecords > 0) {
-    unawaited(runBookBenchmark(records: benchmarkRecords));
+  const benchmark = !kReleaseMode && benchmarkRecords > 0;
+  if (benchmark) unawaited(runBookBenchmark(records: benchmarkRecords));
+  final languageCode = await _storedLanguage();
+  runApp(
+    App(
+      clock: getIt<Clock>(),
+      languageCode: languageCode,
+      // The benchmark measures Home over its generated book.
+      setUp: benchmark || await _isSetUp(),
+    ),
+  );
+}
+
+/// Whether the first-launch screens are done. A failed read never puts them
+/// over data that may be there: the app opens on Home.
+Future<bool> _isSetUp() async {
+  try {
+    return await resolveSetUp(settings: getIt(), books: getIt());
+  } on Object catch (error) {
+    debugPrint('[settings] set-up read failed: $error');
+    return true;
   }
-  runApp(App(clock: getIt<Clock>(), languageCode: await _storedLanguage()));
 }
 
 /// The language chosen in Settings, so the first frame is already in it.

@@ -212,19 +212,22 @@ class _Segment<T> extends StatelessWidget {
   }
 }
 
-/// One option of a choice sheet (a filter, the language); the selected one
-/// carries a check mark and is announced as selected.
+/// One option of a choice list (a filter, the language, the currency); the
+/// selected one carries a check mark and is announced as selected. An
+/// optional [value] ("soʻm") sits before the check, aligned on every row.
 class AppChoiceRow extends StatelessWidget {
   const AppChoiceRow({
     required this.label,
     required this.selected,
     required this.onTap,
     this.icon,
+    this.value,
     super.key,
   });
 
   final String label;
   final IconData? icon;
+  final String? value;
   final bool selected;
   final VoidCallback onTap;
 
@@ -256,8 +259,20 @@ class AppChoiceRow extends StatelessWidget {
                           : context.type.body,
                     ),
                   ),
+                  if (value != null) ...[
+                    const SizedBox(width: AppSpacing.s12),
+                    Text(
+                      value!,
+                      style: context.type.callout.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s12),
+                  ],
                   if (selected)
-                    Icon(AppIcons.check, size: AppSizes.icon, color: c.accent),
+                    Icon(AppIcons.check, size: AppSizes.icon, color: c.accent)
+                  else if (value != null)
+                    const SizedBox(width: AppSizes.icon),
                 ],
               ),
             ),

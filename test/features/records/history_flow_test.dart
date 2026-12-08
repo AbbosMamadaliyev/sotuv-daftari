@@ -68,6 +68,20 @@ Future<void> pick(WidgetTester tester, String label, String option) async {
 }
 
 void main() {
+  testWidgets('an empty History says what shows up here and opens quick '
+      'add', (tester) async {
+    usePhone(tester);
+    await pumpTestApp(tester);
+    await openHistory(tester, 'Boshqa', 'Tarix');
+    expect(find.text('Hali yozuv yoʻq'), findsOneWidget);
+    expect(
+      find.textContaining('Har bir xarid, sotuv, xarajat va toʻlov'),
+      findsOneWidget,
+    );
+    await tap(tester, find.widgetWithText(AppButton, 'Yozuv qoʻshish'));
+    expect(find.byType(AppSheet), findsOneWidget);
+  });
+
   testWidgets('every record, newest first, under its date', (tester) async {
     useTallPhone(tester);
     await pumpTestApp(tester, seed: seedHistory);

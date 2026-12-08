@@ -15,8 +15,9 @@ import 'fake_reminder_scheduler.dart';
 final DateTime appTestNow = DateTime(2026, 12, 7, 10);
 
 /// Registers dependencies over a fresh in-memory database, stores the Settings
-/// [language] (`null`: the default, Uzbek), runs [seed] (writes through the
-/// registered repositories) and pumps the real app with
+/// [language] (`null`: the default, Uzbek), marks the book [setUp] (`false`:
+/// the app opens on the first-launch screens), runs [seed] (writes through
+/// the registered repositories) and pumps the real app with
 /// a clock that ticks 1 ms per read. Notifications go to [reminders] and
 /// shared / picked files to [files] (fresh fakes by default); backups are
 /// encoded inline. Everything is torn down after the test.
@@ -26,6 +27,7 @@ final DateTime appTestNow = DateTime(2026, 12, 7, 10);
 Future<TestClock> pumpTestApp(
   WidgetTester tester, {
   String? language,
+  bool setUp = true,
   List<Locale> deviceLocales = const [Locale('uz', 'UZ')],
   DateTime? now,
   Future<void> Function()? seed,
@@ -52,8 +54,13 @@ Future<TestClock> pumpTestApp(
       () => getIt<SettingsRepository>().setLanguage(language),
     );
   }
+  if (setUp) {
+    await drive(tester, () => getIt<SettingsRepository>().completeOnboarding());
+  }
   if (seed != null) await drive(tester, seed);
-  await tester.pumpWidget(App(clock: clock, languageCode: language));
+  await tester.pumpWidget(
+    App(clock: clock, languageCode: language, setUp: setUp),
+  );
   await settleApp(tester);
   return clock;
 }

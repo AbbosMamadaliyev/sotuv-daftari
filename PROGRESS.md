@@ -5,11 +5,12 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 10 — Onboarding, Settings, empty states** (`PLAN.md` §7): onboarding ≤ 3 screens (language → currency →
-optional first product with the "Opening stock" hint; one-way door via the `go_router` redirect), with "Restore from
-a backup" on the first screen for a new phone (the Phase 9 flow; a restored book skips the rest); Settings: currency
-(symbol only, no conversion — warning), expense categories (language is already there, #40), about (`package_info_plus`), privacy policy
-text (backup and reminders are already there); empty-state and long-text audit on every screen (uz/ru).
+**Phase 11 — QA, accessibility, store assets, release 1.0** (`PLAN.md` §7): 11.1 the one Android pass (`Pixel_7a` +
+an API 26 low-RAM AVD: every flow incl. the first launch, Drift on device, notifications, auto-backup rules,
+light/dark, uz/ru, 1.3×); 11.2 accessibility (semantics, ≥ 48 dp, contrast, VoiceOver/TalkBack); 11.3 performance
+(profile/release, cold start, 50k records); 11.4 store assets (app icon, launch screen, screenshots, descriptions,
+hosted privacy policy — same text as the in-app one); 11.5 release signing/versions (incl. the full licenses list in
+a release build); 11.6 the owner's Uzbek review.
 
 ## Status
 
@@ -25,9 +26,54 @@ text (backup and reminders are already there); empty-state and long-text audit o
 | 7 | Archive + month lock | ✅ done 2026-12-07 |
 | 8 | Expenses, Owed + reminders, Returns, Adjustments | ✅ done 2026-12-08 |
 | 9 | Backup/restore, CSV | ✅ done 2026-12-08 |
-| 10 | Onboarding, Settings, empty states | ⏭ next |
-| 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
+| 10 | Onboarding, Settings, empty states | ✅ done 2026-12-08 |
+| 11 | QA, accessibility, store assets, release 1.0 | ⏭ next |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 10 — Onboarding, Settings, empty states (2026-12-08)
+
+**Done**
+- First launch (spec §4.7.19, #41): shown only while the book isn't set up; a book that already has products or
+  records counts as set up and the flag is written before the first frame (the owner's iPhone, a phone backup put
+  back by the system), a failed read opens Home. Three screens: **language** (each in its own words, the app
+  switches on tap; "Moving from another phone? → Restore from a backup" = the Backup restore flow, straight to
+  Home) → **currency** (8 with their signs, so'm checked, saved on tap) → **optional first product** with the
+  "+ → Bought → More → Opening stock" hint → **Start** (product saved once even if Start is retried). Back steps
+  3 → 2 → 1; after Start the screens can't be reached again (one-way `SetUpGate` + `go_router` redirect, links too).
+- Currency sign follows the language when it is the currency's own ("soʻm" ↔ "сум", "som" ↔ "сом", "somoni" ↔
+  "сомони"); before, a Russian app showed "soʻm". A sign from an old backup is kept.
+- Settings: Language · **Currency** (sheet: "only the sign changes — nothing is converted" + the list) · Backup ·
+  Debt reminders · **Expense categories** · **About the app** (version "1.0.0 (1)", what it does, Licenses) ·
+  **Privacy policy** (in-app text: what is kept, what isn't done, backups, reminders, deleting).
+- Empty-state audit: every empty list explains itself; History got its message and "Add a record". Long-text
+  audit: a new widget test visits every route and sheet, empty and full of long names / the largest amounts, in uz
+  and ru at 360 × 640 and 320 × 568 with 1.3× text — it found `RecordRow` amounts overflowing at 320 pt; amounts
+  (and their detail) now move under the name when they'd leave it less than two fifths of the line.
+- Design system: `AppChoiceRow.value` (the sign before the check, aligned on every row).
+- Tests (+34 → 522): gate + `resolveSetUp`, the sign rule, onboarding flow (both languages, back, one-way door,
+  skip, restore on a new phone, a bad file), `FirstProductCubit` (failure, retry once), Settings (rows, currency,
+  categories, about + licenses, privacy), the audit, History's empty state. `pumpTestApp(setUp:)`; the existing
+  tours pass `setUp: true`. Tour: `integration_test/onboarding_tour_test.dart`.
+
+**Verified**
+- `dart format`, `flutter analyze` (0 issues), `flutter test` (522 passed, the perf test skipped); Drift and l10n
+  codegen up to date.
+- Simulator tour on the iPhone 17 Pro Max from a fresh install, screen-recorded: welcome uz light → Русский →
+  currency (USD) → back → dark → product (1.3×) → Start → Home in dollars; the one-way door; Settings ru → uz,
+  currency sheet light and dark 1.3×, categories, About, Licenses, privacy light / dark 1.3×; History, Expenses,
+  Owed, Export, Archive, Products, Home empty in uz dark 1.3×. Screenshots reviewed; the Start → Home switch checked
+  frame by frame (no flash, no jump).
+- Licenses after the real `bootstrap` on the simulator: Onest and Phosphor listed with their texts.
+
+**Not verified / waiting**
+- The full package list on the licenses page (test bindings register none) — check in the release build (11.5).
+- Restore from a backup on the first screen with the real file picker (covered by widget tests and the Phase 9
+  tour of the same flow).
+- Android: the first launch, back on the first-launch screens (predictive back) — in the Android pass (11.1).
+- Owner: the Uzbek wording of the new screens and the privacy policy (11.6); a contact email for the hosted
+  privacy page (11.4).
 
 ---
 
@@ -390,7 +436,7 @@ text (backup and reminders are already there); empty-state and long-text audit o
   re-measure in profile/release (11.3).
 - iOS launch screen is still the template's white one (white flash before the first frame in dark mode) → 11.4.
 - Currency symbol comes from settings (seeded "soʻm") — Russian UI shows "soʻm" until onboarding/settings let the user
-  pick "сум" (Phase 10).
+  pick "сум" (Phase 10). → Phase 10: the sign follows the language (#41).
 - Archive / More tabs are placeholders; the quick-add "More" link (Expense / Owed payment / Return) comes in Phase 8;
   history rows aren't tappable until edit (Phase 6). → Phase 6: History rows edit; More lists History.
 - Reminder scheduling for due dates (Phase 8) — due dates are saved now, no notification yet.

@@ -145,7 +145,7 @@ void main() {
     final clock = _TourClock();
     configureDependencies(clock: clock);
     await getIt<AppDatabase>().ensureOpen();
-    runApp(App(clock: clock));
+    runApp(App(clock: clock, setUp: true));
 
     Future<void> settle([int frames = 8]) async {
       await Future<void>.delayed(Duration(milliseconds: 60 * frames));

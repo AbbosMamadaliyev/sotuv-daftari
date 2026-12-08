@@ -44,13 +44,31 @@ final class DriftSettingsRepository implements SettingsRepository {
     );
   }
 
+  /// A currency sign written in a language ("soʻm" / "сум") follows the new
+  /// language; any other sign (e.g. from an old backup) is kept.
   @override
   Future<void> setLanguage(String? languageCode) async {
     if (languageCode != null &&
         !supportedLanguageCodes.contains(languageCode)) {
       throw const WriteRejected(WriteRejection.invalidSetting);
     }
-    await _write(AppSettingsTableCompanion(languageCode: Value(languageCode)));
+    await _db.transaction(() async {
+      final current = await load();
+      final currency = AppCurrency.fromCode(current.currencyCode);
+      final followsLanguage =
+          currency != null &&
+          supportedLanguageCodes.any(
+            (code) => currency.defaultSymbol(code) == current.currencySymbol,
+          );
+      await _write(
+        AppSettingsTableCompanion(
+          languageCode: Value(languageCode),
+          currencySymbol: followsLanguage
+              ? Value(currency.defaultSymbol(languageCode ?? 'uz'))
+              : const Value.absent(),
+        ),
+      );
+    });
   }
 
   @override

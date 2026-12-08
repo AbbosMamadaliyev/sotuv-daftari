@@ -125,6 +125,31 @@ void main() {
       expect((await r.settings.load()).languageCode, isNull);
     });
 
+    test("a language's own currency sign follows the language; other signs "
+        'stay', () async {
+      // The book starts in so'm, written in Uzbek.
+      expect((await r.settings.load()).currencySymbol, 'soʻm');
+      await r.settings.setLanguage('ru');
+      expect((await r.settings.load()).currencySymbol, 'сум');
+      await r.settings.setLanguage(null);
+      expect((await r.settings.load()).currencySymbol, 'soʻm');
+
+      // Kyrgyz som is written per language too; the dollar isn't.
+      await r.settings.setCurrency(AppCurrency.kgs, 'som');
+      await r.settings.setLanguage('ru');
+      expect((await r.settings.load()).currencySymbol, 'сом');
+      await r.settings.setCurrency(AppCurrency.usd, r'$');
+      await r.settings.setLanguage('uz');
+      expect((await r.settings.load()).currencySymbol, r'$');
+
+      // A sign from elsewhere (an old backup) is never rewritten.
+      await r.settings.setCurrency(AppCurrency.uzs, 'UZS');
+      await r.settings.setLanguage('ru');
+      final s = await r.settings.load();
+      expect(s.currencySymbol, 'UZS');
+      expect(s.languageCode, 'ru');
+    });
+
     test('rejects bad symbols and unknown languages', () async {
       await expectLater(
         r.settings.setCurrency(AppCurrency.uzs, '  '),

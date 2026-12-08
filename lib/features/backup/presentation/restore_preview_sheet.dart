@@ -42,8 +42,7 @@ class RestorePreviewSheet extends StatelessWidget {
     );
     if (data == null) return const SizedBox.shrink();
     final format = AppFormat.of(context, data);
-    final phoneHasData =
-        data.book.products.isNotEmpty || data.book.recordCount > 0;
+    final phoneHasData = !data.book.isEmpty;
     final range = backup.dateRange;
     final settings = backup.settings;
     final putBack = backup.kind == BackupKind.safetyCopy;

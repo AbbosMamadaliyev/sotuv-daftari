@@ -83,8 +83,8 @@ void main() {
     await tap(tester, find.widgetWithText(AppListRow, 'Ноябрь 2026'));
     final csv = utf8.decode(files.shared.single.bytes);
     expect(files.shared.single.fileName, 'sotuv-daftari-2026-11.csv');
-    // The symbol is the one set in Settings, as everywhere in the app.
-    expect(csv, startsWith('Sotuv daftari — Ноябрь 2026 (soʻm)\r\n'));
+    // The app's sign, as everywhere: so'm is written in the app language.
+    expect(csv, startsWith('Sotuv daftari — Ноябрь 2026 (сум)\r\n'));
     expect(csv, contains('\r\nДата;'));
   });
 

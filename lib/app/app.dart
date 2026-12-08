@@ -8,6 +8,7 @@ import 'package:sotuv_daftari/app/book/book_cubit.dart';
 import 'package:sotuv_daftari/app/dev/dev_appearance.dart';
 import 'package:sotuv_daftari/app/di.dart';
 import 'package:sotuv_daftari/app/locale_resolution.dart';
+import 'package:sotuv_daftari/app/onboarding/set_up_gate.dart';
 import 'package:sotuv_daftari/app/reminders/reminder_sync.dart';
 import 'package:sotuv_daftari/app/reminders/reminder_sync_scope.dart';
 import 'package:sotuv_daftari/app/router.dart';
@@ -29,9 +30,18 @@ import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 /// The app root: reads the registered dependencies once (`configureDependencies`
 /// must have run) and hands them down through providers.
 class App extends StatefulWidget {
-  const App({required this.clock, this.languageCode, super.key});
+  const App({
+    required this.clock,
+    required this.setUp,
+    this.languageCode,
+    super.key,
+  });
 
   final Clock clock;
+
+  /// Whether the first-launch screens are done (`resolveSetUp`); when not,
+  /// the app opens on them.
+  final bool setUp;
 
   /// The language stored in Settings, read before the first frame so a
   /// chosen Russian doesn't open in Uzbek for a moment; the live settings
@@ -43,8 +53,12 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
+  /// Opens when the first-launch screens finish, or when the settings say
+  /// so (a restored backup counts as set up).
+  late final SetUpGate _gate = SetUpGate(open: widget.setUp);
+
   /// Replaced after a restore: every screen starts over on Home.
-  late GoRouter _router = createRouter();
+  late GoRouter _router = createRouter(_gate);
 
   /// Bumped after a restore; the key rebuilds everything under the app's
   /// providers (screens, sheets, snackbars, form state).
@@ -55,6 +69,7 @@ class _AppState extends State<App> {
   bool _undoingRestore = false;
   final GlobalKey<ScaffoldMessengerState> _messenger = GlobalKey();
   late final BookCubit _book = BookCubit(books: getIt(), settings: getIt());
+  late final StreamSubscription<BookState> _setUpWatch;
 
   /// Today's date for screens; catches up when the app comes back.
   late final TodayCubit _today = TodayCubit(widget.clock);
@@ -102,6 +117,9 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _resume);
+    _setUpWatch = _book.stream.listen((state) {
+      if (state.data?.settings.onboardingDone ?? false) _gate.open();
+    });
     // A tapped reminder opens the customer's debts (Home tab).
     unawaited(
       _reminders.start(
@@ -121,9 +139,12 @@ class _AppState extends State<App> {
     final offerUndo = restored.hasSafetyCopy && !_undoingRestore;
     _drafts.clear();
     _quickAdd.discardDraft();
+    // A restored book is set up: the new router starts on Home, not on the
+    // first-launch screens a restore may have been started from.
+    _gate.open();
     final old = _router;
     setState(() {
-      _router = createRouter();
+      _router = createRouter(_gate);
       _session++;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -177,9 +198,11 @@ class _AppState extends State<App> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    unawaited(_setUpWatch.cancel());
     _reminders.dispose();
     _backup.dispose();
     _router.dispose();
+    _gate.dispose();
     _quickAdd.close();
     _book.close();
     _today.close();
@@ -204,6 +227,7 @@ class _AppState extends State<App> {
         RepositoryProvider<ReminderSync>.value(value: _reminders),
         RepositoryProvider<BackupController>.value(value: _backup),
         RepositoryProvider<DeviceFiles>.value(value: getIt()),
+        RepositoryProvider<SetUpGate>.value(value: _gate),
       ],
       child: MultiBlocProvider(
         providers: [

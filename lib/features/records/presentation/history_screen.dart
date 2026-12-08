@@ -7,6 +7,7 @@ import 'package:sotuv_daftari/core/text/name_key.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/entities/product.dart';
 import 'package:sotuv_daftari/domain/records/record_feed.dart';
+import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:sotuv_daftari/features/records/presentation/history_cubit.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_list.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_text.dart';
@@ -113,7 +114,13 @@ class _HistoryViewState extends State<_HistoryView> {
     if (data.records.entries.isEmpty) {
       return [
         SliverToBoxAdapter(
-          child: EmptyState(icon: AppIcons.history, title: l10n.historyEmpty),
+          child: EmptyState(
+            icon: AppIcons.history,
+            title: l10n.historyEmpty,
+            message: l10n.historyEmptyBody,
+            actionLabel: l10n.actionAddRecord,
+            onAction: () => openQuickAdd(context),
+          ),
         ),
       ];
     }

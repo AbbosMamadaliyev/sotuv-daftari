@@ -1133,4 +1133,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvPaid => 'Paid';
+
+  @override
+  String get actionContinue => 'Continue';
+
+  @override
+  String get onboardingTagline =>
+      'Write down what you buy and sell — profit, stock and debts are counted for you.';
+
+  @override
+  String get onboardingLanguageTitle => 'Choose a language';
+
+  @override
+  String get onboardingRestoreCaption => 'Moving from another phone?';
+
+  @override
+  String get onboardingRestore => 'Restore from a backup';
+
+  @override
+  String get onboardingCurrencyTitle => 'Which currency do you trade in?';
+
+  @override
+  String get onboardingCurrencyBody =>
+      'Amounts are shown with its sign. You can change it later in Settings.';
+
+  @override
+  String get onboardingProductTitle => 'Add your first product';
+
+  @override
+  String get onboardingProductBody =>
+      'You can skip this: a product can also be added right while recording a purchase or a sale.';
+
+  @override
+  String get onboardingProductName => 'Product name';
+
+  @override
+  String get onboardingOpeningHint =>
+      'Already have goods on the shelf? Record them with + → Bought → More → “Opening stock”: they count in stock, not in the month’s “Bought”.';
+
+  @override
+  String get onboardingStart => 'Start';
+
+  @override
+  String get currencyUzs => 'Uzbek som';
+
+  @override
+  String get currencyUsd => 'US dollar';
+
+  @override
+  String get currencyEur => 'Euro';
+
+  @override
+  String get currencyRub => 'Russian ruble';
+
+  @override
+  String get currencyKzt => 'Kazakh tenge';
+
+  @override
+  String get currencyKgs => 'Kyrgyz som';
+
+  @override
+  String get currencyTjs => 'Tajik somoni';
+
+  @override
+  String get currencyTry => 'Turkish lira';
+
+  @override
+  String get settingsCurrency => 'Currency';
+
+  @override
+  String get settingsCurrencyWarning =>
+      'Only the sign next to amounts changes. Amounts you already entered stay as they are — nothing is converted.';
+
+  @override
+  String get settingsAbout => 'About the app';
+
+  @override
+  String get settingsPrivacy => 'Privacy policy';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutOffline =>
+      'Your records stay on this phone. No account, no internet, no ads.';
+
+  @override
+  String get aboutLicenses => 'Licenses';
+
+  @override
+  String get privacyIntro =>
+      'Sotuv daftari works without an account and without the internet. This page explains what happens to your data.';
+
+  @override
+  String get privacyDataTitle => 'What the app keeps';
+
+  @override
+  String get privacyDataBody =>
+      'The products, purchases, sales (with the customer names you type), expenses, debts and settings you enter. They are kept only on this phone, in the app’s own storage.';
+
+  @override
+  String get privacyNoCollectTitle => 'What the app doesn’t do';
+
+  @override
+  String get privacyNoCollectBody =>
+      'It doesn’t send your data anywhere. It has no servers, ads, analytics or tracking, and it never asks for your name, phone number or location.';
+
+  @override
+  String get privacyBackupTitle => 'Backups';
+
+  @override
+  String get privacyBackupBody =>
+      'A backup file is made only when you tap “Save a backup”, and it goes only where you send it (Telegram, Google Drive, email…). The phone’s own backup (iCloud or Google) may also include the app’s data, in your Apple or Google account.';
+
+  @override
+  String get privacyRemindersTitle => 'Reminders';
+
+  @override
+  String get privacyRemindersBody =>
+      'Debt reminders are planned on this phone itself. Nothing leaves it.';
+
+  @override
+  String get privacyDeleteTitle => 'Deleting your data';
+
+  @override
+  String get privacyDeleteBody =>
+      'Removing the app deletes its data from this phone. Backup files you saved stay where you put them — delete them there.';
+
+  @override
+  String get historyEmptyBody =>
+      'Every purchase, sale, expense and payment shows up here, newest first.';
 }

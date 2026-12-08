@@ -106,53 +106,38 @@ class RecordRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Title and amount share the first line; the detail lines
-                // below get the full width (long names, large text sizes).
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.bodyMedium,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.s12),
-                    Text(
-                      amount,
-                      style: type.headline.tabular.copyWith(
-                        color: amountTone.color(context),
-                      ),
-                    ),
-                  ],
+                // Title and amount share the first line, the detail line and
+                // its amount the next one; an amount too wide to leave the
+                // text a fair share (long sums, large text sizes) moves
+                // under it instead, so nothing is squeezed or cut.
+                _SharedLine(
+                  text: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.bodyMedium,
+                  ),
+                  trailing: amount,
+                  trailingStyle: type.headline.tabular.copyWith(
+                    color: amountTone.color(context),
+                  ),
+                  alignment: CrossAxisAlignment.baseline,
                 ),
                 if (subtitle != null || amountDetail != null)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          subtitle ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.callout.tabular.copyWith(
-                            color: c.textSecondary,
-                          ),
-                        ),
+                  _SharedLine(
+                    text: Text(
+                      subtitle ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.callout.tabular.copyWith(
+                        color: c.textSecondary,
                       ),
-                      if (amountDetail != null) ...[
-                        const SizedBox(width: AppSpacing.s12),
-                        Text(
-                          amountDetail!,
-                          style: type.callout.tabular.copyWith(
-                            color: c.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ],
+                    ),
+                    trailing: amountDetail,
+                    trailingStyle: type.callout.tabular.copyWith(
+                      color: c.textSecondary,
+                    ),
+                    alignment: CrossAxisAlignment.start,
                   ),
                 if (needsReview) const NeedsReviewMark(),
                 if (warning != null) WarningMark(warning!),
@@ -161,6 +146,60 @@ class RecordRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// [text] with a [trailing] value on the right of the same line while the
+/// value leaves the text at least two fifths of the width; otherwise the
+/// value goes on its own line under the text, aligned to the end.
+class _SharedLine extends StatelessWidget {
+  const _SharedLine({
+    required this.text,
+    required this.trailing,
+    required this.trailingStyle,
+    required this.alignment,
+  });
+
+  final Text text;
+  final String? trailing;
+  final TextStyle trailingStyle;
+  final CrossAxisAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = trailing;
+    if (value == null) return text;
+    final valueText = Text(value, style: trailingStyle);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: value, style: trailingStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        final width = painter.width;
+        painter.dispose();
+        if (width + AppSpacing.s12 <= constraints.maxWidth * 3 / 5) {
+          return Row(
+            crossAxisAlignment: alignment,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(child: text),
+              const SizedBox(width: AppSpacing.s12),
+              valueText,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (text.data!.isNotEmpty) text,
+            Align(alignment: AlignmentDirectional.centerEnd, child: valueText),
+          ],
+        );
+      },
     );
   }
 }
