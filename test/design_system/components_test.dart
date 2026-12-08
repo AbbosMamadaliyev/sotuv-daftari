@@ -488,6 +488,23 @@ void main() {
     expect(footer.bottom, lessThanOrEqualTo(700 - 300));
   });
 
+  testWidgets('loading shows nothing at first, then an announced spinner', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(dsApp(const AppLoading(), scroll: false));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(AppMotion.loadingDelay - const Duration(milliseconds: 1));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.bySemanticsLabel('Yuklanmoqda…'), findsOneWidget);
+    // Data arrived before the delay: no timer left behind.
+    await tester.pumpWidget(dsApp(const AppLoading(), scroll: false));
+    await tester.pumpWidget(dsApp(const SizedBox(), scroll: false));
+    handle.dispose();
+  });
+
   testWidgets('motion turns off when the system disables animations', (
     tester,
   ) async {

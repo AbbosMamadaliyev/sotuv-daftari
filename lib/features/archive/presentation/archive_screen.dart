@@ -39,6 +39,11 @@ class ArchiveScreen extends StatelessWidget {
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: ScreenHeader(l10n.tabArchive)),
+            if (data == null)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: AppLoading(),
+              ),
             if (data != null && months.isEmpty)
               SliverToBoxAdapter(
                 child: EmptyState(

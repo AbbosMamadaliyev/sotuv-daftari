@@ -522,7 +522,9 @@ very easy. The user must not search for things or go through several steps. Very
 - **Everything editable in place:** tap any record → same sheet, prefilled → edit → Save. Swipe for delete with Undo.
 - **One obvious primary action per screen.** Don't hide key actions in menus or overflow icons.
 - **Forgiving:** Undo over "Are you sure?"; autosave drafts if the sheet is dismissed accidentally.
-- **Fast and offline:** instant response, no spinners for local data, large lists lazily loaded/paginated.
+- **Fast and offline:** instant response, no spinners for local data, large lists lazily loaded/paginated. If the
+  book still isn't loaded after 0.4 s (a big book on a slow phone), the screen shows one quiet spinner, announced
+  to screen readers, instead of staying blank (#43).
 - **Accessible:** touch targets ≥ 48dp, contrast ≥ WCAG AA, supports system text scaling up to at least 130% without breaking layouts,
   doesn't rely on color alone (profit/loss also shown with sign/icon), screen-reader labels.
 - **Translation-safe layouts:** Uzbek/Russian strings are longer than English; no fixed-width labels that truncate.
@@ -742,6 +744,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 40 | Default language, language switch | Uzbek by default; the phone's language is not used. Settings → Language (first row) shows the current language and opens a sheet listing each language in its own words (Oʻzbekcha, Русский) with a check on the current one; a pick is saved in the book's settings (a backup carries it) and the whole app switches at once, staying on Settings; pending reminders are rewritten in the new language. The stored choice is read before the first frame (no flash of Uzbek). (owner, 2026-12-08) |
 | 41 | First launch, Settings, empty states | The first-launch screens show only for a book that isn't set up (a book with data counts as set up, flag written before the first frame); language (each in its own words, saved on tap, "Restore from a backup" for a new phone) → currency (8 with their signs, so'm default, saved on tap) → optional first product + "Opening stock" hint → Start; back steps through them, then a one-way door. The currency sign follows the language when it is the currency's own (no free-text sign). Settings: Language · Currency (sheet with the no-conversion warning) · Backup · Debt reminders · Expense categories · About (version, licenses) · Privacy policy (in-app text). Every empty list explains itself and offers its one action; long amounts move under the name instead of squeezing it — see **§4.7.19** (assistant, 2026-12-08) |
 | 42 | Release preparation | Icon = ink-blue square with a ledger page (rows, double rule, total), one drawing → every iOS/Android/store file, adaptive + monochrome + notification icons; launch = the canvas colour only (light/dark); name "Sotuv daftari" in every language, subtitles uz/ru, Business, 4+/Everyone; App Privacy "not collected", Data safety "none"; privacy policy on GitHub Pages generated from the ARB strings (+ contact); screenshots from the simulator with captions (App Store 1320 × 2868, Play 1080 × 1920); Android upload key via git-ignored `keystore.properties` (debug key without it); accessibility audit on every screen; field labels read with their fields — see **§12** (assistant, 2026-12-08) |
+| 43 | Slow first load | A screen whose data isn't loaded yet stays blank for 0.4 s, then shows one centred spinner (accent colour, announced as "Loading…"); sheets stay as they are. Found on the Android emulator, where a cold start left Home empty for a moment — see **§6.3** (assistant, 2026-12-08) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -880,3 +883,5 @@ and bug fixes — as long as they don't touch the items above.
   answers (name kept in Russian — open question 2 closed), the hosted privacy policy generated from the app's
   strings, store screenshots, Android release signing, and an accessibility audit of every screen (fixed: the "+"
   button couldn't be pressed with VoiceOver/TalkBack; money and text fields were read without their label).
+- 2026-12-08 — Android pass (Phase 11.1, #43): every tour runs on an Android emulator too; a screen whose book is
+  still loading now shows a spinner after 0.4 s instead of staying blank (§6.3).

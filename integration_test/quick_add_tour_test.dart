@@ -61,6 +61,13 @@ void main() {
     }
 
     await settle(30);
+    // A fresh install opens the first-launch screens: through them, no product.
+    if (find.text('Boshlash').evaluate().isEmpty &&
+        find.text('Davom etish').evaluate().isNotEmpty) {
+      await tap(find.text('Davom etish'));
+      await tap(find.text('Davom etish'));
+      await tap(find.text('Boshlash'), frames: 16);
+    }
     await shot('01-home');
 
     // Products: empty state.

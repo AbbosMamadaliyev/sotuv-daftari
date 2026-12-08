@@ -64,7 +64,7 @@ class _ProductsViewState extends State<_ProductsView> {
       body: SafeArea(
         bottom: false,
         child: data == null
-            ? const SizedBox.shrink()
+            ? const AppLoading()
             : _content(context, l10n, data, filter, addButton),
       ),
     );

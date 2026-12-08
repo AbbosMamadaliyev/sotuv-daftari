@@ -2,6 +2,7 @@
 // verification). Run with tool/sim_tour.sh on a fresh install, which takes a
 // simulator screenshot at every `SHOT:` line and records the whole run.
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -190,8 +191,13 @@ void main() {
 
     Finder card(String title) =>
         find.ancestor(of: find.text(title), matching: find.byType(MonthCard));
-    Finder dialogAction(String label) =>
-        find.widgetWithText(CupertinoDialogAction, label);
+    // The platform's own dialog: Cupertino on iOS, Material on Android.
+    Finder dialogAction(String label) => find.widgetWithText(
+      defaultTargetPlatform == TargetPlatform.iOS
+          ? CupertinoDialogAction
+          : TextButton,
+      label,
+    );
 
     final today = CalendarDate.fromDateTime(DateTime.now());
     final month = today.yearMonth;

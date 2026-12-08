@@ -57,7 +57,7 @@ class _ProductDetailView extends StatelessWidget {
         ],
       ),
       body: data == null
-          ? const SizedBox.shrink()
+          ? const AppLoading()
           : product == null
           ? EmptyState(icon: AppIcons.products, title: l10n.errorNotFound)
           : _Body(data: data, product: product),

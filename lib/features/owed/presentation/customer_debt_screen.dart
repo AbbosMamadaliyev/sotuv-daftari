@@ -31,7 +31,7 @@ class CustomerDebtScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(),
       body: data == null
-          ? const SizedBox.shrink()
+          ? const AppLoading()
           : _Body(data: data, today: today, customerKey: customerKey),
     );
   }

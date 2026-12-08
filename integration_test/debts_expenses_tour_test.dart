@@ -224,6 +224,10 @@ void main() {
 
     final today = CalendarDate.fromDateTime(DateTime.now());
     await settle(30);
+    // A slow device (an emulator under load) may still be reading the book.
+    for (var i = 0; i < 50 && find.byType(StatTile).evaluate().isEmpty; i++) {
+      await settle(4);
+    }
 
     /// Quick add: an owed sale to Sardor with a due date in two days —
     /// the first due date asks for notifications.
@@ -440,6 +444,10 @@ void main() {
       await back();
       await tap(find.text(ru ? 'Главная' : 'Asosiy'));
       await tap(addButton, frames: 14);
+      // A software keyboard (Android) rises after the sheet opens and would
+      // cover the chips scrolled into view.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(10);
       await tap(
         inSheet(find.widgetWithText(AppChip, ru ? 'Возврат' : 'Qaytarish')),
         frames: 16,

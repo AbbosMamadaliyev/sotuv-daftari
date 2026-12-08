@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sotuv_daftari/design_system/components/app_button.dart';
 import 'package:sotuv_daftari/design_system/icons/app_icons.dart';
 import 'package:sotuv_daftari/design_system/theme/theme_context.dart';
+import 'package:sotuv_daftari/design_system/tokens/motion.dart';
 import 'package:sotuv_daftari/design_system/tokens/shape.dart';
 import 'package:sotuv_daftari/design_system/tokens/spacing.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
@@ -278,4 +281,51 @@ Future<bool> showConfirmDialog(
     },
   );
   return confirmed ?? false;
+}
+
+/// A screen whose data is still being read (the book on a slow phone):
+/// blank for [AppMotion.loadingDelay], so a quick read shows nothing, then a
+/// small spinner in the accent colour that screen readers announce.
+class AppLoading extends StatefulWidget {
+  const AppLoading({super.key});
+
+  @override
+  State<AppLoading> createState() => _AppLoadingState();
+}
+
+class _AppLoadingState extends State<AppLoading> {
+  late final Timer _timer;
+  var _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(AppMotion.loadingDelay, () {
+      if (mounted) setState(() => _visible = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_visible) return const SizedBox.expand();
+    return Center(
+      child: Semantics(
+        label: AppLocalizations.of(context).loadingLabel,
+        liveRegion: true,
+        child: SizedBox.square(
+          dimension: AppSizes.iconLarge,
+          child: CircularProgressIndicator(
+            strokeWidth: AppSizes.spinnerStroke,
+            color: context.colors.accent,
+          ),
+        ),
+      ),
+    );
+  }
 }

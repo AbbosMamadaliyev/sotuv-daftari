@@ -91,7 +91,7 @@ class _HistoryViewState extends State<_HistoryView> {
     return Scaffold(
       appBar: AppBar(),
       body: data == null
-          ? const SizedBox.shrink()
+          ? const AppLoading()
           : CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [

@@ -3,7 +3,10 @@
 # integration test on the running emulator, saving a screenshot at every
 # `SHOT:name` line the test prints and a screen recording of the run
 # (screenrecord stops at 3 minutes: long tours keep the first 3).
-# `TAP_ALERT:` / `TAP_AT:` lines (iOS system UI) are ignored here.
+# A `TAP_ALERT:label` line presses that button of a system dialog (the
+# notification permission: "Allow" / "Don’t Allow" → Android's "Allow" /
+# "Don't allow"), found by its text with uiautomator. `TAP_AT:` lines
+# (iOS device points) are ignored.
 #
 #   tool/emu_tour.sh integration_test/quick_add_tour_test.dart OUT_DIR [--dart-define=…]
 set -euo pipefail
@@ -33,5 +36,30 @@ flutter drive -d "$DEVICE" --driver=test_driver/integration_test.dart \
   if [[ "$line" == *SHOT:* ]]; then
     name=${line##*SHOT:}
     adb -s "$DEVICE" exec-out screencap -p >"$OUT/$name.png" 2>/dev/null || true
+  fi
+  if [[ "$line" == *"EXCEPTION CAUGHT"* && ! -f "$OUT/failure.png" ]]; then
+    adb -s "$DEVICE" exec-out screencap -p >"$OUT/failure.png" 2>/dev/null || true
+  fi
+  if [[ "$line" == *TAP_ALERT:* ]]; then
+    label=${line##*TAP_ALERT:}
+    adb -s "$DEVICE" exec-out screencap -p >"$OUT/alert.png" 2>/dev/null || true
+    for _ in 1 2 3 4 5; do
+      adb -s "$DEVICE" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+      point=$(adb -s "$DEVICE" exec-out cat /sdcard/ui.xml | python3 -c '
+import re, sys
+want = sys.argv[1].replace("’", "'"'"'").lower()
+for m in re.finditer(r"text=\"([^\"]*)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", sys.stdin.read()):
+    if m.group(1).replace("’", "'"'"'").lower() == want:
+        x1, y1, x2, y2 = map(int, m.groups()[1:])
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+' "$label")
+      if [[ -n "$point" ]]; then
+        adb -s "$DEVICE" shell input tap $point
+        echo "tapped $label at $point"
+        break
+      fi
+      sleep 1
+    done
   fi
 done

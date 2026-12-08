@@ -35,9 +35,7 @@ class _ExpensesView extends StatelessWidget {
     final data = context.watch<BookCubit>().state.data;
     return Scaffold(
       appBar: AppBar(),
-      body: data == null
-          ? const SizedBox.shrink()
-          : _Body(data: data, l10n: l10n),
+      body: data == null ? const AppLoading() : _Body(data: data, l10n: l10n),
     );
   }
 }

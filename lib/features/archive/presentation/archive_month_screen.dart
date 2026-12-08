@@ -29,7 +29,7 @@ class ArchiveMonthScreen extends StatelessWidget {
     final month = this.month;
     final Widget body;
     if (data == null) {
-      body = const SizedBox.shrink();
+      body = const AppLoading();
     } else if (month == null) {
       body = EmptyState(icon: AppIcons.archive, title: l10n.errorNotFound);
     } else {

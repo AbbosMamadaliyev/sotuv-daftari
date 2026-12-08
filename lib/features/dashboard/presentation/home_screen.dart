@@ -32,7 +32,7 @@ class _HomeView extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: data == null ? const SizedBox.shrink() : _Home(data: data),
+        child: data == null ? const AppLoading() : _Home(data: data),
       ),
     );
   }
