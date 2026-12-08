@@ -44,8 +44,11 @@ flutter drive -d "$DEVICE" --driver=test_driver/integration_test.dart \
     label=${line##*TAP_ALERT:}
     adb -s "$DEVICE" exec-out screencap -p >"$OUT/alert.png" 2>/dev/null || true
     for _ in 1 2 3 4 5; do
+      # A failed dump (the screen still changing) leaves the last one behind:
+      # remove it so an old screen is never tapped.
+      adb -s "$DEVICE" shell rm -f /sdcard/ui.xml
       adb -s "$DEVICE" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-      point=$(adb -s "$DEVICE" exec-out cat /sdcard/ui.xml | python3 -c '
+      point=$(adb -s "$DEVICE" exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -c '
 import re, sys
 want = sys.argv[1].replace("’", "'"'"'").lower()
 for m in re.finditer(r"text=\"([^\"]*)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", sys.stdin.read()):

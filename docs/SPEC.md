@@ -884,4 +884,5 @@ and bug fixes — as long as they don't touch the items above.
   strings, store screenshots, Android release signing, and an accessibility audit of every screen (fixed: the "+"
   button couldn't be pressed with VoiceOver/TalkBack; money and text fields were read without their label).
 - 2026-12-08 — Android pass (Phase 11.1, #43): every tour runs on an Android emulator too; a screen whose book is
-  still loading now shows a spinner after 0.4 s instead of staying blank (§6.3).
+  still loading now shows a spinner after 0.4 s instead of staying blank (§6.3). TalkBack/VoiceOver call the dimmed
+  area above a sheet "Yopish" / "Закрыть" (Flutter's own words were "Kanop" / "Маска").

@@ -6,7 +6,9 @@ import 'package:sotuv_daftari/design_system/tokens/spacing.dart';
 /// Opens [builder] as a modal bottom sheet over the current screen (no
 /// navigation away), above the bottom bar. Height follows the content up to
 /// the safe area. A sheet that is not [dismissible] closes only through its
-/// own buttons (no swipe down, no tap outside).
+/// own buttons (no swipe down, no tap outside). A screen reader calls the
+/// dimmed area above the sheet "Close" (Flutter's own name for it is
+/// "Kanop" / "Маска" in Uzbek / Russian).
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -18,6 +20,7 @@ Future<T?> showAppSheet<T>(
   useRootNavigator: true,
   isDismissible: dismissible,
   enableDrag: dismissible,
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
   builder: builder,
 );
 

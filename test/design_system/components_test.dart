@@ -488,6 +488,32 @@ void main() {
     expect(footer.bottom, lessThanOrEqualTo(700 - 300));
   });
 
+  for (final (locale, close) in [('uz', 'Yopish'), ('ru', 'Закрыть')]) {
+    testWidgets('$locale: a screen reader calls the area above a sheet '
+        '"$close"', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpDs(
+        tester,
+        Builder(
+          builder: (context) => AppButton.text(
+            label: 'Open',
+            onPressed: () => showAppSheet<void>(
+              context,
+              builder: (_) => const AppSheet(body: Text('Sheet')),
+            ),
+          ),
+        ),
+        locale: Locale(locale),
+        platform: TargetPlatform.android,
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(close), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Kanop|Маска')), findsNothing);
+      handle.dispose();
+    });
+  }
+
   testWidgets('loading shows nothing at first, then an announced spinner', (
     tester,
   ) async {

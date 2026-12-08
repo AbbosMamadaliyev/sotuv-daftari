@@ -46,7 +46,7 @@
 | Git | repo on `main`, pushed directly to `origin` = `github.com/AbbosMamadaliyev/sotuv-daftari`. **No CI** |
 | Toolchain | Xcode 26.5 ✅, Android SDK 36.1 ✅, Android licenses **not accepted** (owner: `flutter doctor --android-licenses`) |
 | iOS simulator | **iPhone 17 Pro Max** `AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB` — the only one allowed (global rule) |
-| Android emulators | `Pixel_7a` (default), `Mutolaa_Test_7a`, `Habitwell`, `Habitwell_API37`. Create an API 26 low-end AVD in Phase 11 (image `system-images;android-26;default;arm64-v8a`) |
+| Android emulators | `Pixel_7a` (default, API 36), `Mutolaa_Test_7a`, `Habitwell`, `Habitwell_API37` — all 16 KB-page `ps16k` images. The 4 KB-page arm64 images (API 26, API 29 `default`) hang at boot here (emulator 37.2, macOS 26.5, M1 Pro), so Android 8–14 can only be checked on a real phone |
 | Android build | AGP 9.1.1, Gradle wrapper **9.8.2** (AGP needs ≥ 9.3.1), compileSdk 37, minSdk 26. Release signing from git-ignored `android/keystore.properties` (template `keystore.properties.example`) |
 | Stray folder | `~/StudioProjects/sotuv-daftari` (hyphen, empty) — not ours to delete; ignore |
 | Design references | Mobbin MCP available (`mcp__mobbin__search_screens` / `search_flows`). Appllama MCP not connected |
@@ -548,7 +548,7 @@ Ask only for these (short, when needed):
 | Android OEMs delay inexact notifications | Accepted; reminder copy says "around 9:00" |
 | Auto-backup restoring a DB mid-write | Default rollback journal (no WAL) or checkpoint on pause; migrations on open |
 | iOS small-screen testing (only iPhone 17 Pro Max allowed) | Widget/golden tests at small sizes, owner devices; Android small AVD in 11.1 |
-| Android-only bugs found late (no emulator runs before 11.1) | Keep platform code minimal and standard; budget time for fixes in 11.1 |
+| Android-only bugs found late (no emulator runs before 11.1) | ✅ 11.1: every tour passes on `Pixel_7a` (API 36); the only app change was the loading spinner (#43) — the rest were tour-side (Material dialogs, the keyboard, a fresh install's first-launch screens) |
 | Flutter 3.44 Material/Cupertino split into `material_ui`/`cupertino_ui` | Watch deprecations; keep Material surface small |
 | Goldens are rendered on macOS with the bundled fonts | Regenerate on this machine only (`--update-goldens`); a font or Flutter upgrade means reviewing the new images |
 | Simulator has "Connect Hardware Keyboard" on → no software keyboard in tours | Keyboard-up layout covered by a widget test (300 px insets); real keyboard check on a device / with the toggle off (⇧⌘K) |
@@ -559,17 +559,20 @@ Ask only for these (short, when needed):
 | The day changes while the app is open / suspended (month lock on the 6th, a new month) | `TodayCubit`: timer at local midnight + refresh on resume; writes re-check the lock with the clock anyway |
 | Widget tests: `await cubit.close()` can hang in the fake-async zone after a test listened to the cubit's stream | Assert on `cubit.state` instead of subscribing (see `test/app/today_cubit_test.dart`) |
 | `tester.pageBack()` looks for an English "Back" tooltip | Tap `find.byType(BackButton)` in uz/ru tests |
-| Android notification setup (compileSdk 37, AGP 9.1.1, desugaring, boot receivers) not built yet | First Android build in 11.1: build, schedule a reminder, reboot the emulator, check it still fires; Android 13+ permission prompt |
+| Android notification setup (compileSdk 37, AGP 9.1.1, desugaring, boot receivers) not built yet | ✅ 11.1: the permission prompt answered through uiautomator, real notifications shown (uz/ru); after a reboot both alarms (9:00 the day before / the day) are back within 13 s without opening the app. An overloaded emulator can miss the boot broadcast: cold-boot it and don't build while testing |
 | Notification small icon on Android = the launcher icon (white square on some OEMs) | ✅ 11.4: `ic_notification` (white page, transparent), kept from resource shrinking by `res/raw/keep.xml` |
 | System UI in tours (share sheet, Files, file picker) can't be driven by the test | `tool/sim_tap.sh X Y` taps device points on the Mac screen; `TAP_AT:x,y[,shot]` lines in `sim_tour.sh`. Points measured on iOS 26.5 (share sheet Copy 74,855 / Save to Files 171,855; Files Save 385,114; picker first Recents file 77,262, ✕ 343,114) — re-measure after an iOS update. A same-named file in Files → On My iPhone makes "Save" ask to replace: delete it before a run |
 | `flutter drive` with a target that doesn't compile runs the app already installed (an older test) | `sim_tour.sh` runs `dart analyze` on the target first and stops on errors |
-| `file_picker` on iOS links photo/media pickers too → App Store may ask for photo-library purpose strings | Check at 11.5 (archive + upload); if flagged, add the purpose strings or the plugin's Podfile switches that leave the media pickers out |
-| Android backup rules (database + journal only) are untested | 11.1: `adb shell bmgr backupnow` + uninstall/reinstall restore; check the marker and the safety copy stay out |
+| `file_picker` on iOS links photo/media pickers too → App Store may ask for photo-library purpose strings | ✅ 11.5: `file_picker_darwin` 2.6 uses only `PHPicker` (out of process, no permission) and no MediaPlayer; the release binary calls no photo-library permission API. If App Store Connect still emails ITMS-90683 at upload, add `NSPhotoLibraryUsageDescription` |
+| Android backup rules (database + journal only) are untested | ✅ 11.1 (API 36, `data_extraction_rules`): `bmgr backupnow` to the local transport → uninstall → install: only `sotuv_daftari.sqlite` comes back (safety copy and marker stay out), the app opens on Home with its products. A force-stopped app is "not allowed" to back up — open it first. The Android 8–11 `fullBackupContent` path: a real phone (see below) |
 | `simctl privacy` can't grant notifications | Tours click the iOS alert's button on the Mac screen (`tool/sim_tap_alert.sh` + `tool/sim_click.swift`, `TAP_ALERT:` lines): the simulator screen's frame from accessibility + the button's place in device points (iPhone 17 Pro Max, iOS 26.5); accessibility can't see inside the simulator and the alert ignores the keyboard. Needs Accessibility access for the terminal; Simulator comes to the front for a moment. A reinstall over an existing app keeps the answer — `flutter drive` uninstalls at the end, so start from a clean run |
 | iOS keeps only 64 pending local notifications | Plan keeps the 60 soonest and is re-planned on every change, start and resume |
-| Test bindings register no package licenses (`initLicenses` is empty) and tours skip `bootstrap` (no font licenses) | The licenses page is checked after the real `bootstrap` (Onest + Phosphor shown); the full package list in the release build (11.5) |
+| Test bindings register no package licenses (`initLicenses` is empty) and tours skip `bootstrap` (no font licenses) | ✅ the release APK lists every package plus Onest and Phosphor |
 | Tours start from whatever the simulator holds; a set-up book skips the first-launch screens | `xcrun simctl uninstall $SIM com.altzet.sotuvdaftari` before `onboarding_tour_test.dart`; the other tours pass `setUp: true` |
 | A form sheet's cubit provided by a base type (`Cubit<S>`) isn't found by `context.read<ConcreteCubit>()` | `showFormSheet<C, S>` provides it as `C` (caught by the first flow test) |
+| Flutter's own Uzbek / Russian name for the dimmed area above a sheet is "Kanop" / "Маска" (TalkBack reads it) | ✅ `showAppSheet` passes `barrierLabel` = "Yopish" / "Закрыть" (test in `components_test.dart`) |
+| Android 8–14 can't be emulated here (4 KB-page images hang at boot; only 16 KB-page API 36+ images run) | Old-Android paths are standard platform code: `fullBackupContent` (Android 8–11, same rules as the tested `data_extraction_rules`), notifications without a runtime prompt (< 13), the pre-12 launch theme (`@color/canvas`). Check on a real Android 8–12 phone when one is at hand; small screens are covered by the widget-test audit at 360 × 640 and 320 × 568 |
+| `flutter drive` uninstalls the app when the test ends (alarms, files go with it) | `--keep-app-running` when the device state matters afterwards (reboot check) |
 
 ---
 
@@ -605,9 +608,18 @@ python3 tool/icons/make_icons.py                     # every icon file from the 
 python3 tool/store/make_privacy_page.py --updated YYYY-MM-DD --contact EMAIL   # after changing privacy strings
 
 # Android — only in the pre-release pass (Phase 11.1)
-flutter emulators --launch Pixel_7a
+flutter emulators --launch Pixel_7a                 # cold boot if it acts up: emulator -avd Pixel_7a -no-snapshot-load
 adb shell settings put system font_scale 1.3
 adb shell "cmd uimode night yes"                    # dark mode
+adb shell settings put secure stylus_handwriting_enabled 0   # Gboard's stylus pop-up covers fields
+tool/emu_tour.sh integration_test/quick_add_tour_test.dart OUT  # the Android sim_tour.sh (SHOT:, TAP_ALERT:)
+adb uninstall com.altzet.sotuvdaftari               # fresh install (the first-launch screens)
+# Auto Backup: open the app (a force-stopped app can't back up), then
+adb shell bmgr enable true && adb shell bmgr transport com.android.localtransport/.LocalTransport
+adb shell bmgr backupnow com.altzet.sotuvdaftari && adb uninstall com.altzet.sotuvdaftari
+adb shell bmgr autorestore true && adb install build/app/outputs/flutter-apk/app-debug.apk
+adb shell run-as com.altzet.sotuvdaftari ls files   # only sotuv_daftari.sqlite
+adb shell dumpsys alarm | grep -A3 'walarm\*:com.altzet' # pending reminders (also after `adb reboot`)
 
 # Code
 dart run build_runner build                          # Drift codegen (-d is gone in build_runner 2.15)
