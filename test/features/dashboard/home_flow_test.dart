@@ -52,8 +52,9 @@ void main() {
 
     expect(find.text('Dekabr 2026'), findsOneWidget);
     expect(
+      // The number, then what it counts.
       find.bySemanticsLabel(
-        'Foyda +${money.formatNumber(summary.profit)} soʻm',
+        RegExp('^Foyda \\+${money.formatNumber(summary.profit)} soʻm\n.+'),
       ),
       findsOneWidget,
     );

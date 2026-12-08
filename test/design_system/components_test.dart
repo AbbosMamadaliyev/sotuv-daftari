@@ -380,6 +380,23 @@ void main() {
       expect(find.byIcon(AppIcons.trendDown), findsOneWidget);
       expect(find.bySemanticsLabel('Zarar −320 000'), findsOneWidget);
     });
+
+    testWidgets('the caption is read after the number', (tester) async {
+      await pumpDs(
+        tester,
+        const HeroNumber(
+          label: 'Foyda',
+          value: '5 000',
+          unit: 'soʻm',
+          tone: AmountTone.positive,
+          caption: 'Sotuv − tannarx',
+        ),
+      );
+      expect(
+        find.bySemanticsLabel('Foyda +5 000 soʻm\nSotuv − tannarx'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('record row shows the needs-review mark in words', (

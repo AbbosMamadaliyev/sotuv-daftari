@@ -50,7 +50,8 @@ class HeroNumber extends StatelessWidget {
       ?unit,
     ].join(' ');
     return Semantics(
-      label: spoken,
+      // The caption says what the number counts: read it after a pause.
+      label: caption == null ? spoken : '$spoken\n${caption!}',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

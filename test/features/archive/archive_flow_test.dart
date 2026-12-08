@@ -148,7 +148,9 @@ void main() {
       'Sof foyda': money.format(nov.netProfit),
     });
     expect(
-      find.bySemanticsLabel('Foyda +${money.formatNumber(nov.profit)} soʻm'),
+      find.bySemanticsLabel(
+        RegExp('^Foyda \\+${money.formatNumber(nov.profit)} soʻm\n'),
+      ),
       findsOneWidget,
     );
     // All of the month's records, dated; read-only.
