@@ -12,9 +12,9 @@ owner's review (Phase 11.6).
 | Price | Free, no in-app purchases, no ads |
 | Age rating | App Store **4+** (no objectionable content) · Google Play **Everyone** (IARC questionnaire: all "No") |
 | Languages | Uzbek (Latin) and Russian — see "Listing languages" below |
-| Privacy policy URL | `https://abbosmamadaliyev.github.io/sotuv-daftari/privacy/` (GitHub Pages from `/docs` on `main`) |
-| Support URL | `https://abbosmamadaliyev.github.io/sotuv-daftari/privacy/` (the page has the contact address) |
-| Contact email | the owner's — **needed** (also goes on the privacy page) |
+| Privacy policy URL | the owner's **Google Sites** page (#44) — link pending; text from `make_privacy_page.py --markdown` |
+| Support URL | the same Google Sites page (it has the contact address) |
+| Contact email | the owner's Gmail (received 2026-12-09; on the privacy page, kept out of the repo) |
 | Copyright | `2026 Abbosjon Mamadaliyev` |
 | Screenshots | `store/screenshots/appstore/<lang>/` (1320 × 2868, iPhone 6.9") · `store/screenshots/play/<lang>/` (1080 × 1920) |
 | Play icon | `store/icon-512.png` · feature graphic `store/feature-graphic-<lang>.png` (1024 × 500) |

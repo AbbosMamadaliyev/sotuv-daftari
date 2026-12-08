@@ -681,9 +681,10 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
     Connect uses Uzbek if it offers it, otherwise English (U.S.) carrying the Uzbek texts plus Russian.
   - **Privacy answers:** App Store "Data not collected", no tracking; Google Play Data safety "no data collected or
     shared"; `ITSAppUsesNonExemptEncryption` = NO.
-  - **Privacy policy URL:** GitHub Pages from `/docs` on `main` (`docs/privacy/index.html`, uz + ru) — generated
-    from the app's own ARB strings, so it says exactly what the in-app screen says (a test checks it), plus a
-    contact address. The same page is the support URL.
+  - **Privacy policy URL:** a Google Sites page the owner hosts (#44), uz + ru, pasted from
+    `make_privacy_page.py --markdown` — generated from the app's own ARB strings, so it says exactly what the
+    in-app screen says, plus a contact address. The same page is the support URL. (`docs/privacy/index.html`, the
+    GitHub Pages copy without the address, stays generated and tested.)
   - **Screenshots:** made from the app on the iPhone 17 Pro Max simulator with a mixed-goods sample shop (no one
     trade implied) and a caption on the canvas colour: App Store 1320 × 2868 (the 6.9" set), Google Play
     1080 × 1920 (Play allows at most 2:1). Six per language: Home, quick add, Products, Owed, Archive, Home dark.
@@ -745,6 +746,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 41 | First launch, Settings, empty states | The first-launch screens show only for a book that isn't set up (a book with data counts as set up, flag written before the first frame); language (each in its own words, saved on tap, "Restore from a backup" for a new phone) → currency (8 with their signs, so'm default, saved on tap) → optional first product + "Opening stock" hint → Start; back steps through them, then a one-way door. The currency sign follows the language when it is the currency's own (no free-text sign). Settings: Language · Currency (sheet with the no-conversion warning) · Backup · Debt reminders · Expense categories · About (version, licenses) · Privacy policy (in-app text). Every empty list explains itself and offers its one action; long amounts move under the name instead of squeezing it — see **§4.7.19** (assistant, 2026-12-08) |
 | 42 | Release preparation | Icon = ink-blue square with a ledger page (rows, double rule, total), one drawing → every iOS/Android/store file, adaptive + monochrome + notification icons; launch = the canvas colour only (light/dark); name "Sotuv daftari" in every language, subtitles uz/ru, Business, 4+/Everyone; App Privacy "not collected", Data safety "none"; privacy policy on GitHub Pages generated from the ARB strings (+ contact); screenshots from the simulator with captions (App Store 1320 × 2868, Play 1080 × 1920); Android upload key via git-ignored `keystore.properties` (debug key without it); accessibility audit on every screen; field labels read with their fields — see **§12** (assistant, 2026-12-08) |
 | 43 | Slow first load | A screen whose data isn't loaded yet stays blank for 0.4 s, then shows one centred spinner (accent colour, announced as "Loading…"); sheets stay as they are. Found on the Android emulator, where a cold start left Home empty for a moment — see **§6.3** (assistant, 2026-12-08) |
+| 44 | Privacy page host, upload key | The privacy / support page is a Google Sites page the owner hosts, its text pasted from the generator's Markdown (uz + ru, contact address); the address stays out of the repo. The Android upload key (RSA 2048, PKCS12, alias `upload`, valid to 2054) lives outside the repo in `~/keys/` with its passwords; `android/keystore.properties` (git-ignored) points to it (owner, 2026-12-09) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -886,3 +888,5 @@ and bug fixes — as long as they don't touch the items above.
 - 2026-12-08 — Android pass (Phase 11.1, #43): every tour runs on an Android emulator too; a screen whose book is
   still loading now shows a spinner after 0.4 s instead of staying blank (§6.3). TalkBack/VoiceOver call the dimmed
   area above a sheet "Yopish" / "Закрыть" (Flutter's own words were "Kanop" / "Маска").
+- 2026-12-09 — Privacy page moves to the owner's Google Sites (text from the generator's new `--markdown`
+  output); Android upload key created outside the repo; first signed release bundle (#44).

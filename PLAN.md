@@ -95,7 +95,7 @@ All resolved. Details live in the spec; this is the index.
 | Edge cases | same-date order, overselling, opening stock, adjustments, returns, owed (paid-now, lump-sum FIFO), month lock + 5-day grace, deleting, reminders, CSV, currencies | #30, **§4.7** |
 | Money scale | fixed scale 2 for all currencies | §4.6 |
 | Export | CSV only (UTF-8 BOM, `;`, decimal comma); no `.xlsx`; PDF in 1.1 | §5, §4.7 |
-| Privacy policy | in-app text screen + same text hosted (GitHub Pages) for store URL | §5 |
+| Privacy policy | in-app text screen + same text hosted (owner's Google Sites page, from `--markdown`) for store URL | §5, #44 |
 | Design approval | proposal page shown to owner, **non-blocking** | §7.1 |
 | Android checks | no emulator runs during phases; one full Android pass before release (Phase 11.1) — owner, 2026-12-07 | — |
 | Data-layer rules | rules re-checked in the write transaction; month lock on every dated record; undo ignores the lock; payments dated ≥ sale, ≤ outstanding; lump sum over sales dated ≤ payment; owed→paid keeps payments; archived products/categories take no new records; text limits 100/1000; newer DB file refused untouched | #33, §4.7.13 |
@@ -536,7 +536,7 @@ Ask only for these (short, when needed):
 | Phase 1 push | GitHub repo link — ✅ received (`origin`, pushed to `main`) |
 | Android builds | owner runs `flutter doctor --android-licenses` |
 | Phase 5 | try quick add on a real phone (non-blocking) |
-| Phase 11 | Uzbek string review (incl. the privacy policy text and `store/listing.md`); the Android upload key (`keytool`, see `android/keystore.properties.example`); App Store Connect / Play Console actions (name reservation, listings, privacy answers, uploads); a contact email for the hosted privacy / support page; switching GitHub Pages on (Settings → Pages → `main` `/docs`) |
+| Phase 11 | Uzbek string review (incl. the privacy policy text and `store/listing.md`); the Android upload key (✅ 2026-12-09: created by the assistant at the owner's request, `~/keys/`); App Store Connect / Play Console actions (name reservation, listings, privacy answers, uploads); a contact email for the hosted privacy / support page (✅ 2026-12-09); the Google Sites link for that page (#44, replaces GitHub Pages) |
 
 ---
 

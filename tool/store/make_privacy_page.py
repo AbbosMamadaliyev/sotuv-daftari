@@ -8,6 +8,9 @@ lib/l10n/app_uz.arb and app_ru.arb (the privacy* keys, in the screen's order), s
     python3 tool/store/make_privacy_page.py --contact someone@example.com --updated 2026-12-08
 
 Without --contact the page has no contact line (the stores want one: pass the owner's address).
+
+--markdown PATH writes the same text as Markdown to PATH instead (docs/privacy/index.html is left alone) — for
+pasting into a page the owner hosts elsewhere (Google Sites). Keep that file out of the repo: it has the address.
 """
 
 import argparse
@@ -56,17 +59,38 @@ def section(lang, strings, updated, contact):
     return '\n'.join(parts)
 
 
+def markdown_section(lang, strings, updated, contact):
+    t = LANGUAGES[lang]
+    parts = [f'# {strings["appTitle"]} — {t["heading"]}', '', f'_{t["updated"]}: {updated}_', '',
+             strings['privacyIntro'], '']
+    for key in SECTIONS:
+        parts += [f'## {strings["privacy" + key + "Title"]}', '', strings['privacy' + key + 'Body'], '']
+    if contact:
+        parts += [f'## {t["contact_title"]}', '', f'{t["contact_body"]} {contact}', '']
+    return '\n'.join(parts)
+
+
+def load_strings(lang):
+    with open(os.path.join(ROOT, 'lib', 'l10n', f'app_{lang}.arb'), encoding='utf-8') as f:
+        return json.load(f)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--contact', default='')
     parser.add_argument('--updated', required=True, help='YYYY-MM-DD')
+    parser.add_argument('--markdown', metavar='PATH', help='write Markdown to PATH instead of the HTML page')
     args = parser.parse_args()
 
-    sections = []
-    for lang in LANGUAGES:
-        with open(os.path.join(ROOT, 'lib', 'l10n', f'app_{lang}.arb'), encoding='utf-8') as f:
-            strings = json.load(f)
-        sections.append(section(lang, strings, args.updated, args.contact))
+    if args.markdown:
+        text = '\n---\n\n'.join(markdown_section(lang, load_strings(lang), args.updated, args.contact)
+                                for lang in LANGUAGES)
+        with open(args.markdown, 'w', encoding='utf-8') as f:
+            f.write(text)
+        print(args.markdown)
+        return
+
+    sections = [section(lang, load_strings(lang), args.updated, args.contact) for lang in LANGUAGES]
     switch = ' · '.join(f'<a href="#{lang}" lang="{lang}">{t["name"]}</a>' for lang, t in LANGUAGES.items())
 
     page = f'''<!DOCTYPE html>

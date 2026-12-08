@@ -5,11 +5,10 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 11 — waiting for the owner** (`PLAN.md` §8): a contact email (then `python3 tool/store/make_privacy_page.py
---contact … --updated …`), GitHub Pages on (Settings → Pages → `main` `/docs`), the Android upload key
-(`android/keystore.properties.example`), `flutter doctor --android-licenses`, the App Store Connect / Play Console
-forms from `store/listing.md`, and the Uzbek review (11.6). Then: signed `flutter build appbundle`, `flutter build
-ipa`, upload. Optional on real phones: an Android 8–12 phone (old-Android paths), the 50k-record profile run,
+**Phase 11 — waiting for the owner** (`PLAN.md` §8): the Google Sites privacy link (text on the Desktop,
+`sotuv-daftari-privacy.md`) → put it in `store/listing.md`; back up `~/keys/`; `flutter doctor --android-licenses`;
+the App Store Connect / Play Console forms from `store/listing.md`; the Uzbek review (11.6). Then: `flutter build
+ipa`, upload the signed `.aab` (already builds) and the `.ipa`. Optional on real phones: an Android 8–12 phone (old-Android paths), the 50k-record profile run,
 VoiceOver / TalkBack by hand.
 
 ## Status
@@ -57,9 +56,16 @@ VoiceOver / TalkBack by hand.
   start in debug left Home blank. Tour-side fixes: Material dialog buttons, a fresh install's first-launch
   screens, the keyboard over a chip, a slow first load.
 - Tests: 537 (+15 in Phase 11), the perf test skipped.
+- 2026-12-09 (#44): privacy text as Markdown with the owner's contact address (`make_privacy_page.py --markdown`)
+  → `~/Desktop/sotuv-daftari-privacy.md`, for the owner's Google Sites page (replaces GitHub Pages). Android upload
+  key created: `~/keys/sotuv-daftari-upload.jks` (PKCS12, alias `upload`, RSA 2048, valid to 2054) + passwords and
+  fingerprints in `~/keys/sotuv-daftari-upload.txt`; `android/keystore.properties` (git-ignored, 600) points to it.
 
 **Verified**
 - `dart format`, `flutter analyze` (0 issues), `flutter test` (537 passed).
+- 2026-12-09: `flutter build appbundle --release` → `app-release.aab` 62.9 MB signed with the upload key
+  (`keytool -printcert -jarfile`: CN=Sotuv daftari, SHA-256 F3:17:E4:10:…:E8:EE); `git check-ignore` covers
+  `android/keystore.properties`, no key file is tracked.
 - Android, `Pixel_7a` (API 36), every tour screen-recorded and reviewed: onboarding (uz/ru, light/dark, 1.3×),
   quick add with the software keyboard (Save stays above it, numeric keyboard for numbers), Home / History,
   Archive (Material dialog, date picker), Owed / expenses / returns / corrections / Settings in uz light, uz dark,
@@ -92,7 +98,7 @@ VoiceOver / TalkBack by hand.
   60 fps scrolling. The emulator ran out of breath (host swapping ≈ 9.5 GB, system ANRs), and its numbers wouldn't
   stand for a phone anyway.
 - VoiceOver / TalkBack by hand on a device (semantics are covered by the audit test and Android UI dumps).
-- Owner-only: contact email (privacy / support page), GitHub Pages on, the upload key, Android SDK licences,
+- Owner-only: the Google Sites privacy link, a backup of `~/keys/`, Android SDK licences,
   App Store Connect / Play Console forms and uploads, the Uzbek review of all strings and `store/listing.md` (11.6).
 
 ---
