@@ -142,6 +142,11 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    void press() {
+      HapticFeedback.selectionClick();
+      onTap();
+    }
+
     // heightFactor 1: inside a Scaffold the bar gets the full screen height
     // as its limit; a plain Center would grow the bar to fill it.
     return Center(
@@ -149,16 +154,16 @@ class _AddButton extends StatelessWidget {
       child: Semantics(
         button: true,
         label: AppLocalizations.of(context).actionAddRecord,
+        // excludeSemantics drops the InkWell's tap, so it is given here:
+        // VoiceOver / TalkBack activate the button through it.
+        onTap: press,
         excludeSemantics: true,
         child: Material(
           color: c.accent,
           borderRadius: AppRadii.controlBorder,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onTap();
-            },
+            onTap: press,
             child: SizedBox(
               width: AppSizes.addButtonWidth,
               height: AppSizes.minTouch,

@@ -76,9 +76,11 @@ class MoneyField extends StatelessWidget {
             left: AppSpacing.s8,
             right: AppSpacing.s16,
           ),
-          child: Text(
-            symbol,
-            style: context.type.body.copyWith(color: c.textSecondary),
+          child: ExcludeSemantics(
+            child: Text(
+              symbol,
+              style: context.type.body.copyWith(color: c.textSecondary),
+            ),
           ),
         ),
         suffixIconConstraints: const BoxConstraints(),
@@ -88,11 +90,19 @@ class MoneyField extends StatelessWidget {
         ),
       ),
     );
-    if (label == null) return field;
+    // Read as one: "Price (1 pc), soʻm, 1 200, text field".
+    final labelled = Semantics(
+      label: label == null ? symbol : '$label, $symbol',
+      child: field,
+    );
+    if (label == null) return labelled;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: [FieldLabel(label!), field],
+      children: [
+        ExcludeSemantics(child: FieldLabel(label!)),
+        labelled,
+      ],
     );
   }
 }

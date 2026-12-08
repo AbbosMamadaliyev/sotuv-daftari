@@ -421,7 +421,8 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
             leading: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FieldLabel(l10n.fieldQuantity),
+                // The stepper's field is read as "Quantity" itself.
+                ExcludeSemantics(child: FieldLabel(l10n.fieldQuantity)),
                 QuantityStepper(
                   value: s.quantity,
                   min: _cubit.minQuantity,

@@ -90,10 +90,15 @@ class AppTextField extends StatelessWidget {
       ),
     );
     if (label == null) return field;
+    // The label is read with the field (a screen reader announces "Name,
+    // text field"), not as a separate line before it.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: [FieldLabel(label!), field],
+      children: [
+        ExcludeSemantics(child: FieldLabel(label!)),
+        Semantics(label: label, child: field),
+      ],
     );
   }
 }
