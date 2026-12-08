@@ -180,6 +180,7 @@
   "sectionSettings": "Sozlamalar",
   "settingsReminders": "Qarz eslatmalari",
   "settingsRemindersCaption": "Toʻlov muddatidan bir kun oldin va shu kuni, soat 9:00 atrofida",
+  "settingsLanguage": "Til",
   "remindersBlocked": "Telefon sozlamalarida bu ilova bildirishnomalari oʻchirilgan — eslatmalar chiqmaydi.",
   "remindersOpenPhoneSettings": "Sozlamalarni ochish",
   "reminderChannelName": "Qarz eslatmalari",

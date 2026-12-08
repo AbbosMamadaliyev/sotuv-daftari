@@ -104,6 +104,7 @@ All resolved. Details live in the spec; this is the index.
 | Archive, month lock | Archive = every past month from the first record (or an earlier reopened month), newest first, cards (status + Profit, Net profit, Sales, Stock left) → Home's dashboard for that month; status line closed / "open until the 5th" / reopened; "Open month" (button + closed-record snackbar) → confirmation naming the month it closes; "Close month" banner, no confirmation; `TodayCubit` refreshes "today" at midnight and on resume | #37, **§4.7.16** |
 | Expenses, Owed, reminders, returns, corrections | More = History · Expenses · Owed · Settings; Home's "Owed to me" → Owed; quick-add "Also record" links + edited-sale links; "Correct stock" on the product page; every record opens its own form (one sheet pattern, Undo, drafts kept per run); Owed order + customer page; lump sum prefilled/capped; recount takes counted pieces; one reminder per customer + due date (09:00 day before / on the day), ≤ 60 pending, re-planned from the book; permission asked when a due date is picked, once per run, no pre-prompt | #38, **§4.7.17** |
 | Backup, restore, CSV | JSON file with every table + settings (ids kept, derived values rebuilt) via the share sheet, "Last backup" only when sent; restore = picker → whole-file check → preview → safety copy (none → no restore) → one-transaction replace → app restarts on Home with Undo; copy kept on Backup; nudge 30 days (never: after the first entry; else 30+ days and changed since); "Export to Excel" month CSV (summary + rows, exact tiyins, formula guard); paid-now payment sorts after its sale; Android backup = database only, marker in cache | #39, **§4.7.18** |
+| Default language | Uzbek by default, the phone's language ignored; Settings → Language (first row) → sheet with each language in its own words + check; saved in the settings, the app switches at once (reminders too); read before the first frame | #40, §11 |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -174,7 +175,7 @@ tool/                       # dev scripts (seed data generator, checks)
 | Name uniqueness / search | `name_key` column: Unicode lower-case, trimmed, collapsed spaces, Uzbek apostrophes `ʻ ʼ ' \` ‘ ’` unified; UNIQUE index; same key for search | SQLite `NOCASE` folds ASCII only |
 | Month lock | Pure function `isLocked(month, today, reopenedMonth)`: locked when today > 5th of next month and month ≠ reopenedMonth | Spec §4.7.7 |
 | Drafts | Quick-add draft kept in an app-scoped cubit (survives sheet dismiss, not app kill) | Simple; spec §6.3 |
-| Localization | `flutter gen-l10n`; template `app_en.arb`; shipped locales **uz, ru** (en not exposed in 1.0); device language if uz/ru, else uz | Spec §11 |
+| Localization | `flutter gen-l10n`; template `app_en.arb`; shipped locales **uz, ru** (en not exposed in 1.0); **Uzbek by default** (the phone's language is not used), switched in Settings → Language | Spec §11, #40 |
 | App display name | Platform localized resources (`InfoPlist.strings`, `strings.xml`) + ARB | Never hard-coded in widgets |
 | Lint | `flutter_lints` + stricter rules in `analysis_options.yaml` (strict-casts/inference/raw-types, `unawaited_futures`, `avoid_dynamic_calls`, `prefer_const_*`, …) | No extra package |
 | Timestamps | `createdAt`/`updatedAt` stored as UTC epoch **milliseconds** (Drift's own `DateTime` keeps whole seconds) | Keeps entry order of records saved in the same second (same-date ties) |
@@ -461,8 +462,8 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   "Opening stock" hint). One-way door (`go_router` redirect; back can't return). The first screen also offers
   "Restore from a backup" (a new phone): the Phase 9 restore flow; a restored book skips the rest (it counts as set
   up).
-- 10.2 Settings: currency (warning: symbol only, no conversion), language, backup/restore, expense categories,
-  reminders, about (`package_info_plus` version), privacy policy (in-app text).
+- 10.2 Settings: currency (warning: symbol only, no conversion), language (✅ done early, #40), backup/restore,
+  expense categories, reminders, about (`package_info_plus` version), privacy policy (in-app text).
 - 10.3 Empty-state audit on every screen; long-text audit (uz/ru).
 
 ### Phase 11 — QA, accessibility, store assets, release 1.0

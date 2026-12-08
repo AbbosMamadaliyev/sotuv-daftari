@@ -399,7 +399,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await pumpTestApp(
       tester,
-      deviceLocales: const [Locale('ru', 'RU')],
+      language: 'ru',
       seed: () async {
         await seedMonth();
         await getIt<SettingsRepository>().reopenMonth(YearMonth(2026, 10));

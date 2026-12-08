@@ -16,7 +16,7 @@ final class AppSettings extends Equatable {
   final String currencyCode;
   final String currencySymbol;
 
-  /// `uz` / `ru`; `null` = follow the device.
+  /// `uz` / `ru`; `null` = the default, Uzbek (spec §11).
   final String? languageCode;
 
   /// UTC.

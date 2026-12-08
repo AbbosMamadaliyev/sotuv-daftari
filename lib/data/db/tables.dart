@@ -161,7 +161,7 @@ class AppSettingsTable extends Table {
   TextColumn get currencyCode => text()();
   TextColumn get currencySymbol => text()();
 
-  /// `uz` / `ru`; null = follow the device.
+  /// `uz` / `ru`; null = the default, Uzbek (spec §11).
   TextColumn get languageCode => text().nullable()();
   IntColumn get lastBackupAt =>
       integer().map(const UtcMillisConverter()).nullable()();

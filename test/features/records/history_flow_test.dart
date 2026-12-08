@@ -186,11 +186,7 @@ void main() {
       ..physicalSize = const Size(1080, 2340)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await pumpTestApp(
-      tester,
-      deviceLocales: const [Locale('ru', 'RU')],
-      seed: seedHistory,
-    );
+    await pumpTestApp(tester, language: 'ru', seed: seedHistory);
     await openHistory(tester, 'Ещё', 'История');
     expect(find.text('Товар, клиент или заметка'), findsOneWidget);
     await pick(tester, 'Все типы', 'Расход');

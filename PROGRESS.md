@@ -8,7 +8,7 @@ Format: for every phase — **Done**, **Verified** (how), **Not verified / waiti
 **Phase 10 — Onboarding, Settings, empty states** (`PLAN.md` §7): onboarding ≤ 3 screens (language → currency →
 optional first product with the "Opening stock" hint; one-way door via the `go_router` redirect), with "Restore from
 a backup" on the first screen for a new phone (the Phase 9 flow; a restored book skips the rest); Settings: currency
-(symbol only, no conversion — warning), language, expense categories, about (`package_info_plus`), privacy policy
+(symbol only, no conversion — warning), expense categories (language is already there, #40), about (`package_info_plus`), privacy policy
 text (backup and reminders are already there); empty-state and long-text audit on every screen (uz/ru).
 
 ## Status
@@ -28,6 +28,29 @@ text (backup and reminders are already there); empty-state and long-text audit o
 | 10 | Onboarding, Settings, empty states | ⏭ next |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Between phases — default language and the language switch (2026-12-08)
+
+**Done**
+- Owner decision #40 (spec §11): the app opens in **Uzbek** whatever the phone's language (it used to follow a
+  Russian phone). `resolveAppLocale` now takes the language stored in Settings (`null` / unknown → uz); the error
+  screen shown when the database can't open is always Uzbek.
+- Settings → **Language** (first row, value = current language) → sheet listing each language in its own words
+  (Oʻzbekcha, Русский) with a check; the pick is saved in the settings row and the whole app switches at once,
+  staying on Settings; pending reminders are rewritten in the new language. `bootstrap` reads the stored language
+  before `runApp`, so a chosen Russian shows from the first frame.
+- The filter sheets' choice row moved into the design system as `AppChoiceRow` (History and the language sheet).
+- Tests: `pumpTestApp(language:)` replaces Russian device locales in the flow tests; new
+  `test/features/settings/language_flow_test.dart` (switch both ways, reminders rewritten, Russian phone still
+  Uzbek, same pick / dismissed sheet writes nothing); `integration_test/language_tour_test.dart`.
+
+**Verified**
+- `dart format`, `flutter analyze` (0 issues), `flutter test` (488 passed).
+- Simulator tour on the iPhone 17 Pro Max: row and sheet in uz light, ru light, ru dark, ru dark 1.3×, back to uz
+  (Home in uz dark 1.3×); the tour leaves the language at the default.
+- Installed on the owner's iPhone 14 Pro (release build).
 
 ---
 

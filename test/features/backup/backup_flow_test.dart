@@ -378,7 +378,7 @@ void main() {
     usePhone(tester);
     await pumpTestApp(
       tester,
-      deviceLocales: const [Locale('ru')],
+      language: 'ru',
       seed: () async {
         await getIt<SettingsRepository>().markBackedUp(
           DateTime(2026, 11, 19, 20).toUtc(),

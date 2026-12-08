@@ -338,7 +338,8 @@ AppSettings _decodeSettings(_Fields f) {
   return AppSettings(
     currencyCode: code,
     currencySymbol: symbol,
-    // Unknown languages follow the device rather than fail the restore.
+    // An unknown language falls back to the default rather than fail the
+    // restore.
     languageCode: const {'uz', 'ru'}.contains(language) ? language : null,
     lastBackupAt: f.optionalInstant('lastBackupAt'),
     reopenedMonth: reopened == null ? null : f.month('reopenedMonth'),

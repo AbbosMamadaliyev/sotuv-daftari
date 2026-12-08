@@ -177,14 +177,14 @@ void main() {
     expect((await loadBook(tester)).payments.single.amount, m(25000));
   });
 
-  for (final (locale, more, owed, since) in [
-    (const Locale('uz'), 'Boshqa', 'Nasiyalar', 'Bugundan beri'),
-    (const Locale('ru'), 'Ещё', 'Мне должны', 'Долг с сегодняшнего дня'),
+  for (final (language, more, owed, since) in [
+    ('uz', 'Boshqa', 'Nasiyalar', 'Bugundan beri'),
+    ('ru', 'Ещё', 'Мне должны', 'Долг с сегодняшнего дня'),
   ]) {
     testWidgets('a debt from today: "$since"', (tester) async {
       await pumpTestApp(
         tester,
-        deviceLocales: [locale],
+        language: language,
         seed: () async {
           await seedMonth();
           final daftar = (await getIt<BookRepository>().loadBook()).products

@@ -20,7 +20,8 @@ class StartupErrorApp extends StatelessWidget {
       darkTheme: AppTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: supportedAppLocales,
-      localeListResolutionCallback: (locales, _) => resolveAppLocale(locales),
+      // The settings can't be read here: the app's default language.
+      locale: resolveAppLocale(null),
       home: Builder(
         builder: (context) {
           final l10n = AppLocalizations.of(context);

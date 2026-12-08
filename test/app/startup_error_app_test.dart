@@ -21,9 +21,10 @@ void main() {
     expect(find.textContaining('Ilovani yangilang'), findsOneWidget);
   });
 
-  testWidgets('other failure, Russian', (tester) async {
+  testWidgets('other failure: Uzbek on a Russian phone too (the chosen '
+      'language is in the file that failed to open)', (tester) async {
     await pump(tester, locale: const Locale('ru'), tooNew: false);
-    expect(find.text('Не удалось открыть данные'), findsOneWidget);
-    expect(find.textContaining('Ничего не изменено'), findsOneWidget);
+    expect(find.text('Maʼlumotlarni ochib boʻlmadi'), findsOneWidget);
+    expect(find.textContaining('Hech narsa oʻzgarmadi'), findsOneWidget);
   });
 }

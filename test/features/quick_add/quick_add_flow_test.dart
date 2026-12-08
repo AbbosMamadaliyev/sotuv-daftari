@@ -227,11 +227,7 @@ void main() {
       ..platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    await pumpTestApp(
-      tester,
-      deviceLocales: const [Locale('ru')],
-      seed: seedNotebook,
-    );
+    await pumpTestApp(tester, language: 'ru', seed: seedNotebook);
     await tap(tester, find.bySemanticsLabel('Добавить запись'));
     await tap(tester, find.widgetWithText(AppChip, 'Daftar'));
     await tap(tester, inSheet(find.text('Ещё')));

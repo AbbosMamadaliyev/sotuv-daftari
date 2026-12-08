@@ -10,6 +10,7 @@ import 'package:sotuv_daftari/app/startup_error_app.dart';
 import 'package:sotuv_daftari/core/clock.dart';
 import 'package:sotuv_daftari/data/db/app_database.dart';
 import 'package:sotuv_daftari/data/db/open_database.dart';
+import 'package:sotuv_daftari/domain/repositories/settings_repository.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +31,18 @@ Future<void> bootstrap() async {
   if (!kReleaseMode && benchmarkRecords > 0) {
     unawaited(runBookBenchmark(records: benchmarkRecords));
   }
-  runApp(App(clock: getIt<Clock>()));
+  runApp(App(clock: getIt<Clock>(), languageCode: await _storedLanguage()));
+}
+
+/// The language chosen in Settings, so the first frame is already in it.
+/// A failed read only costs the default language until the book loads.
+Future<String?> _storedLanguage() async {
+  try {
+    return (await getIt<SettingsRepository>().load()).languageCode;
+  } on Object catch (error) {
+    debugPrint('[settings] language read failed: $error');
+    return null;
+  }
 }
 
 /// Bundled fonts ship with their licenses (OFL for Onest, MIT for Phosphor);

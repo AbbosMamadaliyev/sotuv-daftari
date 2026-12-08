@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sotuv_daftari/design_system/icons/app_icons.dart';
 import 'package:sotuv_daftari/design_system/theme/theme_context.dart';
 import 'package:sotuv_daftari/design_system/tokens/motion.dart';
 import 'package:sotuv_daftari/design_system/tokens/shape.dart';
@@ -201,6 +202,62 @@ class _Segment<T> extends StatelessWidget {
                       style: context.type.headline.copyWith(color: foreground),
                     ),
                   ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One option of a choice sheet (a filter, the language); the selected one
+/// carries a check mark and is announced as selected.
+class AppChoiceRow extends StatelessWidget {
+  const AppChoiceRow({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+    super.key,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.control),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: AppSizes.icon, color: c.textSecondary),
+                    const SizedBox(width: AppSpacing.s12),
+                  ],
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: selected
+                          ? context.type.bodyMedium.copyWith(color: c.accent)
+                          : context.type.body,
+                    ),
+                  ),
+                  if (selected)
+                    Icon(AppIcons.check, size: AppSizes.icon, color: c.accent),
                 ],
               ),
             ),

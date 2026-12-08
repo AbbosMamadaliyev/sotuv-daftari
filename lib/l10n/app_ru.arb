@@ -180,6 +180,7 @@
   "sectionSettings": "Настройки",
   "settingsReminders": "Напоминания о долгах",
   "settingsRemindersCaption": "Накануне срока оплаты и в сам день, около 9:00",
+  "settingsLanguage": "Язык",
   "remindersBlocked": "В настройках телефона уведомления приложения выключены — напоминания не появятся.",
   "remindersOpenPhoneSettings": "Открыть настройки",
   "reminderChannelName": "Напоминания о долгах",

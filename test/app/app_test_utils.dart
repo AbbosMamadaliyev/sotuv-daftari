@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sotuv_daftari/app/app.dart';
 import 'package:sotuv_daftari/app/di.dart';
 import 'package:sotuv_daftari/core/background.dart';
+import 'package:sotuv_daftari/domain/repositories/settings_repository.dart';
 
 import '../data/db_test_utils.dart';
 import 'fake_device_files.dart';
@@ -13,8 +14,9 @@ import 'fake_reminder_scheduler.dart';
 /// Today in app tests: 2026-12-07 10:00 (December open; November closed).
 final DateTime appTestNow = DateTime(2026, 12, 7, 10);
 
-/// Registers dependencies over a fresh in-memory database, runs [seed]
-/// (writes through the registered repositories) and pumps the real app with
+/// Registers dependencies over a fresh in-memory database, stores the Settings
+/// [language] (`null`: the default, Uzbek), runs [seed] (writes through the
+/// registered repositories) and pumps the real app with
 /// a clock that ticks 1 ms per read. Notifications go to [reminders] and
 /// shared / picked files to [files] (fresh fakes by default); backups are
 /// encoded inline. Everything is torn down after the test.
@@ -23,6 +25,7 @@ final DateTime appTestNow = DateTime(2026, 12, 7, 10);
 /// must be driven by pumps ([drive]); `runAsync` would deadlock on it.
 Future<TestClock> pumpTestApp(
   WidgetTester tester, {
+  String? language,
   List<Locale> deviceLocales = const [Locale('uz', 'UZ')],
   DateTime? now,
   Future<void> Function()? seed,
@@ -43,8 +46,14 @@ Future<TestClock> pumpTestApp(
     await tester.pumpWidget(const SizedBox.shrink());
     await drive(tester, () async => getIt.reset());
   });
+  if (language != null) {
+    await drive(
+      tester,
+      () => getIt<SettingsRepository>().setLanguage(language),
+    );
+  }
   if (seed != null) await drive(tester, seed);
-  await tester.pumpWidget(App(clock: clock));
+  await tester.pumpWidget(App(clock: clock, languageCode: language));
   await settleApp(tester);
   return clock;
 }

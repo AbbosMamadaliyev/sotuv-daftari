@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/features/export/presentation/export_screen.dart';
@@ -79,12 +78,7 @@ void main() {
   testWidgets('the CSV speaks the app language (ru)', (tester) async {
     usePhone(tester);
     final files = FakeDeviceFiles();
-    await pumpTestApp(
-      tester,
-      deviceLocales: const [Locale('ru')],
-      seed: seedMonth,
-      files: files,
-    );
+    await pumpTestApp(tester, language: 'ru', seed: seedMonth, files: files);
     await openExport(tester, more: 'Ещё');
     await tap(tester, find.widgetWithText(AppListRow, 'Ноябрь 2026'));
     final csv = utf8.decode(files.shared.single.bytes);

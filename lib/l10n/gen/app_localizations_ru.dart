@@ -626,6 +626,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Накануне срока оплаты и в сам день, около 9:00';
 
   @override
+  String get settingsLanguage => 'Язык';
+
+  @override
   String get remindersBlocked =>
       'В настройках телефона уведомления приложения выключены — напоминания не появятся.';
 

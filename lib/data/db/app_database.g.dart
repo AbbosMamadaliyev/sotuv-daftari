@@ -3999,7 +3999,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final String currencyCode;
   final String currencySymbol;
 
-  /// `uz` / `ru`; null = follow the device.
+  /// `uz` / `ru`; null = the default, Uzbek (spec §11).
   final String? languageCode;
   final DateTime? lastBackupAt;
   final YearMonth? reopenedMonth;

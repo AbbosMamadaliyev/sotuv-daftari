@@ -29,9 +29,14 @@ import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 /// The app root: reads the registered dependencies once (`configureDependencies`
 /// must have run) and hands them down through providers.
 class App extends StatefulWidget {
-  const App({required this.clock, super.key});
+  const App({required this.clock, this.languageCode, super.key});
 
   final Clock clock;
+
+  /// The language stored in Settings, read before the first frame so a
+  /// chosen Russian doesn't open in Uzbek for a moment; the live settings
+  /// take over once the book has loaded.
+  final String? languageCode;
 
   @override
   State<App> createState() => _AppState();
@@ -206,35 +211,43 @@ class _AppState extends State<App> {
           BlocProvider.value(value: _today),
           BlocProvider.value(value: _quickAdd),
         ],
-        child: ValueListenableBuilder<DevAppearance>(
-          valueListenable: devAppearance,
-          builder: (context, dev, _) => MaterialApp.router(
-            key: ValueKey(_session),
-            scaffoldMessengerKey: _messenger,
-            onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
-            themeMode: dev.themeMode,
-            locale: dev.locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: supportedAppLocales,
-            localeListResolutionCallback: (locales, _) =>
-                resolveAppLocale(locales),
-            routerConfig: _router,
-            builder: (context, child) {
-              final app = ReminderSyncScope(sync: _reminders, child: child!);
-              final scale = dev.textScale;
-              if (scale == null) return app;
-              return MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(scale)),
-                child: app,
-              );
-            },
-          ),
+        child: BlocSelector<BookCubit, BookState, String?>(
+          bloc: _book,
+          selector: (state) => state.data == null
+              ? widget.languageCode
+              : state.data!.settings.languageCode,
+          builder: (context, languageCode) => _materialApp(languageCode),
         ),
+      ),
+    );
+  }
+
+  Widget _materialApp(String? languageCode) {
+    return ValueListenableBuilder<DevAppearance>(
+      valueListenable: devAppearance,
+      builder: (context, dev, _) => MaterialApp.router(
+        key: ValueKey(_session),
+        scaffoldMessengerKey: _messenger,
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: dev.themeMode,
+        locale: dev.locale ?? resolveAppLocale(languageCode),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: supportedAppLocales,
+        routerConfig: _router,
+        builder: (context, child) {
+          final app = ReminderSyncScope(sync: _reminders, child: child!);
+          final scale = dev.textScale;
+          if (scale == null) return app;
+          return MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: app,
+          );
+        },
       ),
     );
   }

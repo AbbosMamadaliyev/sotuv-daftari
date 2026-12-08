@@ -30,17 +30,18 @@ void main() {
     expect(find.text('Daftaringiz boʻsh'), findsOneWidget);
   });
 
-  testWidgets('follows a Russian device', (tester) async {
-    await pumpTestApp(tester, deviceLocales: const [Locale('ru', 'RU')]);
-    expect(find.text('Декабрь 2026'), findsOneWidget);
-    expect(find.text('Прибыль'), findsOneWidget);
-  });
-
-  testWidgets('falls back to Uzbek on an unsupported device language', (
+  testWidgets('speaks Uzbek on a Russian phone until Settings says otherwise', (
     tester,
   ) async {
-    await pumpTestApp(tester, deviceLocales: const [Locale('en', 'US')]);
+    await pumpTestApp(tester, deviceLocales: const [Locale('ru', 'RU')]);
     expect(find.text('Dekabr 2026'), findsOneWidget);
+    expect(find.text('Foyda'), findsOneWidget);
+  });
+
+  testWidgets('opens in the language chosen in Settings', (tester) async {
+    await pumpTestApp(tester, language: 'ru');
+    expect(find.text('Декабрь 2026'), findsOneWidget);
+    expect(find.text('Прибыль'), findsOneWidget);
   });
 
   testWidgets('tabs keep their own stacks; tapping the open tab goes back', (

@@ -11,7 +11,7 @@ abstract interface class SettingsRepository {
   /// Symbol and format only — stored amounts never change (spec §9).
   Future<void> setCurrency(AppCurrency currency, String symbol);
 
-  /// `uz` / `ru`, or `null` to follow the device.
+  /// `uz` / `ru`, or `null` for the default, Uzbek (spec §11).
   Future<void> setLanguage(String? languageCode);
   Future<void> setRemindersEnabled({required bool enabled});
   Future<void> completeOnboarding();

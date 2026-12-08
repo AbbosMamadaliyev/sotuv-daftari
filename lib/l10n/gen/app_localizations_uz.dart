@@ -620,6 +620,9 @@ class AppLocalizationsUz extends AppLocalizations {
       'Toʻlov muddatidan bir kun oldin va shu kuni, soat 9:00 atrofida';
 
   @override
+  String get settingsLanguage => 'Til';
+
+  @override
   String get remindersBlocked =>
       'Telefon sozlamalarida bu ilova bildirishnomalari oʻchirilgan — eslatmalar chiqmaydi.';
 

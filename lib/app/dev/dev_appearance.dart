@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Debug-only appearance overrides used by the component catalog to flip
 /// theme, language and text size app-wide (sheets and dialogs included).
-/// Release builds never change it, so the app follows the system.
+/// Release builds never change it: the system theme and text size, the
+/// language from Settings.
 @immutable
 final class DevAppearance {
   const DevAppearance({

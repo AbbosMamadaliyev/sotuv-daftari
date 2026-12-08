@@ -622,6 +622,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The day before a due date and on the day, around 9:00';
 
   @override
+  String get settingsLanguage => 'Language';
+
+  @override
   String get remindersBlocked =>
       'Notifications for this app are off in the phone settings, so reminders won’t show.';
 

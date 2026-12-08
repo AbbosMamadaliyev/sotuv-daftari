@@ -848,6 +848,10 @@
   "@settingsRemindersCaption": {
     "description": "Caption of the reminders switch (09:00 local; Android may deliver a little later, hence \"around\")."
   },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings row and the language sheet's title. The options are each language's own name (Oʻzbekcha, Русский), not translated."
+  },
   "remindersBlocked": "Notifications for this app are off in the phone settings, so reminders won’t show.",
   "@remindersBlocked": {
     "description": "Settings banner when the phone denies notifications."

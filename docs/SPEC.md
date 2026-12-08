@@ -618,7 +618,9 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 ## 11. Localization
 
 - Languages: **Uzbek (Latin)** and **Russian** at launch (✅ owner decision); **English later**. Architecture ready for more languages.
-- ARB files, ICU plurals, locale-aware number/date/currency formats. First-launch language defaults to device language if supported.
+- ARB files, ICU plurals, locale-aware number/date/currency formats. The app opens in **Uzbek** whatever the phone's
+  language; the owner switches it in Settings → Language (and in onboarding, Phase 10) and the app changes at once,
+  reminder texts included (✅ owner decision #40).
 - Layouts tested with the longest language (Russian/Uzbek). No text baked into images.
 
 ---
@@ -679,6 +681,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 37 | Archive and month lock | Archive lists every past month from the first record (or an earlier reopened month) to last month, newest first, empty months included; card = title + lock status + Profit, Net profit, Sales, Stock left → the same dashboard as Home with the month's records; status line "Month closed" / "Open until 5 December" (grace days) / "Open for changes"; "Open month" button on a closed month and on the closed-record message → confirmation (names the other open month that closes); reopened month → banner with "Close month", no confirmation; "today" refreshes at midnight and on app resume — see **§4.7.16** (assistant, 2026-12-07) |
 | 38 | Expenses, Owed, reminders, returns, stock corrections | More lists History, Expenses, Owed, Settings; Home's "Owed to me" → Owed; quick add "Also record" links (expense / debt payment / return) and edited-sale links (return / payment); "Correct stock" on the product page; every record opens its own form (one sheet pattern, Undo, drafts kept while the app runs); Owed order and customer page; lump sum prefilled and capped; recount takes the counted pieces; one reminder per customer and due date at 09:00 the day before and on the day, ≤ 60 pending, re-planned on every change/start/resume; permission asked when a due date is picked (once per run), explained by the line under it, no pre-prompt; "off" shown only after the app asked (marker on the phone, not in the book) — see **§4.7.17** (assistant, 2026-12-07) |
 | 39 | Backup, restore, nudge, CSV | One JSON backup file with every table and the settings (ids kept, derived values rebuilt); saved through the share sheet, "Last backup" only when sent; restore = file picker → whole-file check (not a backup / newer version / damaged → nothing changed) → preview → Restore → safety copy of the current book (no copy, no restore) → one-transaction replace → the app starts over on Home with Undo (none on the Undo's own message); the copy stays on Backup ("Data from before the last restore"); 30-day nudge on Home (never backed up: 30 days after the first entry; else 30+ days and changed since); "Export to Excel" = months with records → month CSV (summary block + one row per record, exact tiyins, formula guard); a sale's paid-now payment sorts after the sale; Android backup rules = the database only, notification marker in the cache folder — see **§4.7.18** (assistant, 2026-12-08) |
+| 40 | Default language, language switch | Uzbek by default; the phone's language is not used. Settings → Language (first row) shows the current language and opens a sheet listing each language in its own words (Oʻzbekcha, Русский) with a check on the current one; a pick is saved in the book's settings (a backup carries it) and the whole app switches at once, staying on Settings; pending reminders are rewritten in the new language. The stored choice is read before the first frame (no flash of Uzbek). (owner, 2026-12-08) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -803,3 +806,5 @@ and bug fixes — as long as they don't touch the items above.
   Android backup rules (database only). The notification marker moved to the cache folder (§4.7.17). Records written
   together (a sale and its paid-now payment) now sort by kind. Simulator check found and fixed: the Undo after a
   restore offered another Undo; "Restore from a file" used the upload icon.
+- 2026-12-08 — Owner: the app opens in Uzbek, not the phone's language, and Settings gets a language switch
+  (#40, §11). Built: Settings → Language with its sheet; the shared choice row moved into the design system.

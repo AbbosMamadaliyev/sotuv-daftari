@@ -240,11 +240,7 @@ void main() {
       ..physicalSize = const Size(1080, 2340)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await pumpTestApp(
-      tester,
-      deviceLocales: const [Locale('ru', 'RU')],
-      seed: seedMonth,
-    );
+    await pumpTestApp(tester, language: 'ru', seed: seedMonth);
     expect(find.text('Декабрь 2026'), findsOneWidget);
     expect(find.text('1 продажу нужно проверить'), findsOneWidget);
     await tap(tester, find.widgetWithText(RecordRow, 'Daftar'));

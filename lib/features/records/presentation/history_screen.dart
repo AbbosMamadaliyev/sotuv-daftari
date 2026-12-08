@@ -291,7 +291,7 @@ Future<_Choice<T>?> _showChoices<T>(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final option in options)
-          _ChoiceRow(
+          AppChoiceRow(
             label: option.label,
             icon: option.icon,
             selected: option.value == selected,
@@ -354,14 +354,14 @@ class _ProductChoiceSheetState extends State<_ProductChoiceSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (key.isEmpty)
-            _ChoiceRow(
+            AppChoiceRow(
               label: l10n.filterAllProducts,
               icon: AppIcons.products,
               selected: widget.selected == null,
               onTap: () => pick(null),
             ),
           for (final p in shown)
-            _ChoiceRow(
+            AppChoiceRow(
               label: p.name,
               icon: p.isArchived ? AppIcons.archive : null,
               selected: p.id == widget.selected,
@@ -392,59 +392,4 @@ class _SheetTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Semantics(header: true, child: Text(title, style: context.type.title2));
-}
-
-/// One option of a filter sheet; the selected one carries a check mark
-/// (and is announced as selected).
-class _ChoiceRow extends StatelessWidget {
-  const _ChoiceRow({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-  });
-
-  final String label;
-  final IconData? icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSizes.control),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
-              child: Row(
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: AppSizes.icon, color: c.textSecondary),
-                    const SizedBox(width: AppSpacing.s12),
-                  ],
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: selected
-                          ? context.type.bodyMedium.copyWith(color: c.accent)
-                          : context.type.body,
-                    ),
-                  ),
-                  if (selected)
-                    Icon(AppIcons.check, size: AppSizes.icon, color: c.accent),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

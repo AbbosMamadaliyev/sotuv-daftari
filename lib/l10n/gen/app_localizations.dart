@@ -1180,6 +1180,12 @@ abstract class AppLocalizations {
   /// **'The day before a due date and on the day, around 9:00'**
   String get settingsRemindersCaption;
 
+  /// Settings row and the language sheet's title. The options are each language's own name (Oʻzbekcha, Русский), not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
   /// Settings banner when the phone denies notifications.
   ///
   /// In en, this message translates to:
