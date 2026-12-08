@@ -5,12 +5,12 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 11 — QA, accessibility, store assets, release 1.0** (`PLAN.md` §7): 11.1 the one Android pass (`Pixel_7a` +
-an API 26 low-RAM AVD: every flow incl. the first launch, Drift on device, notifications, auto-backup rules,
-light/dark, uz/ru, 1.3×); 11.2 accessibility (semantics, ≥ 48 dp, contrast, VoiceOver/TalkBack); 11.3 performance
-(profile/release, cold start, 50k records); 11.4 store assets (app icon, launch screen, screenshots, descriptions,
-hosted privacy policy — same text as the in-app one); 11.5 release signing/versions (incl. the full licenses list in
-a release build); 11.6 the owner's Uzbek review.
+**Phase 11 — waiting for the owner** (`PLAN.md` §8): a contact email (then `python3 tool/store/make_privacy_page.py
+--contact … --updated …`), GitHub Pages on (Settings → Pages → `main` `/docs`), the Android upload key
+(`android/keystore.properties.example`), `flutter doctor --android-licenses`, the App Store Connect / Play Console
+forms from `store/listing.md`, and the Uzbek review (11.6). Then: signed `flutter build appbundle`, `flutter build
+ipa`, upload. Optional on real phones: an Android 8–12 phone (old-Android paths), the 50k-record profile run,
+VoiceOver / TalkBack by hand.
 
 ## Status
 
@@ -27,8 +27,73 @@ a release build); 11.6 the owner's Uzbek review.
 | 8 | Expenses, Owed + reminders, Returns, Adjustments | ✅ done 2026-12-08 |
 | 9 | Backup/restore, CSV | ✅ done 2026-12-08 |
 | 10 | Onboarding, Settings, empty states | ✅ done 2026-12-08 |
-| 11 | QA, accessibility, store assets, release 1.0 | ⏭ next |
+| 11 | QA, accessibility, store assets, release 1.0 | 🔶 done on my side 2026-12-08 — waiting for the owner's inputs |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 11 — QA, accessibility, store assets, release 1.0 (2026-12-08)
+
+**Done**
+- 11.2 Accessibility: `test/features/audit/accessibility_audit_test.dart` checks every route plus quick add, the
+  record form and the currency sheet, in light and dark: Android / iOS tap targets, labelled tap targets, and
+  contrast of every fully visible `Text`. Fixes: the "+" in the bottom bar can be pressed with VoiceOver /
+  TalkBack; text and money fields are read with their label (the currency is in the money field's label); the
+  quantity label is read once. From the Android pass: the dimmed area above a sheet is "Yopish" / "Закрыть" (was
+  Flutter's "Kanop" / "Маска"); the Home profit caption is read after the number (it was hidden).
+- 11.4 Store assets (spec §12, #42): one icon drawing (`tool/icons/make_icons.py`) → iOS AppIcon, Android
+  adaptive + themed (monochrome) + notification icons, `store/icon-512.png`, feature graphics uz/ru. Launch screen
+  = the canvas colour, light/dark, on both platforms. `store/listing.md` (names, subtitles, keywords,
+  descriptions, privacy answers, review notes; limits tested). Hosted privacy policy `docs/privacy/index.html`
+  generated from the ARB strings (tested). Screenshots uz/ru for both stores
+  (`integration_test/store_screenshots_test.dart` + `tool/store/compose_screenshots.py`).
+- 11.5 Release: Android signing from a git-ignored `keystore.properties` (debug key without it),
+  `ITSAppUsesNonExemptEncryption` = NO, Gradle wrapper 9.8.2. Release builds: `app-release.aab` 62.9 MB (≈ 21 MB of
+  native code per phone; the rest is debug symbols kept in the bundle's metadata for Play's crash reports),
+  `app-release.apk`, iOS `Runner.app` 22.1 MB (`--no-codesign`).
+- 11.1 Android pass on `Pixel_7a` (API 36): `tool/emu_tour.sh` (the Android `sim_tour.sh`: `SHOT:`, a screen
+  recording, `TAP_ALERT:` presses system-dialog buttons by text via uiautomator). Every tour passes on Android.
+  One app change: screens show a quiet spinner if the book isn't loaded after 0.4 s (#43, `AppLoading`) — a cold
+  start in debug left Home blank. Tour-side fixes: Material dialog buttons, a fresh install's first-launch
+  screens, the keyboard over a chip, a slow first load.
+- Tests: 537 (+15 in Phase 11), the perf test skipped.
+
+**Verified**
+- `dart format`, `flutter analyze` (0 issues), `flutter test` (537 passed).
+- Android, `Pixel_7a` (API 36), every tour screen-recorded and reviewed: onboarding (uz/ru, light/dark, 1.3×),
+  quick add with the software keyboard (Save stays above it, numeric keyboard for numbers), Home / History,
+  Archive (Material dialog, date picker), Owed / expenses / returns / corrections / Settings in uz light, uz dark,
+  ru 1.3× light and dark. Drift works on the device.
+- Android notifications: the `POST_NOTIFICATIONS` prompt (asked at the first due date) answered "Allow"; real
+  reminders shown ("Sardor: toʻlov muddati ertaga"); after `adb reboot` both pending reminders (9:00 the day before
+  and on the day) are back within 13 s without opening the app.
+- Android Auto Backup (API 36 rules): `bmgr backupnow` → uninstall → install restores only
+  `sotuv_daftari.sqlite` (the restore safety copy and the notification marker stay out); the app opens on Home with
+  its products.
+- Android backup by hand (release build): "Zaxira nusxa olish" opens the share sheet with
+  `sotuv-daftari-backup-<date>.json` (Quick Share, Drive, Gmail); dismissing it leaves "Hech qachon"; "Fayldan
+  tiklash" opens the system picker, a backup from Downloads shows the right preview (2 products, 8 records, dates,
+  currency) and restores to Home.
+- Android release build: cold start 1.1–1.5 s on the emulator (`am start -W`); first-launch screens: back steps
+  currency → language, back on the language screen leaves the app, Home after Start leaves the app (no way back);
+  label "Sotuv daftari", the icon and the themed icon on the Pixel launcher; the Android 12+ splash = icon on the
+  canvas colour; licenses page lists every package plus Onest and Phosphor.
+- iOS (earlier in the phase, iPhone 17 Pro Max simulator): new icon, dark cold launch frame by frame (no white
+  flash), store screenshot tours uz/ru.
+- iOS release binary: `file_picker_darwin` uses only `PHPicker` (no permission, no purpose string needed); no
+  photo-library permission API is called.
+- Host benchmark (`flutter test --run-skipped --tags perf`, 50k records): load 204–508 ms, ledger 52–124 ms, month
+  5–20 ms.
+
+**Not verified / waiting**
+- Android 8–14: 4 KB-page emulator images (API 26, API 29) hang at boot on this Mac — only a real phone can check
+  `fullBackupContent` (Android 8–11), notifications without a prompt (< 13) and the pre-12 launch theme.
+- 11.3 on a real phone: the 50k-record profile run (`flutter run --profile --dart-define=SOTUV_BENCH=50000`) and
+  60 fps scrolling. The emulator ran out of breath (host swapping ≈ 9.5 GB, system ANRs), and its numbers wouldn't
+  stand for a phone anyway.
+- VoiceOver / TalkBack by hand on a device (semantics are covered by the audit test and Android UI dumps).
+- Owner-only: contact email (privacy / support page), GitHub Pages on, the upload key, Android SDK licences,
+  App Store Connect / Play Console forms and uploads, the Uzbek review of all strings and `store/listing.md` (11.6).
 
 ---
 

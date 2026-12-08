@@ -36,7 +36,7 @@
 
 | Item | State (2026-12-08) → target |
 |---|---|
-| Flutter project | Phases 1–10 done, Phase 11 in progress (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections, backup / restore + CSV export, first launch + Settings + empty states). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–10 done, Phase 11 done on my side — waiting for the owner's inputs (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections, backup / restore + CSV export, first launch + Settings + empty states). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS signing | Team **Abbosjon Mamadaliyev** (`WSHQNQ86XN`, the owner's own account), automatic signing — owner, 2026-12-08. Was another person's team from `flutter create` (its expired agreement blocked device builds). Owner's iPhone over the cable: `flutter run -d 00008120-001C09360A6BC01E --release` |
@@ -514,6 +514,11 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   `tool/store/compose_screenshots.py` → `store/screenshots/{appstore,play}/{uz,ru}/`. Release — Android
   `keystore.properties` signing (debug key without it), `ITSAppUsesNonExemptEncryption` = NO, Gradle wrapper 9.8.2
   (AGP 9.1.1 needs ≥ 9.3.1).
+  Android pass (`Pixel_7a`, API 36; `tool/emu_tour.sh`): every tour, notifications + reboot, Auto Backup rules,
+  share sheet / picker / restore, back on the first-launch screens, label, icon, themed icon, splash, licenses in
+  the release build; app fixes: `AppLoading` (#43), the sheet scrim read as "Close", the Home profit caption read.
+  Release builds: AAB, APK, iOS (`--no-codesign`). Left for real phones: Android 8–14 (no emulator image boots
+  here), the 50k profile run, VoiceOver / TalkBack by hand. Everything else in 11.4–11.6 waits for the owner (§8).
 
 ### Phase 12 — Release 1.1
 Insights (best sellers, highest margin, dead stock 30 days, monthly chart) · PDF month report (embedded app font) ·
