@@ -1761,6 +1761,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That matches the stock — nothing to correct'**
   String get errorAdjustmentNoChange;
+
+  /// Settings row and screen title: backup and restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get sectionBackup;
+
+  /// Backup screen intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records are kept only on this phone. Save a backup file to Telegram, Google Drive or email: with it you can move to a new phone or bring everything back.'**
+  String get backupIntro;
+
+  /// Row label; the value is a date or "Never".
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get backupLastLabel;
+
+  /// Value of "Last backup" before the first backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get backupNever;
+
+  /// Button: builds the backup file and opens the share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup'**
+  String get backupSave;
+
+  /// Button: pick a backup file to restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a file'**
+  String get backupRestore;
+
+  /// Title of the share sheet / e-mail subject for the backup file.
+  ///
+  /// In en, this message translates to:
+  /// **'Sotuv daftari backup'**
+  String get backupShareTitle;
+
+  /// Snackbar after the backup file was shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// Export failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the backup. Try again.'**
+  String get backupSaveFailed;
+
+  /// Restore: the picked file is not a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a Sotuv daftari backup. Pick a file named “sotuv-daftari-backup-…”. Nothing was changed.'**
+  String get backupNotBackup;
+
+  /// Restore: the file comes from a newer app version.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of the app. Update the app and try again. Nothing was changed.'**
+  String get backupTooNew;
+
+  /// Restore: the backup file is broken or was edited.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup file is damaged and can\'t be restored. Nothing was changed.'**
+  String get backupDamaged;
+
+  /// Restore: the database refused; everything was rolled back.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore. Your data wasn\'t changed.'**
+  String get backupRestoreFailed;
+
+  /// Restore: the safety copy could not be written.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t keep a copy of the current data, so nothing was restored. Free up some space on the phone and try again.'**
+  String get backupSafetyCopyFailed;
+
+  /// Row on the Backup screen: opens the copy kept before the last restore; the value is when it was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from before the last restore'**
+  String get backupSafetyCopyRow;
+
+  /// The safety copy is missing or broken.
+  ///
+  /// In en, this message translates to:
+  /// **'That copy can\'t be read.'**
+  String get backupSafetyCopyUnreadable;
+
+  /// Restore preview sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreTitle;
+
+  /// Preview title for the copy kept before the last restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back the earlier data?'**
+  String get restorePutBackTitle;
+
+  /// Preview row: when the file was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get restoreSavedAt;
+
+  /// Preview row: number of records.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get restoreRecords;
+
+  /// Preview row: first and last record date.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get restoreDates;
+
+  /// Preview value: a date range.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String restoreDateRange(String from, String to);
+
+  /// Preview row: the backup currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get restoreCurrency;
+
+  /// Preview warning when the phone already has data.
+  ///
+  /// In en, this message translates to:
+  /// **'The products and records on this phone will be replaced by this backup. A copy of them stays on the phone, so they can be put back.'**
+  String get restoreReplaceWarning;
+
+  /// Destructive button of the restore preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreAction;
+
+  /// Snackbar after a restore (with Undo when a safety copy exists).
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get restoredMessage;
+
+  /// Snackbar after the safety copy was restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier data put back'**
+  String get restoredPutBackMessage;
+
+  /// Home banner 30 days after the first record when no backup was ever made.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet: your records are only on this phone'**
+  String get backupNudgeNever;
+
+  /// Home banner when the last backup is 30+ days old and records changed since.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {days} days ago'**
+  String backupNudgeDays(int days);
+
+  /// More row and screen title: month CSV export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Excel'**
+  String get sectionExport;
+
+  /// Export screen intro.
+  ///
+  /// In en, this message translates to:
+  /// **'A month\'s records as a table (CSV) for Excel or Google Sheets.'**
+  String get exportIntro;
+
+  /// Export row value: records in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String exportRecordCount(int count);
+
+  /// Export screen without records.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to export yet'**
+  String get exportEmptyTitle;
+
+  /// Export screen without records.
+  ///
+  /// In en, this message translates to:
+  /// **'Months with records show up here.'**
+  String get exportEmptyBody;
+
+  /// CSV export failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the file. Try again.'**
+  String get exportFailed;
+
+  /// Share sheet title of a month CSV.
+  ///
+  /// In en, this message translates to:
+  /// **'Sotuv daftari — {month}'**
+  String exportShareTitle(String month);
+
+  /// First line of the month CSV; currency is the symbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Sotuv daftari — {month} ({currency})'**
+  String csvTitle(String month, String currency);
+
+  /// CSV summary line.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of goods sold'**
+  String get csvCostOfSold;
+
+  /// CSV summary line: value change from stock corrections.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock corrections'**
+  String get csvStockCorrections;
+
+  /// CSV column.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get csvType;
+
+  /// CSV column: product code (SKU).
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get csvCode;
+
+  /// CSV column: price per piece.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get csvPrice;
+
+  /// CSV column: cost of the goods sold.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get csvCost;
+
+  /// CSV column.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer / supplier'**
+  String get csvCustomerOrSupplier;
+
+  /// CSV column: paid or on credit.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get csvPayment;
+
+  /// CSV value of the payment column.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get csvPaid;
 }
 
 class _AppLocalizationsDelegate

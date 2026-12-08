@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sotuv_daftari/app/app.dart';
 import 'package:sotuv_daftari/app/di.dart';
+import 'package:sotuv_daftari/core/background.dart';
 
 import '../data/db_test_utils.dart';
+import 'fake_device_files.dart';
 import 'fake_reminder_scheduler.dart';
 
 /// Today in app tests: 2026-12-07 10:00 (December open; November closed).
@@ -13,8 +15,9 @@ final DateTime appTestNow = DateTime(2026, 12, 7, 10);
 
 /// Registers dependencies over a fresh in-memory database, runs [seed]
 /// (writes through the registered repositories) and pumps the real app with
-/// a clock that ticks 1 ms per read. Notifications go to [reminders] (a
-/// fresh fake by default). Everything is torn down after the test.
+/// a clock that ticks 1 ms per read. Notifications go to [reminders] and
+/// shared / picked files to [files] (fresh fakes by default); backups are
+/// encoded inline. Everything is torn down after the test.
 ///
 /// The database lives in the test's fake-async zone, so every database call
 /// must be driven by pumps ([drive]); `runAsync` would deadlock on it.
@@ -24,6 +27,7 @@ Future<TestClock> pumpTestApp(
   DateTime? now,
   Future<void> Function()? seed,
   FakeReminderScheduler? reminders,
+  FakeDeviceFiles? files,
 }) async {
   tester.platformDispatcher.localesTestValue = deviceLocales;
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -32,6 +36,8 @@ Future<TestClock> pumpTestApp(
     database: memoryDatabase(),
     clock: clock,
     reminders: reminders ?? FakeReminderScheduler(),
+    files: files ?? FakeDeviceFiles(),
+    work: const InlineWork(),
   );
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());

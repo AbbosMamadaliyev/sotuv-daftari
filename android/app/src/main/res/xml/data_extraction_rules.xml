@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cloud backup and device-to-device transfer on Android 12+ (spec §10):
+     the same rules as backup_rules.xml — only the database. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="sotuv_daftari.sqlite" />
+        <include domain="file" path="sotuv_daftari.sqlite-journal" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="sotuv_daftari.sqlite" />
+        <include domain="file" path="sotuv_daftari.sqlite-journal" />
+    </device-transfer>
+</data-extraction-rules>

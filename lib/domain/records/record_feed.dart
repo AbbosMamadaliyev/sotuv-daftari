@@ -265,14 +265,18 @@ final class RecordFeed {
   }
 }
 
-/// Date, then entry time, then id — all descending.
+/// Date, then entry time, then kind, then id — all descending. Records with
+/// the same entry time were written together (a sale and the payment taken
+/// with it): the kind puts the payment after its sale, so it shows above the
+/// sale here and below it oldest first (CSV). Ids only order records of one
+/// kind (they come from different tables).
 int compareNewestFirst(RecordEntry a, RecordEntry b) {
   var c = b.date.compareTo(a.date);
   if (c != 0) return c;
   c = b.createdAt.compareTo(a.createdAt);
   if (c != 0) return c;
-  c = b.id.compareTo(a.id);
-  return c != 0 ? c : a.kind.index.compareTo(b.kind.index);
+  c = b.kind.index.compareTo(a.kind.index);
+  return c != 0 ? c : b.id.compareTo(a.id);
 }
 
 /// What History shows (spec §5.4: type, product, period, search). Periods

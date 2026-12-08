@@ -65,6 +65,7 @@ abstract final class AppIcons {
   // Settings and data.
   static const IconData settings = IconData(0xe270, fontFamily: _regular);
   static const IconData backup = IconData(0xe1ae, fontFamily: _regular);
+  static const IconData restore = IconData(0xe1ac, fontFamily: _regular);
   static const IconData share = IconData(0xeaf0, fontFamily: _regular);
   static const IconData csv = IconData(0xeb1c, fontFamily: _regular);
   static const IconData reminders = IconData(0xe0ce, fontFamily: _regular);

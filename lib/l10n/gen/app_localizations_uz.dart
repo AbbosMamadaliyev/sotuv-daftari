@@ -965,4 +965,162 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get errorAdjustmentNoChange =>
       'Bu qoldiq bilan bir xil — tuzatadigan narsa yoʻq';
+
+  @override
+  String get sectionBackup => 'Zaxira nusxa';
+
+  @override
+  String get backupIntro =>
+      'Yozuvlaringiz faqat shu telefonda saqlanadi. Zaxira nusxani Telegram, Google Drive yoki pochtaga saqlab qoʻying: u bilan yangi telefonga oʻtasiz yoki hammasini qaytarasiz.';
+
+  @override
+  String get backupLastLabel => 'Oxirgi zaxira nusxa';
+
+  @override
+  String get backupNever => 'Hech qachon';
+
+  @override
+  String get backupSave => 'Zaxira nusxa olish';
+
+  @override
+  String get backupRestore => 'Fayldan tiklash';
+
+  @override
+  String get backupShareTitle => 'Sotuv daftari zaxira nusxasi';
+
+  @override
+  String get backupSaved => 'Zaxira nusxa saqlandi';
+
+  @override
+  String get backupSaveFailed =>
+      'Zaxira nusxa olinmadi. Qaytadan urinib koʻring.';
+
+  @override
+  String get backupNotBackup =>
+      'Bu fayl Sotuv daftari zaxira nusxasi emas. «sotuv-daftari-backup-…» nomli faylni tanlang. Hech narsa oʻzgarmadi.';
+
+  @override
+  String get backupTooNew =>
+      'Bu zaxira nusxa ilovaning yangiroq versiyasida olingan. Ilovani yangilab, qaytadan urinib koʻring. Hech narsa oʻzgarmadi.';
+
+  @override
+  String get backupDamaged =>
+      'Bu zaxira fayl buzilgan, uni tiklab boʻlmaydi. Hech narsa oʻzgarmadi.';
+
+  @override
+  String get backupRestoreFailed =>
+      'Tiklab boʻlmadi. Maʼlumotlaringiz oʻzgarmadi.';
+
+  @override
+  String get backupSafetyCopyFailed =>
+      'Hozirgi maʼlumotlarning nusxasini saqlab boʻlmadi, shuning uchun hech narsa tiklanmadi. Telefonda joy boʻshatib, qaytadan urinib koʻring.';
+
+  @override
+  String get backupSafetyCopyRow => 'Oxirgi tiklashdan oldingi maʼlumotlar';
+
+  @override
+  String get backupSafetyCopyUnreadable => 'Bu nusxani oʻqib boʻlmadi.';
+
+  @override
+  String get restoreTitle => 'Shu zaxira nusxa tiklansinmi?';
+
+  @override
+  String get restorePutBackTitle => 'Oldingi maʼlumotlar qaytarilsinmi?';
+
+  @override
+  String get restoreSavedAt => 'Saqlangan';
+
+  @override
+  String get restoreRecords => 'Yozuvlar';
+
+  @override
+  String get restoreDates => 'Sanalar';
+
+  @override
+  String restoreDateRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get restoreCurrency => 'Valyuta';
+
+  @override
+  String get restoreReplaceWarning =>
+      'Bu telefondagi mahsulotlar va yozuvlar shu nusxa bilan almashtiriladi. Ularning nusxasi telefonda qoladi — keyin qaytarish mumkin.';
+
+  @override
+  String get restoreAction => 'Tiklash';
+
+  @override
+  String get restoredMessage => 'Zaxira nusxa tiklandi';
+
+  @override
+  String get restoredPutBackMessage => 'Oldingi maʼlumotlar qaytarildi';
+
+  @override
+  String get backupNudgeNever =>
+      'Hali zaxira nusxa yoʻq: yozuvlaringiz faqat shu telefonda';
+
+  @override
+  String backupNudgeDays(int days) {
+    return 'Oxirgi zaxira nusxa: $days kun oldin';
+  }
+
+  @override
+  String get sectionExport => 'Excelga eksport';
+
+  @override
+  String get exportIntro =>
+      'Bir oylik yozuvlar Excel yoki Google Sheets uchun jadval (CSV) koʻrinishida.';
+
+  @override
+  String exportRecordCount(int count) {
+    return '$count ta yozuv';
+  }
+
+  @override
+  String get exportEmptyTitle => 'Hali eksport qilinadigan narsa yoʻq';
+
+  @override
+  String get exportEmptyBody => 'Yozuvlari bor oylar shu yerda chiqadi.';
+
+  @override
+  String get exportFailed => 'Fayl tayyorlanmadi. Qaytadan urinib koʻring.';
+
+  @override
+  String exportShareTitle(String month) {
+    return 'Sotuv daftari — $month';
+  }
+
+  @override
+  String csvTitle(String month, String currency) {
+    return 'Sotuv daftari — $month ($currency)';
+  }
+
+  @override
+  String get csvCostOfSold => 'Sotilgan tovar tannarxi';
+
+  @override
+  String get csvStockCorrections => 'Qoldiq tuzatishlari';
+
+  @override
+  String get csvType => 'Turi';
+
+  @override
+  String get csvCode => 'Kod';
+
+  @override
+  String get csvPrice => 'Narxi';
+
+  @override
+  String get csvCost => 'Tannarx';
+
+  @override
+  String get csvCustomerOrSupplier => 'Mijoz / yetkazib beruvchi';
+
+  @override
+  String get csvPayment => 'Toʻlov';
+
+  @override
+  String get csvPaid => 'Toʻlangan';
 }

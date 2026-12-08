@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup on Android 8–11 (spec §10): only the database goes to the
+     user's Google backup. Left out: the "asked for notifications" marker
+     (per phone), the restore safety copy (size; the 25 MB quota), caches.
+     getApplicationSupportDirectory() is the "file" domain (filesDir). -->
+<full-backup-content>
+    <include domain="file" path="sotuv_daftari.sqlite" />
+    <!-- A hot journal must travel with the database it belongs to. -->
+    <include domain="file" path="sotuv_daftari.sqlite-journal" />
+</full-backup-content>

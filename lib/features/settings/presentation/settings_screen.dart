@@ -2,14 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sotuv_daftari/app/book/book_cubit.dart';
+import 'package:sotuv_daftari/app/format/app_format.dart';
 import 'package:sotuv_daftari/app/reminders/reminder_sync.dart';
+import 'package:sotuv_daftari/app/routes.dart';
+import 'package:sotuv_daftari/app/today/today_cubit.dart';
+import 'package:sotuv_daftari/core/date/calendar_date.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/repositories/settings_repository.dart';
 import 'package:sotuv_daftari/l10n/gen/app_localizations.dart';
 
-/// Settings (spec §5.10). Phase 8: debt reminders on/off; currency,
-/// language, backup, categories and "about" join in Phases 9–10.
+/// Settings (spec §5.10): backup (with the last backup's date), debt
+/// reminders on/off; currency, language, categories and "about" join in
+/// Phase 10.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -19,11 +25,24 @@ class SettingsScreen extends StatelessWidget {
     final data = context.watch<BookCubit>().state.data;
     final sync = context.read<ReminderSync>();
     final enabled = data?.settings.remindersEnabled ?? true;
+    final lastBackup = data?.settings.lastBackupAt;
+    final today = context.watch<TodayCubit>().state;
     return Scaffold(
       appBar: AppBar(),
       body: ListView(
         children: [
           ScreenHeader(l10n.sectionSettings),
+          AppListRow(
+            icon: AppIcons.backup,
+            label: l10n.sectionBackup,
+            value: lastBackup == null || data == null
+                ? l10n.backupNever
+                : AppFormat.of(context, data).date(
+                    CalendarDate.fromDateTime(lastBackup.toLocal()),
+                    today,
+                  ),
+            onTap: () => context.go(AppRoutes.moreBackup),
+          ),
           AppSwitchRow(
             icon: AppIcons.reminders,
             label: l10n.settingsReminders,

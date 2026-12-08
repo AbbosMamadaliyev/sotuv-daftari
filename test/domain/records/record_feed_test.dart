@@ -94,6 +94,36 @@ void main() {
       expect(feed.firstDate, d(2026, 12, 1));
     });
 
+    test('the payment taken with a sale (same entry time) is newer than the '
+        'sale, whatever the ids', () {
+      final fx = Fx();
+      final buy = fx.buy(1, 10, m(1000), d(2026, 12, 1));
+      final sale = fx.sell(1, 3, m(1500), d(2026, 12, 3), owed: true);
+      // Written in the sale's transaction: same instant; the payment's id
+      // (another table) happens to be lower.
+      final paidNow = DebtPayment(
+        id: 1,
+        saleId: sale.id,
+        amount: m(1000),
+        date: sale.date,
+        createdAt: sale.createdAt,
+      );
+      final feed = feedOf(
+        book(
+          products: products,
+          purchases: [buy],
+          sales: [sale],
+          payments: [paidNow],
+        ),
+      );
+      expect(sale.id, greaterThan(paidNow.id));
+      expect(feed.entries.map((e) => e.key), [
+        'payment:${paidNow.id}',
+        'sale:${sale.id}',
+        'purchase:${buy.id}',
+      ]);
+    });
+
     test('carries the numbers a row shows', () {
       final fx = Fx();
       final buy = fx.buy(1, 10, m(1000), d(2026, 12, 1));

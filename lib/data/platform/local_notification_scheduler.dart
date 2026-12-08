@@ -178,9 +178,13 @@ final class LocalNotificationScheduler implements ReminderScheduler {
     _pending = wanted;
   }
 
-  /// An empty file next to the database: the app has asked for permission.
+  /// An empty file in the app's cache directory: the app has asked for
+  /// permission on this phone. Caches are never part of a phone backup
+  /// (iCloud, Google), so a new phone restored from one starts unasked; if
+  /// the system clears the cache, the app just asks again — the phone then
+  /// answers without a prompt when the user already decided.
   Future<File> _askedMarker() async => File(
-    '${(await getApplicationSupportDirectory()).path}/notifications_asked',
+    '${(await getApplicationCacheDirectory()).path}/notifications_asked',
   );
 
   /// Sets `tz.local` to the phone's time zone and returns its name.

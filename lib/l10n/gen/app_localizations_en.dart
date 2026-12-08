@@ -967,4 +967,167 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorAdjustmentNoChange =>
       'That matches the stock — nothing to correct';
+
+  @override
+  String get sectionBackup => 'Backup';
+
+  @override
+  String get backupIntro =>
+      'Your records are kept only on this phone. Save a backup file to Telegram, Google Drive or email: with it you can move to a new phone or bring everything back.';
+
+  @override
+  String get backupLastLabel => 'Last backup';
+
+  @override
+  String get backupNever => 'Never';
+
+  @override
+  String get backupSave => 'Save a backup';
+
+  @override
+  String get backupRestore => 'Restore from a file';
+
+  @override
+  String get backupShareTitle => 'Sotuv daftari backup';
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String get backupSaveFailed => 'Couldn\'t make the backup. Try again.';
+
+  @override
+  String get backupNotBackup =>
+      'This file isn\'t a Sotuv daftari backup. Pick a file named “sotuv-daftari-backup-…”. Nothing was changed.';
+
+  @override
+  String get backupTooNew =>
+      'This backup was made by a newer version of the app. Update the app and try again. Nothing was changed.';
+
+  @override
+  String get backupDamaged =>
+      'This backup file is damaged and can\'t be restored. Nothing was changed.';
+
+  @override
+  String get backupRestoreFailed =>
+      'Couldn\'t restore. Your data wasn\'t changed.';
+
+  @override
+  String get backupSafetyCopyFailed =>
+      'Couldn\'t keep a copy of the current data, so nothing was restored. Free up some space on the phone and try again.';
+
+  @override
+  String get backupSafetyCopyRow => 'Data from before the last restore';
+
+  @override
+  String get backupSafetyCopyUnreadable => 'That copy can\'t be read.';
+
+  @override
+  String get restoreTitle => 'Restore this backup?';
+
+  @override
+  String get restorePutBackTitle => 'Put back the earlier data?';
+
+  @override
+  String get restoreSavedAt => 'Saved';
+
+  @override
+  String get restoreRecords => 'Records';
+
+  @override
+  String get restoreDates => 'Dates';
+
+  @override
+  String restoreDateRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get restoreCurrency => 'Currency';
+
+  @override
+  String get restoreReplaceWarning =>
+      'The products and records on this phone will be replaced by this backup. A copy of them stays on the phone, so they can be put back.';
+
+  @override
+  String get restoreAction => 'Restore';
+
+  @override
+  String get restoredMessage => 'Backup restored';
+
+  @override
+  String get restoredPutBackMessage => 'Earlier data put back';
+
+  @override
+  String get backupNudgeNever =>
+      'No backup yet: your records are only on this phone';
+
+  @override
+  String backupNudgeDays(int days) {
+    return 'Last backup: $days days ago';
+  }
+
+  @override
+  String get sectionExport => 'Export to Excel';
+
+  @override
+  String get exportIntro =>
+      'A month\'s records as a table (CSV) for Excel or Google Sheets.';
+
+  @override
+  String exportRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportEmptyTitle => 'Nothing to export yet';
+
+  @override
+  String get exportEmptyBody => 'Months with records show up here.';
+
+  @override
+  String get exportFailed => 'Couldn\'t make the file. Try again.';
+
+  @override
+  String exportShareTitle(String month) {
+    return 'Sotuv daftari — $month';
+  }
+
+  @override
+  String csvTitle(String month, String currency) {
+    return 'Sotuv daftari — $month ($currency)';
+  }
+
+  @override
+  String get csvCostOfSold => 'Cost of goods sold';
+
+  @override
+  String get csvStockCorrections => 'Stock corrections';
+
+  @override
+  String get csvType => 'Type';
+
+  @override
+  String get csvCode => 'Code';
+
+  @override
+  String get csvPrice => 'Price';
+
+  @override
+  String get csvCost => 'Cost';
+
+  @override
+  String get csvCustomerOrSupplier => 'Customer / supplier';
+
+  @override
+  String get csvPayment => 'Payment';
+
+  @override
+  String get csvPaid => 'Paid';
 }

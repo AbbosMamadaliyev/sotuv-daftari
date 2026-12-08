@@ -43,6 +43,8 @@ abstract final class AppRoutes {
   static const String moreExpenses = '$more/expenses';
   static const String moreExpenseCategories = '$moreExpenses/categories';
   static const String moreSettings = '$more/settings';
+  static const String moreBackup = '$moreSettings/backup';
+  static const String moreExport = '$more/export';
 
   /// Query parameters of a History route.
   static const String monthParam = 'month';

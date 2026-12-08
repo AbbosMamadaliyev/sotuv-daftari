@@ -69,6 +69,14 @@ final class AppFormat {
     return DateFormat(pattern, l10n.localeName).format(date.toLocalDateTime());
   }
 
+  /// "Today, 14:05", "5 December, 14:05" or "5 December 2025, 14:05" — an
+  /// instant in the phone's time zone.
+  String dateTime(DateTime instant, CalendarDate today) {
+    final local = instant.toLocal();
+    final time = DateFormat.Hm(l10n.localeName).format(local);
+    return '${date(CalendarDate.fromDateTime(local), today)}, $time';
+  }
+
   /// "Owed since 3 December" / "Owed since today".
   String owedSince(CalendarDate since, CalendarDate today) => since == today
       ? l10n.owedSinceToday

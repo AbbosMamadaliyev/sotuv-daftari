@@ -5,12 +5,11 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 9 — Backup / restore, CSV** (`PLAN.md` §7): export the book as JSON (§5) through the share sheet and remember
-`lastBackupAt`; restore with `file_picker` → format + version check → preview (counts, date range) → confirm → safety
-copy of the current database → one transactional replace → reschedule reminders (never partial); the 30-day
-stale-backup nudge on Home and "Last backup" in Settings; platform auto-backup (Android rules with the
-`notifications_asked` marker left out, iOS Application Support); CSV export of a month (§4.7.10); round-trip,
-newer-version and corrupted-file tests.
+**Phase 10 — Onboarding, Settings, empty states** (`PLAN.md` §7): onboarding ≤ 3 screens (language → currency →
+optional first product with the "Opening stock" hint; one-way door via the `go_router` redirect), with "Restore from
+a backup" on the first screen for a new phone (the Phase 9 flow; a restored book skips the rest); Settings: currency
+(symbol only, no conversion — warning), language, expense categories, about (`package_info_plus`), privacy policy
+text (backup and reminders are already there); empty-state and long-text audit on every screen (uz/ru).
 
 ## Status
 
@@ -25,10 +24,82 @@ newer-version and corrupted-file tests.
 | 6 | Home + History + edit/undo | ✅ done 2026-12-07 |
 | 7 | Archive + month lock | ✅ done 2026-12-07 |
 | 8 | Expenses, Owed + reminders, Returns, Adjustments | ✅ done 2026-12-08 |
-| 9 | Backup/restore, CSV | ⏭ next |
-| 10 | Onboarding, Settings, empty states | ⏳ |
+| 9 | Backup/restore, CSV | ✅ done 2026-12-08 |
+| 10 | Onboarding, Settings, empty states | ⏭ next |
 | 11 | QA, accessibility, store assets, release 1.0 | ⏳ |
 | 12 | Release 1.1 (Insights, PDF, PIN, chart, photos) | ⏳ |
+
+---
+
+## Phase 9 — Backup / restore, CSV (2026-12-08)
+
+**Done**
+- Backup file (`data/backup/backup_format.dart`): one JSON file with every table (ids kept) and the settings;
+  `kind` backup / safety copy, `schemaVersion` 1, `appVersion`, `exportedAt`, money scale, currency. Decoding checks
+  the whole file first: not a backup (other file, > 64 MB, not UTF-8), newer version, damaged (cut short, broken
+  links, impossible values, duplicate names) → nothing changes.
+- Restore (`data/backup/backup_store.dart`, `app/backup/backup_controller.dart`): preview → safety copy of a
+  non-empty book (`restore_safety_copy.json` in Application Support, tmp → rename; no copy → no restore) → one
+  transaction replaces everything (children first, batch insert with ids, settings) → the app starts over on Home
+  (new router, drafts and the quick-add draft dropped) with "Backup restored" + Undo; the copy stays on the Backup
+  screen ("Data from before the last restore") and opens the same preview. Reminders re-plan from the new book.
+- Save through the share sheet (`share_plus`; "Last backup" moves on only when the sheet reports it was sent);
+  pick with `file_picker`; encoding/decoding off the main thread (`IsolateWork`).
+- Home nudge (pure `backupNudge`): never backed up → 30 days after the first entry; backed up → 30+ calendar days
+  and something changed since; the banner's button saves a backup. Settings' first row "Backup" with the last date.
+- "Export to Excel" (More): months with records, newest first, with counts → `sotuv-daftari-YYYY-MM.csv` through the
+  share sheet: BOM, `;`, CRLF, decimal comma, a summary block (sales, cost of goods sold, corrections, profit,
+  expenses, net profit, bought, stock left), then one row per record oldest first (signed so the profit column adds
+  up), exact tiyins, formula guard, labels in the app language.
+- Android Auto Backup / device transfer: only the database and its journal (`res/xml/backup_rules.xml`,
+  `data_extraction_rules.xml`); the reminder "asked" marker moved to the cache folder (never in a phone backup).
+- Records written together (a sale and its paid-now payment) now sort by kind — the payment after its sale
+  (History: above it; CSV: below it). Was: arbitrary (ids from different tables).
+- Decision #39 (spec §4.7.18, §13, changelog; §4.7.17 marker text); `PLAN.md` §1/§3/Phase 9/§9/§10. 46 ARB keys
+  (uz / ru / en). `AppIcons.restore`, `AppFormat.dateTime`, `showAppSheet(dismissible:)`.
+- Found on the simulator and fixed: (1) the message after an Undo of a restore offered another Undo — now a plain
+  message (the replaced book stays reachable from Backup); (2) "Restore from a file" had the upload (backup) icon —
+  now cloud-down; (3) in the CSV a sale's paid-now payment came before the sale (see above).
+- Simulator tools: `tool/sim_tap.sh X Y [shot]` taps system UI at device points (`sim_tap_alert.sh` now uses it);
+  `sim_tour.sh` handles `TAP_AT:x,y[,shot]` and refuses a target that doesn't compile (`flutter drive` would run the
+  previously installed test instead — it happened twice during this phase).
+
+**Verified**
+- Quality gate: format clean, analyze 0 issues, **487 tests green** (+1 perf skipped), l10n generated, no Drift
+  change, no `double` in `lib/domain` / `lib/core`. Coverage: `lib/domain` 98.3 %, `lib/core` 97.4 %,
+  `lib/data/backup` 100 %, `lib/data/repositories` 100 %, `lib/app/backup` 90.8 %, `lib/features/backup` 95.2 %,
+  `lib/features/export` 100 %, `lib/features` 89.7 %, `lib/design_system` 91.3 %.
+- Tests (new, 45): backup format (14: round trip of every field, header, preview numbers, BOM, language fallback,
+  not a backup / too large / newer version, 39 damaged cases), store (5: export → restore on another phone gives
+  the same book, numbers, debts and settings; ids kept and new ids after; safety copy keeps the phone's "last
+  backup"; empty book; a failing restore changes nothing), month CSV (5, hand-computed moving-average numbers,
+  quoting, formula guard, profit column = month profit), nudge (5), backup flows through the real app (11: save /
+  dismissed share, restore + Undo, put back later, empty phone, Cancel, four bad files, no safety copy → no restore,
+  quick-add draft dropped, nudge after 30 days / not before / "32 дня" in ru), export flows (4: CSV numbers equal
+  Home's tiles, ru labels, share failure, empty book), a tie case in the record feed.
+- **Simulator (iPhone 17 Pro Max, debug, fresh install, real share sheet / Files / picker):**
+  `integration_test/backup_tour_test.dart`, 32 screenshots + recording. Home nudge (uz light, uz dark, ru light 1.3×,
+  ru dark 1.3×) → its button → share sheet dismissed → `lastBackupAt=null`, nudge stays; More (Export row),
+  Settings ("Hech qachon"), Backup; "Zaxira nusxa olish" → share sheet → **Save to Files → Save** → "Zaxira nusxa
+  saqlandi", "Bugun" (1 773-byte file); a sale added after the backup; "Fayldan tiklash" → **the real picker → the
+  saved file** → preview (Bugun + time, 2 products, 6 records, 29 oktabr – 3 dekabr, soʻm (UZS), warning) →
+  Tiklash → Home, sales 3 → 2, "Zaxira nusxa tiklandi · Bekor qilish" → Undo → sales back to 3, "Oldingi
+  maʼlumotlar qaytarildi" with no Undo; Backup shows the copy row → put-back preview; picker opened again and closed
+  with ✕ → nothing; Export (Dekabr 5 ta / Oktabr 2 ta) → share sheet → Copy; the CSV on the phone checked line by
+  line (BOM, summary, rows, quoted note, tiyins). Variants: Backup screen, preview sheet and Export in uz dark,
+  ru light 1.3×, ru dark 1.3× — no clipping; at 1.3× the preview's buttons stack (Восстановить over Отмена), the
+  copy row wraps to three lines. Recording frame by frame around Restore and Undo: the sheet → Home is a cut in one
+  frame (the session restarts), no white/dark flash, the snackbar slides in after.
+
+**Not verified / waiting**
+- Android (11.1): the backup rules (`adb shell bmgr backupnow` → uninstall → reinstall → the database comes back,
+  the marker and the safety copy don't), the share sheet / picker on Android, restore on a real device.
+- A real "move to a new phone" with Telegram / Google Drive (the simulator used Files); a big book (50k records)
+  through backup, restore and CSV (11.3 benchmark).
+- Opening the CSV in Excel / Google Sheets (layout follows the Excel uz/ru rules; checked as text only).
+- App Store review of `file_picker` (photo-library purpose strings) — 11.5.
+- Owner (non-blocking, 11.6): Uzbek wording — "Zaxira nusxa", "Zaxira nusxa olish", "Fayldan tiklash", "Oxirgi
+  tiklashdan oldingi maʼlumotlar", "Hali zaxira nusxa yoʻq: yozuvlaringiz faqat shu telefonda", "Excelga eksport".
 
 ---
 

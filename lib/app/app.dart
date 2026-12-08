@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sotuv_daftari/app/backup/backup_controller.dart';
 import 'package:sotuv_daftari/app/book/book_cubit.dart';
 import 'package:sotuv_daftari/app/dev/dev_appearance.dart';
 import 'package:sotuv_daftari/app/di.dart';
@@ -13,7 +14,9 @@ import 'package:sotuv_daftari/app/router.dart';
 import 'package:sotuv_daftari/app/routes.dart';
 import 'package:sotuv_daftari/app/today/today_cubit.dart';
 import 'package:sotuv_daftari/core/clock.dart';
-import 'package:sotuv_daftari/design_system/theme/app_theme.dart';
+import 'package:sotuv_daftari/data/backup/backup_format.dart';
+import 'package:sotuv_daftari/data/platform/device_files.dart';
+import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/repositories/expense_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/product_repository.dart';
 import 'package:sotuv_daftari/domain/repositories/record_repositories.dart';
@@ -35,7 +38,17 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  late final GoRouter _router = createRouter();
+  /// Replaced after a restore: every screen starts over on Home.
+  late GoRouter _router = createRouter();
+
+  /// Bumped after a restore; the key rebuilds everything under the app's
+  /// providers (screens, sheets, snackbars, form state).
+  int _session = 0;
+
+  /// An Undo of a restore is running: its own message offers no Undo (the
+  /// book it replaced stays reachable from Backup).
+  bool _undoingRestore = false;
+  final GlobalKey<ScaffoldMessengerState> _messenger = GlobalKey();
   late final BookCubit _book = BookCubit(books: getIt(), settings: getIt());
 
   /// Today's date for screens; catches up when the app comes back.
@@ -70,6 +83,16 @@ class _AppState extends State<App> {
     clock: widget.clock,
   );
 
+  /// Backup and restore (Settings → Backup, Home's nudge).
+  late final BackupController _backup = BackupController(
+    store: getIt(),
+    settings: getIt(),
+    files: getIt(),
+    clock: widget.clock,
+    work: getIt(),
+    onRestored: _restored,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -87,10 +110,70 @@ class _AppState extends State<App> {
     unawaited(_reminders.resume());
   }
 
+  /// The book was replaced: drafts and screens hold ids of records that are
+  /// gone (or now mean other records), so they all start over on Home.
+  void _restored(RestoredBackup restored) {
+    final offerUndo = restored.hasSafetyCopy && !_undoingRestore;
+    _drafts.clear();
+    _quickAdd.discardDraft();
+    final old = _router;
+    setState(() {
+      _router = createRouter();
+      _session++;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      old.dispose();
+      final messenger = _messenger.currentState;
+      final context = _messenger.currentContext;
+      if (messenger == null || context == null) return;
+      final l10n = AppLocalizations.of(context);
+      final message = restored.backup.kind == BackupKind.safetyCopy
+          ? l10n.restoredPutBackMessage
+          : l10n.restoredMessage;
+      if (!offerUndo) {
+        showMessageSnackBarOn(messenger, message);
+        return;
+      }
+      showUndoSnackBarOn(
+        messenger,
+        message: message,
+        undoLabel: l10n.actionUndo,
+        onUndo: () => unawaited(_undoRestore(l10n)),
+      );
+    });
+  }
+
+  /// Puts back the data the last restore replaced (the safety copy).
+  Future<void> _undoRestore(AppLocalizations l10n) async {
+    final copy = await _backup.readSafetyCopy();
+    final RestoreResult result;
+    if (copy == null) {
+      result = RestoreResult.failed;
+    } else {
+      _undoingRestore = true;
+      try {
+        result = await _backup.restore(copy);
+      } finally {
+        _undoingRestore = false;
+      }
+    }
+    final messenger = _messenger.currentState;
+    if (result == RestoreResult.restored || messenger == null) return;
+    showMessageSnackBarOn(
+      messenger,
+      copy == null
+          ? l10n.backupSafetyCopyUnreadable
+          : result == RestoreResult.safetyCopyFailed
+          ? l10n.backupSafetyCopyFailed
+          : l10n.backupRestoreFailed,
+    );
+  }
+
   @override
   void dispose() {
     _lifecycle.dispose();
     _reminders.dispose();
+    _backup.dispose();
     _router.dispose();
     _quickAdd.close();
     _book.close();
@@ -114,6 +197,8 @@ class _AppState extends State<App> {
         RepositoryProvider<RecordActions>.value(value: _recordActions),
         RepositoryProvider<FormDrafts>.value(value: _drafts),
         RepositoryProvider<ReminderSync>.value(value: _reminders),
+        RepositoryProvider<BackupController>.value(value: _backup),
+        RepositoryProvider<DeviceFiles>.value(value: getIt()),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -124,6 +209,8 @@ class _AppState extends State<App> {
         child: ValueListenableBuilder<DevAppearance>(
           valueListenable: devAppearance,
           builder: (context, dev, _) => MaterialApp.router(
+            key: ValueKey(_session),
+            scaffoldMessengerKey: _messenger,
             onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),

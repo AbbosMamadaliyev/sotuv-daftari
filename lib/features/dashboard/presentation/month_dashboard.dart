@@ -8,9 +8,11 @@ import 'package:sotuv_daftari/core/date/year_month.dart';
 import 'package:sotuv_daftari/core/money/money.dart';
 import 'package:sotuv_daftari/design_system/design_system.dart';
 import 'package:sotuv_daftari/domain/records/record_feed.dart';
+import 'package:sotuv_daftari/domain/reports/backup_nudge.dart';
 import 'package:sotuv_daftari/domain/reports/debts.dart';
 import 'package:sotuv_daftari/domain/reports/month_summary.dart';
 import 'package:sotuv_daftari/domain/rules/month_lock.dart';
+import 'package:sotuv_daftari/features/backup/presentation/backup_actions.dart';
 import 'package:sotuv_daftari/features/dashboard/presentation/month_lock_actions.dart';
 import 'package:sotuv_daftari/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:sotuv_daftari/features/records/presentation/record_list.dart';
@@ -69,6 +71,13 @@ class MonthDashboard extends StatelessWidget {
     final records = data.records;
     final todayOnly = home && isCurrent;
     final entries = todayOnly ? records.on(today) : records.inMonth(month);
+    final nudge = home
+        ? backupNudge(
+            activity: data.activity,
+            lastBackupAt: data.settings.lastBackupAt,
+            today: today,
+          )
+        : null;
 
     return CustomScrollView(
       slivers: [
@@ -90,7 +99,19 @@ class MonthDashboard extends StatelessWidget {
             onClose: () => closeReopenedMonth(context),
           ),
         ),
-        // Phase 9 adds the stale-backup nudge here (Home).
+        // No backup for 30 days (spec §10): one tap saves one.
+        if (nudge != null)
+          _banner(
+            AppBanner(
+              icon: AppIcons.backup,
+              message: switch (nudge.daysSinceBackup) {
+                null => l10n.backupNudgeNever,
+                final days => l10n.backupNudgeDays(days),
+              },
+              actionLabel: l10n.backupSave,
+              onTap: () => saveBackup(context),
+            ),
+          ),
         if (needsReview > 0)
           _banner(
             AppBanner(

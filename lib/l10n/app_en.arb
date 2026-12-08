@@ -1338,5 +1338,220 @@
   "errorAdjustmentNoChange": "That matches the stock — nothing to correct",
   "@errorAdjustmentNoChange": {
     "description": "Adjustment form error."
+  },
+  "sectionBackup": "Backup",
+  "@sectionBackup": {
+    "description": "Settings row and screen title: backup and restore."
+  },
+  "backupIntro": "Your records are kept only on this phone. Save a backup file to Telegram, Google Drive or email: with it you can move to a new phone or bring everything back.",
+  "@backupIntro": {
+    "description": "Backup screen intro."
+  },
+  "backupLastLabel": "Last backup",
+  "@backupLastLabel": {
+    "description": "Row label; the value is a date or \"Never\"."
+  },
+  "backupNever": "Never",
+  "@backupNever": {
+    "description": "Value of \"Last backup\" before the first backup."
+  },
+  "backupSave": "Save a backup",
+  "@backupSave": {
+    "description": "Button: builds the backup file and opens the share sheet."
+  },
+  "backupRestore": "Restore from a file",
+  "@backupRestore": {
+    "description": "Button: pick a backup file to restore."
+  },
+  "backupShareTitle": "Sotuv daftari backup",
+  "@backupShareTitle": {
+    "description": "Title of the share sheet / e-mail subject for the backup file."
+  },
+  "backupSaved": "Backup saved",
+  "@backupSaved": {
+    "description": "Snackbar after the backup file was shared."
+  },
+  "backupSaveFailed": "Couldn't make the backup. Try again.",
+  "@backupSaveFailed": {
+    "description": "Export failed."
+  },
+  "backupNotBackup": "This file isn't a Sotuv daftari backup. Pick a file named “sotuv-daftari-backup-…”. Nothing was changed.",
+  "@backupNotBackup": {
+    "description": "Restore: the picked file is not a backup."
+  },
+  "backupTooNew": "This backup was made by a newer version of the app. Update the app and try again. Nothing was changed.",
+  "@backupTooNew": {
+    "description": "Restore: the file comes from a newer app version."
+  },
+  "backupDamaged": "This backup file is damaged and can't be restored. Nothing was changed.",
+  "@backupDamaged": {
+    "description": "Restore: the backup file is broken or was edited."
+  },
+  "backupRestoreFailed": "Couldn't restore. Your data wasn't changed.",
+  "@backupRestoreFailed": {
+    "description": "Restore: the database refused; everything was rolled back."
+  },
+  "backupSafetyCopyFailed": "Couldn't keep a copy of the current data, so nothing was restored. Free up some space on the phone and try again.",
+  "@backupSafetyCopyFailed": {
+    "description": "Restore: the safety copy could not be written."
+  },
+  "backupSafetyCopyRow": "Data from before the last restore",
+  "@backupSafetyCopyRow": {
+    "description": "Row on the Backup screen: opens the copy kept before the last restore; the value is when it was made."
+  },
+  "backupSafetyCopyUnreadable": "That copy can't be read.",
+  "@backupSafetyCopyUnreadable": {
+    "description": "The safety copy is missing or broken."
+  },
+  "restoreTitle": "Restore this backup?",
+  "@restoreTitle": {
+    "description": "Restore preview sheet title."
+  },
+  "restorePutBackTitle": "Put back the earlier data?",
+  "@restorePutBackTitle": {
+    "description": "Preview title for the copy kept before the last restore."
+  },
+  "restoreSavedAt": "Saved",
+  "@restoreSavedAt": {
+    "description": "Preview row: when the file was made."
+  },
+  "restoreRecords": "Records",
+  "@restoreRecords": {
+    "description": "Preview row: number of records."
+  },
+  "restoreDates": "Dates",
+  "@restoreDates": {
+    "description": "Preview row: first and last record date."
+  },
+  "restoreDateRange": "{from} – {to}",
+  "@restoreDateRange": {
+    "description": "Preview value: a date range.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreCurrency": "Currency",
+  "@restoreCurrency": {
+    "description": "Preview row: the backup currency."
+  },
+  "restoreReplaceWarning": "The products and records on this phone will be replaced by this backup. A copy of them stays on the phone, so they can be put back.",
+  "@restoreReplaceWarning": {
+    "description": "Preview warning when the phone already has data."
+  },
+  "restoreAction": "Restore",
+  "@restoreAction": {
+    "description": "Destructive button of the restore preview."
+  },
+  "restoredMessage": "Backup restored",
+  "@restoredMessage": {
+    "description": "Snackbar after a restore (with Undo when a safety copy exists)."
+  },
+  "restoredPutBackMessage": "Earlier data put back",
+  "@restoredPutBackMessage": {
+    "description": "Snackbar after the safety copy was restored."
+  },
+  "backupNudgeNever": "No backup yet: your records are only on this phone",
+  "@backupNudgeNever": {
+    "description": "Home banner 30 days after the first record when no backup was ever made."
+  },
+  "backupNudgeDays": "Last backup: {days} days ago",
+  "@backupNudgeDays": {
+    "description": "Home banner when the last backup is 30+ days old and records changed since.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionExport": "Export to Excel",
+  "@sectionExport": {
+    "description": "More row and screen title: month CSV export."
+  },
+  "exportIntro": "A month's records as a table (CSV) for Excel or Google Sheets.",
+  "@exportIntro": {
+    "description": "Export screen intro."
+  },
+  "exportRecordCount": "{count, plural, =1{1 record} other{{count} records}}",
+  "@exportRecordCount": {
+    "description": "Export row value: records in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportEmptyTitle": "Nothing to export yet",
+  "@exportEmptyTitle": {
+    "description": "Export screen without records."
+  },
+  "exportEmptyBody": "Months with records show up here.",
+  "@exportEmptyBody": {
+    "description": "Export screen without records."
+  },
+  "exportFailed": "Couldn't make the file. Try again.",
+  "@exportFailed": {
+    "description": "CSV export failed."
+  },
+  "exportShareTitle": "Sotuv daftari — {month}",
+  "@exportShareTitle": {
+    "description": "Share sheet title of a month CSV.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "csvTitle": "Sotuv daftari — {month} ({currency})",
+  "@csvTitle": {
+    "description": "First line of the month CSV; currency is the symbol.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "csvCostOfSold": "Cost of goods sold",
+  "@csvCostOfSold": {
+    "description": "CSV summary line."
+  },
+  "csvStockCorrections": "Stock corrections",
+  "@csvStockCorrections": {
+    "description": "CSV summary line: value change from stock corrections."
+  },
+  "csvType": "Type",
+  "@csvType": {
+    "description": "CSV column."
+  },
+  "csvCode": "Code",
+  "@csvCode": {
+    "description": "CSV column: product code (SKU)."
+  },
+  "csvPrice": "Price",
+  "@csvPrice": {
+    "description": "CSV column: price per piece."
+  },
+  "csvCost": "Cost",
+  "@csvCost": {
+    "description": "CSV column: cost of the goods sold."
+  },
+  "csvCustomerOrSupplier": "Customer / supplier",
+  "@csvCustomerOrSupplier": {
+    "description": "CSV column."
+  },
+  "csvPayment": "Payment",
+  "@csvPayment": {
+    "description": "CSV column: paid or on credit."
+  },
+  "csvPaid": "Paid",
+  "@csvPaid": {
+    "description": "CSV value of the payment column."
   }
 }

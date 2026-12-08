@@ -190,7 +190,8 @@ everywhere in history.
 9. **Reminders.** For a due date: 09:00 local time on the due date and 09:00 the day before; times already past are
    skipped; reminders are cancelled when the sale is fully paid or deleted, and rescheduled on edit, restore, and
    time-zone change.
-10. **CSV export** (for Excel in uz/ru locales): UTF-8 with BOM, `;` delimiter, decimal comma, no thousands separators.
+10. **CSV export** (for Excel in uz/ru locales): UTF-8 with BOM, `;` delimiter, decimal comma, no thousands separators
+    (the file's layout: §4.7.18).
 11. **Currencies at onboarding:** UZS (default), USD, EUR, RUB, KZT, KGS, TJS, TRY.
 12. **Clarifications (✅ decided 2026-12-07 while building the domain core, #32):**
     - Any inflow while stock ≤ 0 — purchase, return or positive adjustment — sets the average cost to that inflow's unit
@@ -365,11 +366,63 @@ everywhere in history.
       around 9:00" — Android may deliver a little late); no extra pre-prompt screen (it would slow the entry form).
       Refused → the line says notifications are off on the phone, Settings shows a banner with "Open settings";
       nothing else changes. "Refused" means asked before and not allowed: the phones report "never asked" the same
-      way as "refused", so the app remembers on the phone (a marker file next to the database, not in the book — a
-      restored backup on another phone starts unasked) that it asked; never asked → no "off" line or banner, and
+      way as "refused", so the app remembers on the phone (a marker file in the app's cache folder, not in the book
+      and never in a phone backup — a restored backup on another phone starts unasked; if the system clears the
+      cache, the app may ask once more) that it asked; never asked → no "off" line or banner, and
       none while the system prompt is up. When the permission changes (allowed at the prompt or later in the
       phone's settings) every reminder is scheduled again — iOS drops the ones scheduled before. **Settings → Debt
       reminders** off cancels every pending reminder; on asks for permission if the phone doesn't allow them yet.
+
+18. **Backup, restore, the nudge and the CSV export (✅ decided 2026-12-08 while building them, #39):**
+    - **The backup file** is one UTF-8 JSON file, `sotuv-daftari-backup-YYYY-MM-DD.json`: `format`
+      (`sotuv_daftari_backup`), `kind` (backup / safety copy), `schemaVersion` (1), `appVersion`, `exportedAt` (UTC),
+      `moneyScale` (2), `currency`, the settings (currency and symbol, language, last backup, reopened month,
+      reminders on/off) and every table with its ids. Dates are `yyyymmdd`, instants UTC milliseconds, money integer
+      minor units; empty values are left out; derived values (name keys, stock, costs, profit) are not stored — they
+      are rebuilt from the records.
+    - **Save:** More → Settings → **Backup** → "Save a backup" (or the button on Home's nudge) → the system share
+      sheet (Telegram, Google Drive, Files, mail…). "Last backup" moves on only when the share sheet reports the file
+      was sent somewhere; a dismissed sheet changes nothing. The file is built off the main thread.
+    - **Restore:** "Restore from a file" → the system file picker → the whole file is checked before anything
+      changes. Not a backup (another kind of file, over 64 MB, not UTF-8 text), made by a newer app version, or
+      damaged (cut short, broken links between records, impossible values, duplicate names) → a plain message ending
+      "Nothing was changed". A good file opens a preview that can't be swiped away: saved when, products, records,
+      date range, currency, and — when the phone has data — a warning that this phone's products and records will be
+      replaced and kept. **Restore** (destructive) / Cancel; nothing can be touched while it runs.
+    - **Safety copy:** before a non-empty book is replaced, it is written with the settings as a backup file of kind
+      "safety copy" into the app's private folder (one copy, the latest replaces the earlier; written to a temporary
+      file first, then renamed). If it can't be written, nothing is restored ("free some space and try again"). The
+      book is then replaced in **one transaction** — all or nothing, original ids kept, name keys rebuilt — so a
+      failure leaves the phone's data as it was.
+    - **After a restore** the whole app starts over on Home (open screens, forms, drafts and the quick-add draft are
+      dropped — their ids may mean other records now): "Backup restored" with **Undo**, which puts the safety copy
+      back (offered only when this restore made one; the Undo's own "Earlier data put back" has no Undo). The copy
+      stays on the Backup screen as "Data from before the last restore" (date, time) → the same preview → restore.
+      Reminders are re-planned from the new book; a restored phone counts as set up (no onboarding).
+    - **Settings from a file:** currency and symbol, language, reopened month and reminders on/off come from the
+      file; "Last backup" becomes the file's time (the file is a backup). Putting a safety copy back restores the
+      phone's own "Last backup".
+    - **Nudge on Home:** an empty book → none; never backed up → from 30 days after the first entry ("No backup yet:
+      your records are only on this phone"); backed up → when the last backup was 30 or more days ago in the phone's
+      calendar **and** something was entered or edited after it ("Last backup: N days ago"); both with "Save a
+      backup" (the same share flow). Settings → Backup shows "Last backup: Today / Yesterday / date / Never".
+    - **CSV export:** More → **Export to Excel** lists the months that have records, newest first, with their record
+      count → tap → `sotuv-daftari-YYYY-MM.csv` through the share sheet. Rule 10 (UTF-8 with BOM, `;`, decimal comma,
+      no thousands separators) plus: CRLF line ends, ASCII minus, dates `dd.MM.yyyy`, labels in the app language.
+      First the title (month and currency symbol) and the month's numbers — sales, cost of goods sold, stock
+      corrections (only when not zero), profit, expenses, net profit, bought, stock left — then a blank line and one
+      row per record, oldest first: date, type, product, code, quantity, price, amount, cost, profit,
+      customer/supplier, where sold, payment, due date, category, note. A return's amount, cost and profit are
+      negative; a stock correction's amount and profit are its value; the profit column adds up to the month's
+      profit. Amounts keep their tiyins (exact; Home rounds UZS to whole so'm for display only). Text that starts with
+      `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading `'` (spreadsheets would run it as a formula); fields
+      with `;`, quotes, line breaks or leading/trailing spaces are quoted.
+    - **Records written together** (a sale and the payment taken with it share one entry time) are ordered by kind:
+      the payment comes after its sale — above it in History (newest first), below it in the CSV.
+    - **Phone backups (§10):** Android Auto Backup and device transfer include only the database file and its
+      journal — the restore safety copy, shared files and the notification marker stay out. iOS keeps the database
+      and the safety copy in Application Support (part of the phone's backup); the notification marker is in the
+      cache folder, which is never backed up.
 
 ---
 
@@ -551,7 +604,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
   - **Export backup:** one file (versioned JSON in 1.0; zipped together with product photos from 1.1) created and passed to the system **share sheet** so the
     user can save it to Google Drive / iCloud / Telegram / email / files — **no server needed**.
   - **Import/Restore:** pick a backup file → validate schema version → preview (counts, date range) → confirm → restore.
-    Always create an automatic safety copy of current data before overwriting.
+    Always create an automatic safety copy of current data before overwriting. (How it works: §4.7.18.)
   - **Reminder:** gentle nudge if no backup in 30 days; show "Last backup: …" in Settings and on Home when stale.
   - **CSV export** (opens in Excel) for human-readable data (separate from the restore format).
   - **Platform auto-backup is ENABLED** (✅ owner decision): allow Android Auto Backup and iCloud device backup to include the DB so data
@@ -625,6 +678,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 36 | Home, History, edit/delete | Home: profit caption, "Owed to me" on the current month only, today's records (past month: all, with dates), all-time "needs checking" banner → filtered History; History: search + type/product/**month**/needs-checking filters (wrapped chips), in-memory filtering; tap → the prefilled quick-add sheet with Delete; swipe → delete with Undo (a sale with its payments/returns); closed months untouchable; **UZS amounts display as whole so'm** (rounded for display only) — see **§4.7.15** (assistant, 2026-12-07) |
 | 37 | Archive and month lock | Archive lists every past month from the first record (or an earlier reopened month) to last month, newest first, empty months included; card = title + lock status + Profit, Net profit, Sales, Stock left → the same dashboard as Home with the month's records; status line "Month closed" / "Open until 5 December" (grace days) / "Open for changes"; "Open month" button on a closed month and on the closed-record message → confirmation (names the other open month that closes); reopened month → banner with "Close month", no confirmation; "today" refreshes at midnight and on app resume — see **§4.7.16** (assistant, 2026-12-07) |
 | 38 | Expenses, Owed, reminders, returns, stock corrections | More lists History, Expenses, Owed, Settings; Home's "Owed to me" → Owed; quick add "Also record" links (expense / debt payment / return) and edited-sale links (return / payment); "Correct stock" on the product page; every record opens its own form (one sheet pattern, Undo, drafts kept while the app runs); Owed order and customer page; lump sum prefilled and capped; recount takes the counted pieces; one reminder per customer and due date at 09:00 the day before and on the day, ≤ 60 pending, re-planned on every change/start/resume; permission asked when a due date is picked (once per run), explained by the line under it, no pre-prompt; "off" shown only after the app asked (marker on the phone, not in the book) — see **§4.7.17** (assistant, 2026-12-07) |
+| 39 | Backup, restore, nudge, CSV | One JSON backup file with every table and the settings (ids kept, derived values rebuilt); saved through the share sheet, "Last backup" only when sent; restore = file picker → whole-file check (not a backup / newer version / damaged → nothing changed) → preview → Restore → safety copy of the current book (no copy, no restore) → one-transaction replace → the app starts over on Home with Undo (none on the Undo's own message); the copy stays on Backup ("Data from before the last restore"); 30-day nudge on Home (never backed up: 30 days after the first entry; else 30+ days and changed since); "Export to Excel" = months with records → month CSV (summary block + one row per record, exact tiyins, formula guard); a sale's paid-now payment sorts after the sale; Android backup rules = the database only, notification marker in the cache folder — see **§4.7.18** (assistant, 2026-12-08) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -743,3 +797,9 @@ and bug fixes — as long as they don't touch the items above.
   asked when a due date is picked (no pre-prompt). Simulator check found and fixed: "never asked" was shown as
   "off" (now remembered on the phone that the app asked), reminders scheduled before the user allowed them were lost
   on iOS (now everything is rescheduled when the permission changes).
+- 2026-12-08 — Backup / restore and the CSV export built (Phase 9). Rules recorded as §4.7.18 (#39): the backup file,
+  saving through the share sheet, the whole-file check, the restore preview, the safety copy and one-transaction
+  replace, the app starting over on Home with Undo, the 30-day nudge, "Export to Excel" with the month CSV layout,
+  Android backup rules (database only). The notification marker moved to the cache folder (§4.7.17). Records written
+  together (a sale and its paid-now payment) now sort by kind. Simulator check found and fixed: the Undo after a
+  restore offered another Undo; "Restore from a file" used the upload icon.

@@ -157,6 +157,12 @@ class QuickAddCubit extends Cubit<QuickAddState> {
     emit(next);
   }
 
+  /// Starts over with an empty form (after a restore the draft's product id
+  /// would point at another product).
+  void discardDraft() {
+    if (!isEditing) emit(const QuickAddState());
+  }
+
   void setKind(EntryKind kind) {
     // An edit keeps its type: a sale stays a sale.
     if (kind == state.kind || isEditing) return;

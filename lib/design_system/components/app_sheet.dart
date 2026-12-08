@@ -5,15 +5,19 @@ import 'package:sotuv_daftari/design_system/tokens/spacing.dart';
 
 /// Opens [builder] as a modal bottom sheet over the current screen (no
 /// navigation away), above the bottom bar. Height follows the content up to
-/// the safe area.
+/// the safe area. A sheet that is not [dismissible] closes only through its
+/// own buttons (no swipe down, no tap outside).
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool dismissible = true,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   useRootNavigator: true,
+  isDismissible: dismissible,
+  enableDrag: dismissible,
   builder: builder,
 );
 

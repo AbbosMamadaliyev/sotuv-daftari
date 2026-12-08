@@ -34,15 +34,15 @@
 
 ## 1. Current state
 
-| Item | State (2026-12-07) → target |
+| Item | State (2026-12-08) → target |
 |---|---|
-| Flutter project | Phases 1–8 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections). Flutter **3.44.4** stable, Dart **3.12.2** |
+| Flutter project | Phases 1–9 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections, backup / restore + CSV export). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
 | iOS deployment target | `13.0` → **15.0** |
 | Android minSdk | Flutter default `24` → **26** |
 | Devices / orientation | universal iPhone+iPad, landscape → **iPhone only, portrait only** (Android phones, portrait) |
-| Git | repo on `main` (local); push directly to `main` once the owner sends the GitHub link. **No CI** |
+| Git | repo on `main`, pushed directly to `origin` = `github.com/AbbosMamadaliyev/sotuv-daftari`. **No CI** |
 | Toolchain | Xcode 26.5 ✅, Android SDK 36.1 ✅, Android licenses **not accepted** (owner: `flutter doctor --android-licenses`) |
 | iOS simulator | **iPhone 17 Pro Max** `AEFEA9E8-1E5C-4AE5-9A98-BC02242866AB` — the only one allowed (global rule) |
 | Android emulators | `Pixel_7a` (default), `Mutolaa_Test_7a`, `Habitwell`, `Habitwell_API37`. Create an API 26 low-end AVD in Phase 11 |
@@ -102,6 +102,7 @@ All resolved. Details live in the spec; this is the index.
 | Home, History, edit/delete | Home: profit caption, "Owed to me" on the current month only, today's records (past month: all, dated), all-time needs-checking banner → filtered History; History: search + type/product/**month**/needs-checking filters (wrapped chips), in-memory; tap → prefilled quick-add sheet with Delete; swipe → delete + Undo (a sale with its payments/returns); closed months untouchable; **UZS shown as whole so'm** (display-only rounding) | #36, **§4.7.15** |
 | Archive, month lock | Archive = every past month from the first record (or an earlier reopened month), newest first, cards (status + Profit, Net profit, Sales, Stock left) → Home's dashboard for that month; status line closed / "open until the 5th" / reopened; "Open month" (button + closed-record snackbar) → confirmation naming the month it closes; "Close month" banner, no confirmation; `TodayCubit` refreshes "today" at midnight and on resume | #37, **§4.7.16** |
 | Expenses, Owed, reminders, returns, corrections | More = History · Expenses · Owed · Settings; Home's "Owed to me" → Owed; quick-add "Also record" links + edited-sale links; "Correct stock" on the product page; every record opens its own form (one sheet pattern, Undo, drafts kept per run); Owed order + customer page; lump sum prefilled/capped; recount takes counted pieces; one reminder per customer + due date (09:00 day before / on the day), ≤ 60 pending, re-planned from the book; permission asked when a due date is picked, once per run, no pre-prompt | #38, **§4.7.17** |
+| Backup, restore, CSV | JSON file with every table + settings (ids kept, derived values rebuilt) via the share sheet, "Last backup" only when sent; restore = picker → whole-file check → preview → safety copy (none → no restore) → one-transaction replace → app restarts on Home with Undo; copy kept on Backup; nudge 30 days (never: after the first entry; else 30+ days and changed since); "Export to Excel" month CSV (summary + rows, exact tiyins, formula guard); paid-now payment sorts after its sale; Android backup = database only, marker in cache | #39, **§4.7.18** |
 | Domain clarifications | inflow into ≤ 0 stock sets avg; no future record dates; stock totals over positive stock; return order/dates; all-time needs-review; one reopened month; paid-now bounds; money display/input; limits (9 999 999 999.99 / 999 999 pcs); `ё`→`е` | #32, §4.7.12 |
 
 ---
@@ -403,8 +404,8 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   (`flutter_local_notifications`; diffs the pending set, time-zone change → reschedule all, Android inexact,
   launcher icon for now), `app/reminders/reminder_sync.dart` (plans from the book in the app language, serialized,
   past times dropped, permission once per run; `--dart-define=SOTUV_REMINDERS_SOON=true` = all within a minute)
-  + `ReminderSyncScope` (book / day / language changes); "asked before" = a marker file next to the database
-  (`ReminderScheduler.hasAsked`), so "off" is shown only after the app asked; a permission change reschedules
+  + `ReminderSyncScope` (book / day / language changes); "asked before" = a marker file on the phone (moved to the
+  cache folder in Phase 9; `ReminderScheduler.hasAsked`), so "off" is shown only after the app asked; a permission change reschedules
   everything (iOS drops what was scheduled before it was allowed). Android: `compileSdk 37`, AGP 9.1.1, core-library
   desugaring, `POST_NOTIFICATIONS` + boot receivers (first built in 11.1). iOS: `UNUserNotificationCenter` delegate.
   DS: `RecordRow.warning` + `WarningMark`, `FieldError`, `AmountLine` (quick add uses them too); `AppButtonBar`
@@ -418,21 +419,47 @@ Numbering follows spec §15. Status lives in `PROGRESS.md`.
   (`SOTUV_REMINDERS_SOON=true`; `SOTUV_TOUR_DENY=true` = the denial path only; the system alert is clicked by
   `tool/sim_tap_alert.sh` + `tool/sim_click.swift`).
 
-### Phase 9 — Backup / restore, CSV
+### Phase 9 — Backup / restore, CSV ✅
 - 9.1 Export backup JSON (§5) via share sheet; update `lastBackupAt`.
 - 9.2 Restore: `file_picker` → validate format + version → preview (counts, date range) → confirm → safety copy of
   current DB file → transactional replace → reschedule reminders. Never partial.
 - 9.3 Stale-backup nudge (30 days) on Home; "Last backup: …" in Settings.
 - 9.4 Platform auto-backup: Android `dataExtractionRules` + `fullBackupContent` (DB in, cache out); iOS DB in
   Application Support/Documents (backed up). Older restored DBs go through migrations. The `notifications_asked`
-  marker next to the DB is per phone: leave it out of Android auto-backup (Phase 8).
+  marker is per phone: keep it out of every phone backup (Phase 8).
 - 9.5 CSV export of a month per §4.7.10 via share sheet.
 - 9.6 Tests: export → import round-trip equality; newer-version file rejected with a clear message; corrupted file
   rejected without touching data.
+- *Done as:* format in `data/backup/backup_format.dart` (`Backup`, `encodeBackup` / `decodeBackup`: strict whole-file
+  check → `BackupException(notBackup | tooNew | damaged)`, 64 MB cap, BOM tolerated, names re-normalized, links and
+  limits checked); `data/backup/backup_store.dart` (`DriftBackupStore.read` / `replace`: one transaction, children
+  first, batch insert with ids, settings row); `data/backup/month_csv.dart` (`buildMonthCsv` + `MonthCsvLabels`);
+  pure `backupNudge` / `BookActivity` (`domain/reports/backup_nudge.dart`; `BookData.activity` lazy per snapshot).
+  Platform: `data/platform/device_files.dart` (`DeviceFiles`: share via `share_plus` — only `success` counts — pick
+  via `file_picker` `pickFile()`, the safety copy `restore_safety_copy.json` in Application Support written tmp →
+  rename, app version via `package_info_plus`); `core/background.dart` (`IsolateWork` in the app, `InlineWork` in
+  widget tests). `app/backup/backup_controller.dart` (export → share → `markBackedUp`; pick → decode in the
+  background; restore = busy guard → safety copy of a non-empty book → replace → `onRestored`). `App` restarts the
+  session after a restore (new `GoRouter`, `MaterialApp.router` keyed by the session, `FormDrafts.clear`,
+  `QuickAddCubit.discardDraft`) and shows the Undo snackbar (none for an Undo's own restore). Features:
+  `features/backup` (`BackupScreen` `/more/settings/backup`, `BackupCubit`, `RestorePreviewSheet` — not
+  dismissible, `saveBackup` for the Home nudge), `features/export` (`ExportScreen` `/more/export`); Settings' first
+  row "Backup"; More gets "Export to Excel"; Home's nudge banner in `MonthDashboard`. `AppFormat.dateTime`,
+  `showAppSheet(dismissible:)`, `AppIcons.restore`. `compareNewestFirst` breaks entry-time ties by kind (a paid-now
+  payment after its sale). Android: `res/xml/backup_rules.xml` + `data_extraction_rules.xml` (database + journal
+  only), manifest `allowBackup` / `fullBackupContent` / `dataExtractionRules`; the reminder marker moved to
+  `getApplicationCacheDirectory()`. 46 ARB keys. Rules: spec §4.7.18 (#39). Tests:
+  `test/data/backup/backup_format_test.dart`, `backup_store_test.dart`, `month_csv_test.dart`,
+  `test/domain/reports/backup_nudge_test.dart`, `test/features/backup/backup_flow_test.dart`,
+  `test/features/export/export_flow_test.dart` (fake files: `test/app/fake_device_files.dart`), a tie case in
+  `test/domain/records/record_feed_test.dart`. Tour: `integration_test/backup_tour_test.dart` — the real share sheet,
+  Files "Save" and file picker, tapped by `tool/sim_tap.sh` at `TAP_AT:` lines.
 
 ### Phase 10 — Onboarding, Settings, empty states
 - 10.1 Onboarding ≤ 3 screens: language → currency (list §4.7.11, default UZS) → optional first product (with
-  "Opening stock" hint). One-way door (`go_router` redirect; back can't return).
+  "Opening stock" hint). One-way door (`go_router` redirect; back can't return). The first screen also offers
+  "Restore from a backup" (a new phone): the Phase 9 restore flow; a restored book skips the rest (it counts as set
+  up).
 - 10.2 Settings: currency (warning: symbol only, no conversion), language, backup/restore, expense categories,
   reminders, about (`package_info_plus` version), privacy policy (in-app text).
 - 10.3 Empty-state audit on every screen; long-text audit (uz/ru).
@@ -462,7 +489,7 @@ Ask only for these (short, when needed):
 
 | Needed for | What |
 |---|---|
-| Phase 1 push | GitHub repo link (until then: local commits only) |
+| Phase 1 push | GitHub repo link — ✅ received (`origin`, pushed to `main`) |
 | Android builds | owner runs `flutter doctor --android-licenses` |
 | Phase 5 | try quick add on a real phone (non-blocking) |
 | Phase 11 | Uzbek string review; signing keys; App Store Connect / Play Console actions; name reservation |
@@ -495,6 +522,10 @@ Ask only for these (short, when needed):
 | `tester.pageBack()` looks for an English "Back" tooltip | Tap `find.byType(BackButton)` in uz/ru tests |
 | Android notification setup (compileSdk 37, AGP 9.1.1, desugaring, boot receivers) not built yet | First Android build in 11.1: build, schedule a reminder, reboot the emulator, check it still fires; Android 13+ permission prompt |
 | Notification small icon on Android = the launcher icon (white square on some OEMs) | Monochrome notification icon with the app icon work in 11.4 |
+| System UI in tours (share sheet, Files, file picker) can't be driven by the test | `tool/sim_tap.sh X Y` taps device points on the Mac screen; `TAP_AT:x,y[,shot]` lines in `sim_tour.sh`. Points measured on iOS 26.5 (share sheet Copy 74,855 / Save to Files 171,855; Files Save 385,114; picker first Recents file 77,262, ✕ 343,114) — re-measure after an iOS update. A same-named file in Files → On My iPhone makes "Save" ask to replace: delete it before a run |
+| `flutter drive` with a target that doesn't compile runs the app already installed (an older test) | `sim_tour.sh` runs `dart analyze` on the target first and stops on errors |
+| `file_picker` on iOS links photo/media pickers too → App Store may ask for photo-library purpose strings | Check at 11.5 (archive + upload); if flagged, add the purpose strings or the plugin's Podfile switches that leave the media pickers out |
+| Android backup rules (database + journal only) are untested | 11.1: `adb shell bmgr backupnow` + uninstall/reinstall restore; check the marker and the safety copy stay out |
 | `simctl privacy` can't grant notifications | Tours click the iOS alert's button on the Mac screen (`tool/sim_tap_alert.sh` + `tool/sim_click.swift`, `TAP_ALERT:` lines): the simulator screen's frame from accessibility + the button's place in device points (iPhone 17 Pro Max, iOS 26.5); accessibility can't see inside the simulator and the alert ignores the keyboard. Needs Accessibility access for the terminal; Simulator comes to the front for a moment. A reinstall over an existing app keeps the answer — `flutter drive` uninstalls at the end, so start from a clean run |
 | iOS keeps only 64 pending local notifications | Plan keeps the 60 soonest and is re-planned on every change, start and resume |
 | A form sheet's cubit provided by a base type (`Cubit<S>`) isn't found by `context.read<ConcreteCubit>()` | `showFormSheet<C, S>` provides it as `C` (caught by the first flow test) |
@@ -521,6 +552,8 @@ tool/sim_tour.sh integration_test/home_history_tour_test.dart OUT  # Home, Histo
 tool/sim_tour.sh integration_test/archive_tour_test.dart OUT  # Archive, reopen/close, lock boundary 5th/6th (seeds 2 past months)
 tool/sim_tour.sh integration_test/debts_expenses_tour_test.dart OUT --dart-define=SOTUV_REMINDERS_SOON=true  # Owed, payments, expenses, returns, corrections, Settings, a real notification (presses "Allow")
 tool/sim_tour.sh integration_test/debts_expenses_tour_test.dart OUT --dart-define=SOTUV_TOUR_DENY=true      # fresh install: the permission refused
+tool/sim_tour.sh integration_test/backup_tour_test.dart OUT  # nudge, share sheet (dismiss / Save to Files), picker → preview → restore → Undo, copy row, CSV (no sotuv-daftari-backup-<today>.json in Files first)
+tool/sim_tap.sh X Y [shot.png]                       # tap system UI at device points (440 × 956)
 
 # Android — only in the pre-release pass (Phase 11.1)
 flutter emulators --launch Pixel_7a

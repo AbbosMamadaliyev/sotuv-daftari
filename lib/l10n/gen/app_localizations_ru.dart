@@ -971,4 +971,178 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorAdjustmentNoChange =>
       'Это совпадает с остатком — корректировать нечего';
+
+  @override
+  String get sectionBackup => 'Резервная копия';
+
+  @override
+  String get backupIntro =>
+      'Ваши записи хранятся только на этом телефоне. Сохраните резервную копию в Telegram, Google Drive или почту: с ней можно перейти на новый телефон или всё вернуть.';
+
+  @override
+  String get backupLastLabel => 'Последняя копия';
+
+  @override
+  String get backupNever => 'Никогда';
+
+  @override
+  String get backupSave => 'Сохранить копию';
+
+  @override
+  String get backupRestore => 'Восстановить из файла';
+
+  @override
+  String get backupShareTitle => 'Резервная копия Sotuv daftari';
+
+  @override
+  String get backupSaved => 'Копия сохранена';
+
+  @override
+  String get backupSaveFailed =>
+      'Не удалось создать копию. Попробуйте ещё раз.';
+
+  @override
+  String get backupNotBackup =>
+      'Это не резервная копия Sotuv daftari. Выберите файл «sotuv-daftari-backup-…». Ничего не изменено.';
+
+  @override
+  String get backupTooNew =>
+      'Эта копия сделана в более новой версии приложения. Обновите приложение и попробуйте снова. Ничего не изменено.';
+
+  @override
+  String get backupDamaged =>
+      'Файл копии повреждён, его нельзя восстановить. Ничего не изменено.';
+
+  @override
+  String get backupRestoreFailed =>
+      'Не удалось восстановить. Ваши данные не изменились.';
+
+  @override
+  String get backupSafetyCopyFailed =>
+      'Не удалось сохранить копию текущих данных, поэтому ничего не восстановлено. Освободите место на телефоне и попробуйте снова.';
+
+  @override
+  String get backupSafetyCopyRow => 'Данные до последнего восстановления';
+
+  @override
+  String get backupSafetyCopyUnreadable => 'Эту копию не удалось прочитать.';
+
+  @override
+  String get restoreTitle => 'Восстановить эту копию?';
+
+  @override
+  String get restorePutBackTitle => 'Вернуть прежние данные?';
+
+  @override
+  String get restoreSavedAt => 'Сохранена';
+
+  @override
+  String get restoreRecords => 'Записи';
+
+  @override
+  String get restoreDates => 'Даты';
+
+  @override
+  String restoreDateRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get restoreCurrency => 'Валюта';
+
+  @override
+  String get restoreReplaceWarning =>
+      'Товары и записи на этом телефоне будут заменены этой копией. Их копия останется на телефоне — их можно будет вернуть.';
+
+  @override
+  String get restoreAction => 'Восстановить';
+
+  @override
+  String get restoredMessage => 'Копия восстановлена';
+
+  @override
+  String get restoredPutBackMessage => 'Прежние данные возвращены';
+
+  @override
+  String get backupNudgeNever =>
+      'Резервной копии ещё нет: записи есть только на этом телефоне';
+
+  @override
+  String backupNudgeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Последняя копия: $days дня назад',
+      many: 'Последняя копия: $days дней назад',
+      few: 'Последняя копия: $days дня назад',
+      one: 'Последняя копия: $days день назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sectionExport => 'Экспорт в Excel';
+
+  @override
+  String get exportIntro =>
+      'Записи за месяц в виде таблицы (CSV) для Excel или Google Таблиц.';
+
+  @override
+  String exportRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count записи',
+      many: '$count записей',
+      few: '$count записи',
+      one: '$count запись',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportEmptyTitle => 'Пока нечего экспортировать';
+
+  @override
+  String get exportEmptyBody => 'Здесь появятся месяцы с записями.';
+
+  @override
+  String get exportFailed => 'Не удалось создать файл. Попробуйте ещё раз.';
+
+  @override
+  String exportShareTitle(String month) {
+    return 'Sotuv daftari — $month';
+  }
+
+  @override
+  String csvTitle(String month, String currency) {
+    return 'Sotuv daftari — $month ($currency)';
+  }
+
+  @override
+  String get csvCostOfSold => 'Себестоимость проданного';
+
+  @override
+  String get csvStockCorrections => 'Исправления остатка';
+
+  @override
+  String get csvType => 'Тип';
+
+  @override
+  String get csvCode => 'Код';
+
+  @override
+  String get csvPrice => 'Цена';
+
+  @override
+  String get csvCost => 'Себестоимость';
+
+  @override
+  String get csvCustomerOrSupplier => 'Покупатель / поставщик';
+
+  @override
+  String get csvPayment => 'Оплата';
+
+  @override
+  String get csvPaid => 'Оплачено';
 }

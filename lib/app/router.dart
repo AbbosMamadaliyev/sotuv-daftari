@@ -6,9 +6,11 @@ import 'package:sotuv_daftari/design_system/catalog/component_catalog_screen.dar
 import 'package:sotuv_daftari/domain/records/record_feed.dart';
 import 'package:sotuv_daftari/features/archive/presentation/archive_month_screen.dart';
 import 'package:sotuv_daftari/features/archive/presentation/archive_screen.dart';
+import 'package:sotuv_daftari/features/backup/presentation/backup_screen.dart';
 import 'package:sotuv_daftari/features/dashboard/presentation/home_screen.dart';
 import 'package:sotuv_daftari/features/expenses/presentation/categories_screen.dart';
 import 'package:sotuv_daftari/features/expenses/presentation/expenses_screen.dart';
+import 'package:sotuv_daftari/features/export/presentation/export_screen.dart';
 import 'package:sotuv_daftari/features/owed/presentation/customer_debt_screen.dart';
 import 'package:sotuv_daftari/features/owed/presentation/owed_screen.dart';
 import 'package:sotuv_daftari/features/products/presentation/product_detail_screen.dart';
@@ -108,8 +110,18 @@ GoRouter createRouter() => GoRouter(
                 ),
                 _owedRoute('owed', AppRoutes.moreOwedCustomer),
                 GoRoute(
+                  path: 'export',
+                  builder: (_, _) => const ExportScreen(),
+                ),
+                GoRoute(
                   path: 'settings',
                   builder: (_, _) => const SettingsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'backup',
+                      builder: (_, _) => const BackupScreen(),
+                    ),
+                  ],
                 ),
               ],
             ),

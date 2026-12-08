@@ -235,6 +235,9 @@ final class FormDrafts {
   void keep(String key, Object draft) => _drafts[key] = draft;
 
   void drop(String key) => _drafts.remove(key);
+
+  /// Forgets every draft (after a restore their ids mean other records).
+  void clear() => _drafts.clear();
 }
 
 /// The decimal mark of the app language, for prefilled amounts ("12,50").
