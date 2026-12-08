@@ -39,6 +39,7 @@
 | Flutter project | Phases 1–9 done (skeleton, domain core, Drift database + repositories, design system, shell + products + quick add, Home + History + edit/delete, Archive + month lock, expenses + Owed + reminders + returns + stock corrections, backup / restore + CSV export). Flutter **3.44.4** stable, Dart **3.12.2** |
 | Package name | `sotuv_daftari` ✅ |
 | Bundle / application ID | iOS `com.altzet.sotuvDaftari`, Android `com.altzet.sotuv_daftari` → **`com.altzet.sotuvdaftari` on both** (Phase 1.2) |
+| iOS signing | Team **Abbosjon Mamadaliyev** (`WSHQNQ86XN`, the owner's own account), automatic signing — owner, 2026-12-08. Was another person's team from `flutter create` (its expired agreement blocked device builds). Owner's iPhone over the cable: `flutter run -d 00008120-001C09360A6BC01E --release` |
 | iOS deployment target | `13.0` → **15.0** |
 | Android minSdk | Flutter default `24` → **26** |
 | Devices / orientation | universal iPhone+iPad, landscape → **iPhone only, portrait only** (Android phones, portrait) |
