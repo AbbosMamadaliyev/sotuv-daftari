@@ -6,8 +6,8 @@ Format: for every phase — **Done**, **Verified** (how), **Not verified / waiti
 
 ## ▶ Next step
 **Phase 11 — waiting for the owner** (`PLAN.md` §8): back up `~/keys/`; `flutter doctor --android-licenses`;
-the App Store Connect / Play Console forms from `store/listing.md`; the Uzbek review (11.6). Then: `flutter build
-ipa`, upload the signed `.aab` (already builds) and the `.ipa`. Optional on real phones: an Android 8–12 phone (old-Android paths), the 50k-record profile run,
+the App Store Connect / Play Console forms from `store/listing.md`; the Uzbek review (11.6). Then upload:
+`build/app/outputs/bundle/release/app-release.aab` → Play Console, `build/ios/ipa/Sotuv daftari.ipa` → Transporter. Optional on real phones: an Android 8–12 phone (old-Android paths), the 50k-record profile run,
 VoiceOver / TalkBack by hand.
 
 ## Status
@@ -67,6 +67,8 @@ VoiceOver / TalkBack by hand.
   `android/keystore.properties`, no key file is tracked.
 - 2026-12-09: the privacy page `https://sites.google.com/view/sotuv-daftari-privacy/home` answers 200 and has the uz + ru text and the
   contact address; it is the privacy and support URL in `store/listing.md`.
+- 2026-12-09: `flutter build ipa --release` → `Sotuv daftari.ipa` 23.1 MB (1.0.0 build 1), signed "iPhone
+  Distribution" with the team's App Store profile (`get-task-allow` false) — ready for Transporter.
 - Android, `Pixel_7a` (API 36), every tour screen-recorded and reviewed: onboarding (uz/ru, light/dark, 1.3×),
   quick add with the software keyboard (Save stays above it, numeric keyboard for numbers), Home / History,
   Archive (Material dialog, date picker), Owed / expenses / returns / corrections / Settings in uz light, uz dark,
