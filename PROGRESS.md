@@ -5,7 +5,7 @@ Plan: [`PLAN.md`](PLAN.md) · Spec: [`docs/SPEC.md`](docs/SPEC.md) (v1.1)
 Format: for every phase — **Done**, **Verified** (how), **Not verified / waiting** (what still needs the owner or a device).
 
 ## ▶ Next step
-**Phase 11 — waiting for the owner** (`PLAN.md` §8): back up `~/keys/`; `flutter doctor --android-licenses`;
+**Phase 11 — waiting for the owner** (`PLAN.md` §8): back up `~/keys/`;
 the App Store Connect / Play Console forms from `store/listing.md`; the Uzbek review (11.6). Then upload:
 `build/app/outputs/bundle/release/app-release.aab` → Play Console, `build/ios/ipa/Sotuv daftari.ipa` → Transporter. Optional on real phones: an Android 8–12 phone (old-Android paths), the 50k-record profile run,
 VoiceOver / TalkBack by hand.
@@ -101,7 +101,9 @@ VoiceOver / TalkBack by hand.
   60 fps scrolling. The emulator ran out of breath (host swapping ≈ 9.5 GB, system ANRs), and its numbers wouldn't
   stand for a phone anyway.
 - VoiceOver / TalkBack by hand on a device (semantics are covered by the audit test and Android UI dumps).
-- Owner-only: a backup of `~/keys/`, Android SDK licences,
+- Not needed: `flutter doctor --android-licenses` — `android-sdk-license` is accepted and every build works; the
+  warning is about extra licences (only matters if Gradle has to download a new SDK part).
+- Owner-only: a backup of `~/keys/`,
   App Store Connect / Play Console forms and uploads, the Uzbek review of all strings and `store/listing.md` (11.6).
 
 ---
