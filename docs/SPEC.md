@@ -748,6 +748,7 @@ friendly, professional, and **industry-neutral** (it must feel right for a pharm
 | 43 | Slow first load | A screen whose data isn't loaded yet stays blank for 0.4 s, then shows one centred spinner (accent colour, announced as "Loading…"); sheets stay as they are. Found on the Android emulator, where a cold start left Home empty for a moment — see **§6.3** (assistant, 2026-12-08) |
 | 44 | Privacy page host, upload key | The privacy / support page is a Google Sites page the owner hosts, its text pasted from the generator's Markdown (uz + ru, contact address); the address stays out of the repo. The Android upload key (RSA 2048, PKCS12, alias `upload`, valid to 2054) lives outside the repo in `~/keys/` with its passwords; `android/keystore.properties` (git-ignored) points to it (owner, 2026-12-09) |
 | 45 | Google Play through the API | Listing texts, graphics, contact details and the bundle go up through the Play Developer API (`tool/store/play.py`, standard library only, the owner's `play-publisher` service account key outside the repo); the bundle lands as a **draft** on the internal track, rollout and review stay with the owner. Play has no Uzbek listing language, so the default en-US listing carries the Uzbek texts (as planned for the App Store), plus ru-RU. App creation and App content stay Play Console forms (owner, 2026-12-09) |
+| 46 | App Store through the API | App info, categories (Business / Finance), content rights, age rating (all "none" → 4+), free in every territory, version 1.0.0 texts, the 6.9" screenshots and the build go up through the App Store Connect API (`tool/store/asc.py`, standard library + openssl; the owner's team key, ids in `~/.appstoreconnect/config.json`, nothing in the repo). Primary locale en-US carries the Uzbek texts, plus ru. Apple refuses U+02BB (ʻ) in descriptions and promotional text, so the App Store texts write oʻ / gʻ as o‘ / g‘ (U+2018). App Privacy, the review contact phone and Submit stay with the owner (owner, 2026-12-09) |
 
 ### ❓ Still open — ask the owner (in Uzbek) when the topic comes up
 1. **Name reservation:** the name is final. If, when reserving it, a store reports the name as unavailable, stop and ask the owner for the next step.
@@ -893,3 +894,5 @@ and bug fixes — as long as they don't touch the items above.
   output); Android upload key created outside the repo; first signed release bundle (#44).
 - 2026-12-09 — Google Play listing and bundle through the Play Developer API (#45); Play has no Uzbek listing
   language, so the default en-US listing carries the Uzbek texts.
+- 2026-12-09 — App Store listing, screenshots and build 1.0.0 (1) through the App Store Connect API (#46); the
+  App Store texts write oʻ / gʻ with U+2018, which Apple accepts.
