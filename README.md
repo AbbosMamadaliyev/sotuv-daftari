@@ -88,6 +88,7 @@ python3 tool/icons/make_icons.py                       # every app/store icon fr
 python3 tool/store/make_privacy_page.py --updated YYYY-MM-DD --contact EMAIL   # docs/privacy/index.html
 python3 tool/store/make_privacy_page.py --updated YYYY-MM-DD --contact EMAIL --markdown ~/Desktop/privacy.md
 python3 tool/store/compose_screenshots.py OUT          # after the store_screenshots tour (see PLAN.md §10)
+python3 tool/store/play.py status | listing --contact-email EMAIL | bundle   # Google Play through the API (#45)
 ```
 
 The store privacy URL is the owner's Google Sites page, pasted from the `--markdown` output (keep that file out of

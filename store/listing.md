@@ -21,7 +21,9 @@ owner's review (Phase 11.6).
 
 ## Listing languages
 
-- **Google Play:** default listing language **Uzbek (uz)**; add a **Russian (ru-RU)** translation.
+- **Google Play:** Play has no Uzbek listing language (the API refuses `uz`, `uz-UZ`, `uz-Latn`; 2026-12-09), so
+  the default **English (en-US)** listing carries the **Uzbek** texts, plus a **Russian (ru-RU)** translation (#45).
+  Filled by `python3 tool/store/play.py listing --contact-email …`; the bundle by `play.py bundle` (draft, internal).
 - **App Store Connect:** if Uzbek is offered as a localization, do the same. If it isn't, make the **primary
   language English (U.S.)** filled with the **Uzbek** texts and add a **Russian** localization: iPhones in
   Uzbekistan run in Russian or English, so each person sees a language they read. (The primary language can be
