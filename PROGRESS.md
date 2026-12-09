@@ -6,8 +6,8 @@ Format: for every phase — **Done**, **Verified** (how), **Not verified / waiti
 
 ## ▶ Next step
 **Phase 11 — waiting for the owner** (`PLAN.md` §8): back up `~/keys/`;
-Play Console: App content + category (Chrome extension to reconnect, or by hand), then roll the internal draft out /
-closed testing; App Store Connect forms + `build/ios/ipa/Sotuv daftari.ipa` → Transporter; the Uzbek review (11.6). Optional on real phones: an Android 8–12 phone (old-Android paths), the 50k-record profile run,
+Android: **sent for review** by the owner (production `1 (1.0.0)`, 2026-12-09) — wait for Google's answer.
+iOS: App Store Connect forms + `build/ios/ipa/Sotuv daftari.ipa` → Transporter; the Uzbek review (11.6). Optional on real phones: an Android 8–12 phone (old-Android paths), the 50k-record profile run,
 VoiceOver / TalkBack by hand.
 
 ## Status
@@ -71,6 +71,8 @@ VoiceOver / TalkBack by hand.
   feature graphic, 6 screenshots each, contact email and website; `app-release.aab` 1.0.0 (1) uploaded as a
   **draft** on `internal` with "What's new" uz/ru (`play.py status` shows all of it). The service account needed
   Admin for the app; the change took about a minute to reach the API.
+- 2026-12-09: the owner filled App content and the category and sent 1.0.0 (1) to **production review**
+  (`play.py status`: production `1 (1.0.0)` completed; the account needs no closed test first).
 - 2026-12-09: `flutter build ipa --release` → `Sotuv daftari.ipa` 23.1 MB (1.0.0 build 1), signed "iPhone
   Distribution" with the team's App Store profile (`get-task-allow` false) — ready for Transporter.
 - Android, `Pixel_7a` (API 36), every tour screen-recorded and reviewed: onboarding (uz/ru, light/dark, 1.3×),
