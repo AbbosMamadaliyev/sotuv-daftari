@@ -536,7 +536,7 @@ Ask only for these (short, when needed):
 | Phase 1 push | GitHub repo link — ✅ received (`origin`, pushed to `main`) |
 | Android builds | owner runs `flutter doctor --android-licenses` |
 | Phase 5 | try quick add on a real phone (non-blocking) |
-| Phase 11 | Uzbek string review (incl. the privacy policy text and `store/listing.md`); the Android upload key (✅ 2026-12-09: created by the assistant at the owner's request, `~/keys/`); App Store Connect / Play Console actions (name reservation, listings, privacy answers, uploads); a contact email for the hosted privacy / support page (✅ 2026-12-09); the Google Sites link for that page (#44, replaces GitHub Pages) |
+| Phase 11 | Uzbek string review (incl. the privacy policy text and `store/listing.md`); the Android upload key (✅ 2026-12-09: created by the assistant at the owner's request, `~/keys/`); App Store Connect / Play Console actions (name reservation, listings, privacy answers, uploads); a contact email for the hosted privacy / support page (✅ 2026-12-09); the Google Sites link for that page (✅ 2026-12-09, `https://sites.google.com/view/sotuv-daftari-privacy/home`, #44) |
 
 ---
 
